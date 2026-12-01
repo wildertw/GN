@@ -187,7 +187,7 @@ h3 .mgr{font-size:.82em;vertical-align:.06em;}
 
 .hsec{font-family:var(--disp);font-weight:900;font-size:clamp(26px,6vw,34px);line-height:1;text-transform:uppercase;color:var(--pump);margin:46px 0 4px;}
 .mu-prev{margin:10px 0 2px;font-size:15px;max-width:none;}
-.mast .cover video{display:block;width:100%;height:auto;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#0b1b63;}
+.mast .cover img,.mast .cover video{display:block;width:100%;height:auto;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#0b1b63;}
 .poem{font-style:italic;margin:28px auto 0;max-width:46ch;text-align:center;}
 </style>
 </head>
@@ -401,28 +401,32 @@ h3 .mgr{font-size:.82em;vertical-align:.06em;}
 
 </main>
 <script>
-// Keep the loop running. Chrome will hold a muted autoplay until the element is
-// on screen, and some setups need an explicit play() call, so nudge it. A
-// reduced-motion preference stops it and offers controls instead.
-try{
-var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-document.querySelectorAll('video[autoplay]').forEach(function(v){
-  if(reduce){v.removeAttribute('autoplay');v.removeAttribute('loop');v.controls=true;v.pause();return;}
-  v.muted=true;v.defaultMuted=true;v.playsInline=true;
-  function nudge(){if(v.paused){var p=v.play();if(p&&p.catch){p.catch(function(){});}}}
-  v.addEventListener('loadeddata',nudge);
-  v.addEventListener('canplay',nudge);
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)nudge();});},
-      {threshold:0.15}).observe(v);
+// The header plays like a GIF: muted, looping, no play button. If a browser
+// refuses to autoplay video (for example an iPhone in Low Power Mode), swap in
+// an animated WebP of the same clip, which every browser plays on its own.
+(function(){
+  var v=document.querySelector('.mast video'); if(!v) return;
+  var swapped=false;
+  function swap(){
+    if(swapped) return; swapped=true;
+    var img=new Image();
+    img.src='img/week12-2026-the-12-weeks-of-shitmas/header-anim.webp';
+    img.alt=v.getAttribute('aria-label')||'';
+    img.width=1280; img.height=720;
+    img.onload=function(){ v.replaceWith(img); };
   }
-  ['pointerdown','keydown','touchstart'].forEach(function(ev){
-    document.addEventListener(ev,nudge,{once:true,passive:true});});
-  // Still stopped after a few seconds? Give the reader a play button.
-  setTimeout(function(){if(v.paused&&!v.ended){v.controls=true;}},4000);
-  nudge();
-});
-}catch(e){}
+  v.muted=true; v.defaultMuted=true; v.playsInline=true; v.loop=true;
+  v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.removeAttribute('controls');
+  function go(){
+    try{ var p=v.play(); if(p&&p.catch){ p.catch(function(){ swap(); }); } }catch(e){ swap(); }
+  }
+  v.addEventListener('loadeddata',go);
+  v.addEventListener('canplay',go);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden && !swapped) go(); });
+  go();
+  // Still not moving after a few seconds? Use the animated image instead.
+  setTimeout(function(){ if(!swapped && (v.paused || v.currentTime===0)) swap(); },3000);
+})();
 </script>
 </body>
 </html>
