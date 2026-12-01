@@ -187,6 +187,7 @@ h3 .mgr{font-size:.82em;vertical-align:.06em;}
 
 .hsec{font-family:var(--disp);font-weight:900;font-size:clamp(26px,6vw,34px);line-height:1;text-transform:uppercase;color:var(--pump);margin:46px 0 4px;}
 .mu-prev{margin:10px 0 2px;font-size:15px;max-width:none;}
+.mast .cover video{display:block;width:100%;height:auto;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#0b1b63;}
 .poem{font-style:italic;margin:28px auto 0;max-width:46ch;text-align:center;}
 </style>
 </head>
@@ -195,7 +196,11 @@ h3 .mgr{font-size:.82em;vertical-align:.06em;}
 <main class="wrap">
 
 <header class="mast">
-  <h1 class="cover"><img src="img/week12-2026-the-12-weeks-of-shitmas/cover.webp" width="1774" height="887" alt="Greenville Natives, Week 12: The 12 Weeks of Shitmas. Ten managers cast as Christmas movie characters." decoding="async"></h1>
+  <h1 class="cover"><video autoplay muted loop playsinline preload="auto" width="1280" height="720" poster="img/week12-2026-the-12-weeks-of-shitmas/header-poster.webp" aria-label="Greenville Natives, Week 12: The 12 Weeks of Shitmas. Ten managers cast as Christmas movie characters, with snow falling.">
+    <source src="img/week12-2026-the-12-weeks-of-shitmas/header.webm" type="video/webm">
+    <source src="img/week12-2026-the-12-weeks-of-shitmas/header.mp4" type="video/mp4">
+    <img src="img/week12-2026-the-12-weeks-of-shitmas/cover.webp" alt="Greenville Natives, Week 12: The 12 Weeks of Shitmas. Ten managers cast as Christmas movie characters.">
+  </video></h1>
   <p class="kick">Greenville Natives, 2026 season. Week 12 recap and Week 13 preview.</p>
   <div class="hazard" aria-hidden="true"></div>
 </header>
@@ -395,5 +400,29 @@ h3 .mgr{font-size:.82em;vertical-align:.06em;}
 <a class="backlink" href="./">&larr; All write-ups</a>
 
 </main>
+<script>
+// Keep the loop running. Chrome will hold a muted autoplay until the element is
+// on screen, and some setups need an explicit play() call, so nudge it. A
+// reduced-motion preference stops it and offers controls instead.
+try{
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('video[autoplay]').forEach(function(v){
+  if(reduce){v.removeAttribute('autoplay');v.removeAttribute('loop');v.controls=true;v.pause();return;}
+  v.muted=true;v.defaultMuted=true;v.playsInline=true;
+  function nudge(){if(v.paused){var p=v.play();if(p&&p.catch){p.catch(function(){});}}}
+  v.addEventListener('loadeddata',nudge);
+  v.addEventListener('canplay',nudge);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)nudge();});},
+      {threshold:0.15}).observe(v);
+  }
+  ['pointerdown','keydown','touchstart'].forEach(function(ev){
+    document.addEventListener(ev,nudge,{once:true,passive:true});});
+  // Still stopped after a few seconds? Give the reader a play button.
+  setTimeout(function(){if(v.paused&&!v.ended){v.controls=true;}},4000);
+  nudge();
+});
+}catch(e){}
+</script>
 </body>
 </html>
