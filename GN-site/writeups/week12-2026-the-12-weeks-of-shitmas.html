@@ -188,6 +188,11 @@ h3 .mgr{font-size:.82em;vertical-align:.06em;}
 .hsec{font-family:var(--disp);font-weight:900;font-size:clamp(26px,6vw,34px);line-height:1;text-transform:uppercase;color:var(--pump);margin:46px 0 4px;}
 .mu-prev{margin:10px 0 2px;font-size:15px;max-width:none;}
 .mast .cover img,.mast .cover video{display:block;width:100%;height:auto;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#0b1b63;}
+/* iPhones in Low Power Mode refuse video autoplay and draw a play button over the
+   poster; hide it, the script swaps in the animated image instead */
+.mast video::-webkit-media-controls,.mast video::-webkit-media-controls-start-playback-button,
+.mast video::-webkit-media-controls-overlay-play-button,.mast video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none;}
+.mast video{pointer-events:none;}
 .poem{font-style:italic;margin:28px auto 0;max-width:46ch;text-align:center;}
 </style>
 </head>
