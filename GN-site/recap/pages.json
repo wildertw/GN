@@ -49,8 +49,9 @@
   {
    "id": "week-4",
    "title": "Week 4 \u00b7 Mascot Issue",
-   "count": 4,
-   "group": "The Regular Season"
+   "count": 6,
+   "group": "The Regular Season",
+   "file": "sections/week-04.html"
   },
   {
    "id": "week-5",
@@ -133,7 +134,7 @@
   {
    "id": "playoffs",
    "title": "The Playoffs",
-   "count": 8,
+   "count": 7,
    "group": "Postseason"
   },
   {
@@ -162,7 +163,7 @@
   {
    "id": "records",
    "title": "Records",
-   "count": 5
+   "count": 4
   },
   {
    "id": "back",
