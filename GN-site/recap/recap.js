@@ -105,9 +105,9 @@
 
   function spreadFor(n) {
     n = clamp(n);
-    if (single || n === 1) return [n];
+    if (single || n === 1 || n === total) return [n];  // covers always sit alone
     var left = n % 2 === 0 ? n : n - 1;
-    return left + 1 <= total ? [left, left + 1] : [left];
+    return left + 1 < total ? [left, left + 1] : [left];
   }
 
   /* ---------- state + announcing ---------- */

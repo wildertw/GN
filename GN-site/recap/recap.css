@@ -293,3 +293,14 @@ body.mode-scroll{padding-top:calc(var(--bar) + 16px);padding-bottom:40px;}
 .tpl-w5 .item{margin-bottom:10px;}
 .w5-two .tbl td{padding:2px 4px;}
 .w5-two .mgr{font-size:9.5px;}
+
+/* Week 6 · songs of the 1960s */
+.w6-deck{margin:4px auto 18px;width:460px;--paper:#fffdf7;--line:#ddd0b8;--ink:#241f1b;--orange:#e4572e;--teal:#2a9d8f;}
+.w6-deck svg{display:block;width:100%;height:auto;}
+.song h3 .songt{font-style:italic;}
+.song .fighter{font:700 10.5px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#9c7b22;margin:2px 0 3px !important;}
+.closing{break-inside:avoid;background:#15110f;color:#f3ece4;padding:14px 16px 6px;margin-top:6px;border-top:4px solid #e4572e;}
+.closing .eyebrow{color:#e4572e;margin:0 0 4px;}
+.closing h3{font-family:var(--serif);font-weight:400;font-size:19px;margin:0;color:#fff;}
+.closing .fighter{font:700 10.5px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#e8c860;margin:4px 0 10px;}
+.closing p{margin:0 0 8px;}

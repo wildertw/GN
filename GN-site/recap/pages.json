@@ -63,8 +63,9 @@
   {
    "id": "week-6",
    "title": "Week 6 \u00b7 Songs of the 1960s",
-   "count": 4,
-   "group": "The Regular Season"
+   "count": 6,
+   "group": "The Regular Season",
+   "file": "sections/week-06.html"
   },
   {
    "id": "ad-3",
@@ -135,13 +136,13 @@
   {
    "id": "playoffs",
    "title": "The Playoffs",
-   "count": 7,
+   "count": 8,
    "group": "Postseason"
   },
   {
    "id": "caddy-bowl",
    "title": "The Caddy Bowl & Its History",
-   "count": 6
+   "count": 8
   },
   {
    "id": "ad-7",
@@ -152,7 +153,7 @@
   {
    "id": "hall",
    "title": "Hall of Champions",
-   "count": 5,
+   "count": 6,
    "group": "The Archive"
   },
   {
@@ -164,7 +165,7 @@
   {
    "id": "records",
    "title": "Records",
-   "count": 4
+   "count": 6
   },
   {
    "id": "back",

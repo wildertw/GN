@@ -7,6 +7,7 @@ const assert = require('assert');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../../GN-site');
+const TOTAL = JSON.parse(fs.readFileSync(path.join(ROOT, 'recap/pages.json'), 'utf8')).sections.reduce((a, s) => a + (s.count || 1), 0);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 
 function serve() {
@@ -56,9 +57,10 @@ async function test(name, fn) {
   const settle = p => p.waitForTimeout(450);
 
   // ---------- Task 1 ----------
-  await test('total is 120', async () => {
+  await test('total matches the manifest', async () => {
     const { page, ctx } = await open();
-    assert.strictEqual(await page.evaluate(() => Recap.total), 120);
+    assert.strictEqual(await page.evaluate(() => Recap.total), TOTAL);
+    assert.strictEqual(await page.locator('#totalPages').innerText(), String(TOTAL));
     await ctx.close();
   });
   await test('#/page/57 goes to 57 (page mode shows 56-57, current 56)', async () => {
@@ -85,7 +87,7 @@ async function test(name, fn) {
     });
   }
   await test('unbuilt page shows Coming soon', async () => {
-    const { page, ctx } = await open('#/page/60');
+    const { page, ctx } = await open('#/teams');
     await settle(page);
     assert.ok(/Coming soon/i.test(await page.locator('#book').innerText()));
     await ctx.close();
@@ -94,7 +96,7 @@ async function test(name, fn) {
   // ---------- Task 2 ----------
   await test('cover and last page are single; 4 pairs with 5', async () => {
     let { page, ctx } = await open('#/page/1'); await settle(page); assert.deepStrictEqual(await shown(page), [1]); await ctx.close();
-    ({ page, ctx } = await open('#/page/120')); await settle(page); assert.deepStrictEqual(await shown(page), [120]); await ctx.close();
+    ({ page, ctx } = await open('#/page/' + TOTAL)); await settle(page); assert.deepStrictEqual(await shown(page), [TOTAL]); await ctx.close();
     ({ page, ctx } = await open('#/page/5')); await settle(page);
     assert.deepStrictEqual(await shown(page), [4, 5]); assert.strictEqual(await cur(page), 4); await ctx.close();
   });
@@ -136,13 +138,13 @@ async function test(name, fn) {
   });
 
   // ---------- Task 3 ----------
-  await test('scroll mode: 120 equal slots, goTo(57), mount bound', async () => {
+  await test('scroll mode: one equal slot per page, goTo(57), mount bound', async () => {
     const { page, ctx } = await open('', { scroll: true });
     const info = await page.evaluate(() => {
       const s = [...document.querySelectorAll('#scroll .slot')];
       return { n: s.length, same: new Set(s.map(e => e.offsetHeight)).size };
     });
-    assert.strictEqual(info.n, 120); assert.strictEqual(info.same, 1);
+    assert.strictEqual(info.n, TOTAL); assert.strictEqual(info.same, 1);
     await page.evaluate(() => Recap.goTo(57)); await settle(page);
     assert.strictEqual(await cur(page), 57);
     const mounted = await page.evaluate(() => document.querySelectorAll('#scroll .page[data-n]').length);
@@ -191,14 +193,14 @@ async function test(name, fn) {
     await page.fill('#jump', '57'); await page.press('#jump', 'Enter'); await settle(page);
     assert.ok([56, 57].includes(await cur(page)));
     await page.fill('#jump', '999'); await page.press('#jump', 'Enter'); await settle(page);
-    assert.strictEqual(await cur(page), 120);
+    assert.strictEqual(await cur(page), TOTAL);
     await page.fill('#jump', ''); await page.press('#jump', 'Enter'); await settle(page);
-    assert.strictEqual(await cur(page), 120);
+    assert.strictEqual(await cur(page), TOTAL);
     await ctx.close();
   });
   await test('live region announces page', async () => {
     const { page, ctx } = await open('#/page/57'); await settle(page);
-    assert.ok(/Page 56.*of 120/.test(await page.locator('#live').innerText()));
+    assert.ok(new RegExp('Page 56.*of ' + TOTAL).test(await page.locator('#live').innerText()));
     await ctx.close();
   });
   await test('reduced motion: no turn animation class', async () => {
@@ -237,6 +239,7 @@ async function test(name, fn) {
     { id: 'week-3', n: 5, must: ['Theme Park Rides', '156.1', '67.2', '124.5', '107.5', 'Power rankings after Week 3', 'Launched Roller Coaster', 'Pedal-Powered Aerial Cars', 'The back lot', '61.9 percent'] },
     { id: 'week-4', n: 6, must: ['Mascot Power Rankings', 'Nobody ordered this', '160.7', '109.4', 'Colonel Sanders', 'The Arby’s Oven Mitt', 'Best four-week starts, all time', 'How often teams made it', 'The way back from 0'] },
     { id: 'week-5', n: 6, must: ['The Heavyweight', 'UNDISPUTED 2010', 'Brock Lesnar', 'Stefan Struve', '178.9', '723.2', 'Right leg hospital', 'Most points through five weeks, all time', 'Top 10 single-game scores', 'All-time head-to-head win streaks', 'Active streaks through Week 5', 'We have not played yet'] },
+    { id: 'week-6', n: 6, must: ['Songs of the', '17 Seasons. 10 Managers.', 'Mrs. Robinson', 'Paint It Black', 'At Last', '837.1', '133.1', 'league-leading 22nd career head-to-head win', 'The End', 'check your lineups before kickoff'], cut: ['Week 7:', 'But Week 7 brings', 'Season to date'] },
   ];
   for (const wk of WEEKS) {
     await test(`${wk.id}: ${wk.n} pages, no overflow, key content, nothing cut-list`, async () => {
@@ -257,7 +260,7 @@ async function test(name, fn) {
       assert.strictEqual(info.n, wk.n);
       assert.deepStrictEqual(info.bad, [], 'overflow: ' + info.bad.join('; '));
       for (const s of wk.must) assert.ok(info.text.includes(s), 'missing ' + s);
-      for (const s of ['Superlatives', 'starting nine', 'Bench watch', 'matchup previews', 'Next Up'])
+      for (const s of ['Superlatives', 'starting nine', 'Bench watch', 'matchup previews', 'Next Up', ...(wk.cut || [])])
         assert.ok(!new RegExp(s, 'i').test(info.text), 'should be cut: ' + s);
       assert.strictEqual(new Set(info.heads).size, info.heads.length, 'duplicate manager entries');
       await ctx.close();
