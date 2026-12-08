@@ -46,7 +46,7 @@
 
 - [ ] **Step 1: Write failing tests** `total is 120`; `#/page/57` makes `Recap.current()===57`; `#/week-1` goes to the first Week 1 page; `#/page/999` and `#/page/abc` resolve to page 1; unbuilt page shows text "Coming soon".
 - [ ] **Step 2: Run** `node tests/recap/recap.spec.cjs` — expect FAIL (no page).
-- [ ] **Step 3: Implement** manifest (counts sum to 120: front 3, draft 10, weeks 7+11×4, teams 20, playoffs 8, Caddy Bowl 8, hall 6, records 5, eight single-page ad sections, back cover 1), `Recap` object, hash router, placeholder builder.
+- [ ] **Step 3: Implement** manifest (counts sum to 120: front 3, draft 10, weeks 6+11×4, teams 20, playoffs 8, Caddy Bowl 8, hall 6, records 6, eight single-page ad sections, back cover 1), `Recap` object, hash router, placeholder builder.
 - [ ] **Step 4: Run tests** — PASS. **Step 5: Commit.**
 
 ### Task 2: Page mode
@@ -73,7 +73,7 @@
 
 ### Task 6: Week 1 article
 
-**Files:** Create `sections/week-01.html` (7 pages, from `writeups/week1-2026-90s-cafeteria.html`): 1 opener; 2 results + pecking order; 3–5 the ten manager write-ups (+ report-card superlatives on 5); 6 lunch table + player report + bench watch; 7 draft board + immediate returns + keeper callout. Dropped: Next Up, The Matchup, Behind the Numbers.
+**Files:** Create `sections/week-01.html` (6 pages, from `writeups/week1-2026-90s-cafeteria.html`): 1 opener; 2 results + pecking order; 3–5 the ten manager write-ups; 6 draft board + immediate returns + keeper callout. Dropped (league manager's call): superlatives, starting nine, player report and bench watch, Next Up, The Matchup, Behind the Numbers.
 
-- [ ] **Step 1: Tests:** each of the 7 pages has no overflow (`.page-body` `scrollHeight<=clientHeight` and `scrollWidth<=clientWidth`) at design size; all ten manager names and key figures present (170.2, 155.8, 135.3, 109.2, 107.1, 104.9, 96.5, 88.7, 86.2, 72.3); page 1 shows "Hardee Sets the Standard"; no console errors.
+- [ ] **Step 1: Tests:** each of the 6 pages has no overflow (`.page-body` `scrollHeight<=clientHeight` and `scrollWidth<=clientWidth`) at design size; all ten manager names and key figures present (170.2, 155.8, 135.3, 109.2, 107.1, 104.9, 96.5, 88.7, 86.2, 72.3); page 1 shows "Hardee Sets the Standard"; no console errors.
 - [ ] **Step 2–4:** write the pages, tune until tests pass, screenshot desktop spread + phone for visual check. **Step 5: Commit and push.**

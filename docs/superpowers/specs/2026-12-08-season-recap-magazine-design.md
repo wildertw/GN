@@ -127,7 +127,7 @@ Exact template markup and CSS, turn-animation implementation, prefetch distance 
 
 ## As built (2026-12-08)
 
-- `pages.json` stores sections with page counts rather than one entry per page; the shell expands it to 120 pages. Equivalent, and much shorter to maintain.
-- Week 1 took 7 pages, not ~4: the ten manager write-ups alone run about 2,000 words. The weeks section stays at 51 pages; Records was trimmed from 6 to 5 pages to keep the total at 120.
+- `pages.json` stores sections with page counts rather than one entry per page; the shell expands it to 120 pages.
+- Week 1 is 6 pages (opener, results + pecking order, three write-up pages, draft). Per the league manager, Week 1 omits the superlatives, the All-League "starting nine" table, and the player report / bench watch, as well as Next Up, The Matchup and Behind the Numbers. The weeks section is 50 pages; Records stays at 6.
 - Page turn is a quick spread animation, not a page curl.
 - Tests: `node tests/recap/recap.spec.cjs` (Playwright, 23 checks).

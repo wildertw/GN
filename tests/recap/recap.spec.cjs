@@ -78,6 +78,7 @@ async function test(name, fn) {
   for (const bad of ['#/page/999', '#/page/abc', '#/page/0', '#/nonsense']) {
     await test(`${bad} falls back to page 1`, async () => {
       const { page, ctx } = await open(bad);
+      await settle(page);
       assert.strictEqual(await cur(page), 1);
       assert.deepStrictEqual(await shown(page), [1]);
       await ctx.close();
@@ -92,7 +93,7 @@ async function test(name, fn) {
 
   // ---------- Task 2 ----------
   await test('cover and last page are single; 4 pairs with 5', async () => {
-    let { page, ctx } = await open('#/page/1'); assert.deepStrictEqual(await shown(page), [1]); await ctx.close();
+    let { page, ctx } = await open('#/page/1'); await settle(page); assert.deepStrictEqual(await shown(page), [1]); await ctx.close();
     ({ page, ctx } = await open('#/page/120')); await settle(page); assert.deepStrictEqual(await shown(page), [120]); await ctx.close();
     ({ page, ctx } = await open('#/page/5')); await settle(page);
     assert.deepStrictEqual(await shown(page), [4, 5]); assert.strictEqual(await cur(page), 4); await ctx.close();
@@ -230,7 +231,7 @@ async function test(name, fn) {
   });
 
   // ---------- Task 6 ----------
-  await test('Week 1: 7 pages, no overflow, key content', async () => {
+  await test('Week 1: 6 pages, no overflow, key content', async () => {
     const { page, ctx } = await open('', { scroll: true });
     const info = await page.evaluate(async () => {
       const w = Recap.pages.filter(p => p.sectionId === 'week-1');
@@ -244,7 +245,7 @@ async function test(name, fn) {
       }
       return out;
     });
-    assert.strictEqual(info.n, 7);
+    assert.strictEqual(info.n, 6);
     assert.deepStrictEqual(info.bad, [], 'overflow: ' + info.bad.join('; '));
     for (const s of ['Hardee Sets the Standard', '170.2', '155.8', '135.3', '109.2', '107.1', '104.9', '96.5', '88.7', '86.2', '72.3', 'Rectangle Pizza Friday', 'The Fruit Cup', 'Caleb Williams', 'Keeper foundations pay off'])
       assert.ok(info.text.includes(s), 'missing ' + s);

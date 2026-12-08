@@ -225,6 +225,6 @@ body.mode-scroll{padding-top:calc(var(--bar) + 16px);padding-bottom:40px;}
 .item:first-child{padding-top:8px;border-top:0;}
 .item-head{break-inside:avoid;break-after:avoid;}
 .item p{orphans:3;widows:3;}
-.tpl-writeup .body{font-size:13.4px;line-height:1.5;}
+.tpl-writeup .body{font-size:15px;line-height:1.52;}
 .tile .sub{display:block;margin-top:3px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
 .tpl-writeup .callout{margin-top:16px;}
