@@ -228,3 +228,27 @@ body.mode-scroll{padding-top:calc(var(--bar) + 16px);padding-bottom:40px;}
 .tpl-writeup .body{font-size:15px;line-height:1.52;}
 .tile .sub{display:block;margin-top:3px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
 .tpl-writeup .callout{margin-top:16px;}
+
+/* Week 2 · used car lot */
+.hed .alt{color:var(--green);}
+.cover-photo.crop{height:400px;overflow:hidden;margin:6px 0 18px;}
+.cover-photo.crop img{width:100%;height:100%;object-fit:cover;object-position:center 40%;}
+.ph{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;overflow:hidden;background:var(--tint);border:1px solid var(--rule);vertical-align:-3px;margin:0 3px 0 1px;font:700 7px/1 var(--sans);color:var(--muted);}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:50%;background:#fff;}
+.tbl tr.top td{background:#FFF7D6;}
+.item.car .item-head{gap:10px;}
+.mphoto{flex:0 0 46px;width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--band);}
+.stall{position:relative;flex:0 0 76px;width:76px;height:50px;background:#2b2f37;border-radius:4px;display:grid;place-items:center;padding:4px;
+  background-image:linear-gradient(90deg,transparent 0 3px,#fff 3px 4px,transparent 4px calc(100% - 4px),#fff calc(100% - 4px) calc(100% - 3px),transparent calc(100% - 3px));}
+.stall svg{width:62px;height:38px;}
+.stall .rank{position:absolute;top:-6px;left:-6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font:700 10.5px/20px var(--sans);text-align:center;}
+.item.car h3{font-size:16px;}
+.sticker{display:inline-block;background:#FFD93D;color:#B3121F;font:700 10.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;margin:0 0 8px !important;transform:rotate(-1deg);}
+.closer{font-weight:700;font-style:italic;}
+.tier{background:#2b2f37;color:#fff;border-left:7px solid #FFD93D;padding:8px 12px;margin:2px 0 14px;break-inside:avoid;break-after:avoid;font-family:var(--sans);}
+.tier h3{font-family:var(--serif);font-weight:400;font-size:16px;margin:0;color:#fff;}
+.tier p{margin:2px 0 0;font-size:11px;opacity:.85;}
+.tpl-w2 .tbl.snug td{padding:4px 8px;}
+.tpl-w2.tpl-writeup .body{font-size:12.4px;line-height:1.46;}
+.tpl-w2 .item p{margin:0 0 7px;}
+.tpl-w2 .item{margin-bottom:12px;padding-top:8px;}

@@ -29,8 +29,9 @@
   {
    "id": "week-2",
    "title": "Week 2 \u00b7 Used Sedans",
-   "count": 4,
-   "group": "The Regular Season"
+   "count": 5,
+   "group": "The Regular Season",
+   "file": "sections/week-02.html"
   },
   {
    "id": "week-3",
@@ -160,7 +161,7 @@
   {
    "id": "records",
    "title": "Records",
-   "count": 6
+   "count": 5
   },
   {
    "id": "back",

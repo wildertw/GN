@@ -230,27 +230,36 @@ async function test(name, fn) {
     await ctx.close();
   });
 
-  // ---------- Task 6 ----------
-  await test('Week 1: 6 pages, no overflow, key content', async () => {
-    const { page, ctx } = await open('', { scroll: true });
-    const info = await page.evaluate(async () => {
-      const w = Recap.pages.filter(p => p.sectionId === 'week-1');
-      const out = { n: w.length, bad: [], text: '' };
-      for (const p of w) {
-        const el = await Recap.mountForTest(p.n);
-        const body = el.querySelector('.page-body');
-        if (!body) { out.bad.push(p.n + ':nobody'); continue; }
-        if (body.scrollHeight > body.clientHeight + 1 || body.scrollWidth > body.clientWidth + 1) out.bad.push(p.n + ` ${body.scrollWidth}x${body.scrollHeight} > ${body.clientWidth}x${body.clientHeight}`);
-        out.text += el.innerText + '\n';
-      }
-      return out;
+  // ---------- Tasks 6+: finished weeks ----------
+  const WEEKS = [
+    { id: 'week-1', n: 6, must: ['Hardee Sets the Standard', '170.2', '155.8', '135.3', '109.2', '107.1', '104.9', '96.5', '88.7', '86.2', '72.3', 'Rectangle Pizza Friday', 'The Fruit Cup', 'Caleb Williams', 'Keeper foundations pay off'] },
+    { id: 'week-2', n: 5, must: ['Used Sedan', '130.6', '127.6', '58.8', '61.4%', '264.7', 'Tier 1: Front row', 'Tier 4: Bring a trailer', 'Chrysler 300 With a Bentley Grille', 'Chevy Cavalier, Parts Only', 'Power rankings after Week 2'] },
+  ];
+  for (const wk of WEEKS) {
+    await test(`${wk.id}: ${wk.n} pages, no overflow, key content, nothing cut-list`, async () => {
+      const { page, ctx } = await open('', { scroll: true });
+      const info = await page.evaluate(async (id) => {
+        const w = Recap.pages.filter(p => p.sectionId === id);
+        const out = { n: w.length, bad: [], text: '', heads: [] };
+        for (const p of w) {
+          const el = await Recap.mountForTest(p.n);
+          const body = el.querySelector('.page-body');
+          if (!body) { out.bad.push(p.n + ':nobody'); continue; }
+          if (body.scrollHeight > body.clientHeight + 1 || body.scrollWidth > body.clientWidth + 1) out.bad.push(p.n + ` ${body.scrollWidth}x${body.scrollHeight} > ${body.clientWidth}x${body.clientHeight}`);
+          out.text += el.innerText + '\n';
+          out.heads.push(...[...el.querySelectorAll('.item h3')].map(h => h.innerText.trim()));
+        }
+        return out;
+      }, wk.id);
+      assert.strictEqual(info.n, wk.n);
+      assert.deepStrictEqual(info.bad, [], 'overflow: ' + info.bad.join('; '));
+      for (const s of wk.must) assert.ok(info.text.includes(s), 'missing ' + s);
+      for (const s of ['Superlatives', 'starting nine', 'Bench watch', 'matchup previews', 'Next Up'])
+        assert.ok(!new RegExp(s, 'i').test(info.text), 'should be cut: ' + s);
+      assert.strictEqual(new Set(info.heads).size, info.heads.length, 'duplicate manager entries');
+      await ctx.close();
     });
-    assert.strictEqual(info.n, 6);
-    assert.deepStrictEqual(info.bad, [], 'overflow: ' + info.bad.join('; '));
-    for (const s of ['Hardee Sets the Standard', '170.2', '155.8', '135.3', '109.2', '107.1', '104.9', '96.5', '88.7', '86.2', '72.3', 'Rectangle Pizza Friday', 'The Fruit Cup', 'Caleb Williams', 'Keeper foundations pay off'])
-      assert.ok(info.text.includes(s), 'missing ' + s);
-    await ctx.close();
-  });
+  }
 
   assert.deepStrictEqual(errors, [], 'console/page errors: ' + errors.join(' | '));
   await browser.close(); server.close();
