@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greenville Natives — 2026 Season Recap</title>
+<meta name="description" content="The Greenville Natives 2026 season recap, as a magazine: the draft, every week, every team, the playoffs and the Caddy Bowl.">
+<link rel="stylesheet" href="recap.css">
+</head>
+<body class="mode-page">
+<header id="bar">
+  <a class="brand" href="#/page/1" aria-label="Back to the cover">GN <span>2026 Season Recap</span></a>
+  <div class="pager">
+    <button id="prevBtn" type="button" aria-label="Previous page">&lsaquo;</button>
+    <form id="jumpForm" autocomplete="off">
+      <label for="jump">Page</label>
+      <input id="jump" type="text" inputmode="numeric" pattern="[0-9]*" aria-label="Jump to page number" value="1">
+      <span class="of">of <span id="totalPages">120</span></span>
+    </form>
+    <button id="nextBtn" type="button" aria-label="Next page">&rsaquo;</button>
+  </div>
+  <div class="bar-r">
+    <button id="tocBtn" type="button" aria-expanded="false" aria-controls="toc">Contents</button>
+    <button id="modeBtn" type="button">Scroll view</button>
+  </div>
+</header>
+
+<aside id="toc" hidden aria-label="Contents"></aside>
+
+<main id="stage">
+  <button class="edge prev" id="edgePrev" type="button" aria-label="Previous page">&lsaquo;</button>
+  <div id="book"></div>
+  <button class="edge next" id="edgeNext" type="button" aria-label="Next page">&rsaquo;</button>
+</main>
+<main id="scroll" hidden></main>
+
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<noscript><p style="padding:2rem">The season recap magazine needs JavaScript. The weekly write-ups are still available in the main site.</p></noscript>
+<script src="recap.js"></script>
+</body>
+</html>

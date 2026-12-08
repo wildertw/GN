@@ -124,3 +124,10 @@ Exact template markup and CSS, turn-animation implementation, prefetch distance 
 
 - Where data-heavy sections (records, team histories) get their numbers: derive from `regular-season.csv` / `draft.csv` at build time vs. hand-written. Decide when those sections start.
 - What the custom ads contain and who supplies them.
+
+## As built (2026-12-08)
+
+- `pages.json` stores sections with page counts rather than one entry per page; the shell expands it to 120 pages. Equivalent, and much shorter to maintain.
+- Week 1 took 7 pages, not ~4: the ten manager write-ups alone run about 2,000 words. The weeks section stays at 51 pages; Records was trimmed from 6 to 5 pages to keep the total at 120.
+- Page turn is a quick spread animation, not a page curl.
+- Tests: `node tests/recap/recap.spec.cjs` (Playwright, 23 checks).

@@ -1,0 +1,171 @@
+{
+ "title": "Greenville Natives \u00b7 2026 Season Recap",
+ "sections": [
+  {
+   "id": "front",
+   "title": "Cover & Contents",
+   "count": 3,
+   "file": "sections/front.html"
+  },
+  {
+   "id": "draft",
+   "title": "The Draft",
+   "count": 10,
+   "group": "The Season"
+  },
+  {
+   "id": "ad-1",
+   "title": "Advertisement",
+   "count": 1,
+   "ad": true
+  },
+  {
+   "id": "week-1",
+   "title": "Week 1 \u00b7 90s Cafeteria Food",
+   "count": 7,
+   "file": "sections/week-01.html",
+   "group": "The Regular Season"
+  },
+  {
+   "id": "week-2",
+   "title": "Week 2 \u00b7 Used Sedans",
+   "count": 4,
+   "group": "The Regular Season"
+  },
+  {
+   "id": "week-3",
+   "title": "Week 3 \u00b7 Theme Park",
+   "count": 4,
+   "group": "The Regular Season"
+  },
+  {
+   "id": "ad-2",
+   "title": "Advertisement",
+   "count": 1,
+   "ad": true
+  },
+  {
+   "id": "week-4",
+   "title": "Week 4 \u00b7 Mascot Issue",
+   "count": 4,
+   "group": "The Regular Season"
+  },
+  {
+   "id": "week-5",
+   "title": "Week 5 \u00b7 Heavyweights",
+   "count": 4,
+   "group": "The Regular Season"
+  },
+  {
+   "id": "week-6",
+   "title": "Week 6 \u00b7 Songs of the 1960s",
+   "count": 4,
+   "group": "The Regular Season"
+  },
+  {
+   "id": "ad-3",
+   "title": "Advertisement",
+   "count": 1,
+   "ad": true
+  },
+  {
+   "id": "week-7",
+   "title": "Week 7 \u00b7 Halloween Havoc",
+   "count": 4,
+   "group": "The Regular Season"
+  },
+  {
+   "id": "week-8",
+   "title": "Week 8 \u00b7 As Seen on TV",
+   "count": 4,
+   "group": "The Regular Season"
+  },
+  {
+   "id": "week-9",
+   "title": "Week 9 \u00b7 Will Ferrell Cinematic Universe",
+   "count": 4,
+   "group": "The Regular Season"
+  },
+  {
+   "id": "ad-4",
+   "title": "Advertisement",
+   "count": 1,
+   "ad": true
+  },
+  {
+   "id": "week-10",
+   "title": "Week 10 \u00b7 Animated Movie Villains",
+   "count": 4,
+   "group": "The Regular Season"
+  },
+  {
+   "id": "week-11",
+   "title": "Week 11 \u00b7 So We're Doing '92",
+   "count": 4,
+   "group": "The Regular Season"
+  },
+  {
+   "id": "week-12",
+   "title": "Week 12 \u00b7 The 12 Weeks of Shitmas",
+   "count": 4,
+   "group": "The Regular Season"
+  },
+  {
+   "id": "ad-5",
+   "title": "Advertisement",
+   "count": 1,
+   "ad": true
+  },
+  {
+   "id": "teams",
+   "title": "The Teams & Their History",
+   "count": 20,
+   "group": "The League"
+  },
+  {
+   "id": "ad-6",
+   "title": "Advertisement",
+   "count": 1,
+   "ad": true
+  },
+  {
+   "id": "playoffs",
+   "title": "The Playoffs",
+   "count": 8,
+   "group": "Postseason"
+  },
+  {
+   "id": "caddy-bowl",
+   "title": "The Caddy Bowl & Its History",
+   "count": 8
+  },
+  {
+   "id": "ad-7",
+   "title": "Advertisement",
+   "count": 1,
+   "ad": true
+  },
+  {
+   "id": "hall",
+   "title": "Hall of Champions",
+   "count": 6,
+   "group": "The Archive"
+  },
+  {
+   "id": "ad-8",
+   "title": "Advertisement",
+   "count": 1,
+   "ad": true
+  },
+  {
+   "id": "records",
+   "title": "Records",
+   "count": 5
+  },
+  {
+   "id": "back",
+   "title": "Back Cover",
+   "count": 1
+  }
+ ]
+}
