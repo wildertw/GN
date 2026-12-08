@@ -342,3 +342,15 @@ body.mode-scroll{padding-top:calc(var(--bar) + 16px);padding-bottom:40px;}
 .w8-slab .sec{color:#fff;margin:0 0 8px;}
 .w8-slab p{margin:0 0 8px;}
 .w8-slab .say7{color:#ffb15c;}
+
+/* Week 9 · Will Ferrell cinematic universe */
+.dvd .item-head{align-items:flex-start;gap:12px;}
+.dvdpost{position:relative;flex:0 0 74px;}
+.dvdpost img{display:block;width:74px;height:111px;object-fit:cover;border-radius:3px;box-shadow:0 3px 8px rgba(0,0,0,.3);}
+.dvdpost .rank{position:absolute;top:-7px;left:-7px;width:22px;height:22px;border-radius:50%;background:#c25400;color:#fff;font:700 11px/22px var(--sans);text-align:center;}
+.w9-movie{font:italic 12px/1.3 var(--serif);color:var(--muted);margin:3px 0 0 !important;}
+.w9-scores{border-top:3px solid #c25400;padding-top:8px;margin-top:4px;}
+.w9-scores .eyebrow{margin:0 0 2px;}
+.w9-h{font:400 20px/1.2 var(--serif);color:var(--green);margin:0 0 4px;}
+.w9-scores .res{padding:6px 0;break-inside:avoid;}
+.w9-scores .rline{font-size:13px;}
