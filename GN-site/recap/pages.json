@@ -56,8 +56,9 @@
   {
    "id": "week-5",
    "title": "Week 5 \u00b7 Heavyweights",
-   "count": 4,
-   "group": "The Regular Season"
+   "count": 6,
+   "group": "The Regular Season",
+   "file": "sections/week-05.html"
   },
   {
    "id": "week-6",
@@ -140,7 +141,7 @@
   {
    "id": "caddy-bowl",
    "title": "The Caddy Bowl & Its History",
-   "count": 8
+   "count": 6
   },
   {
    "id": "ad-7",
