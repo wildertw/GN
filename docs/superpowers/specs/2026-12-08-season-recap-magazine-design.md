@@ -1,0 +1,126 @@
+# 2026 End-of-Season Recap Magazine — Design
+
+Status: draft for approval. Nothing has been built.
+First deliverable: **Week 1 (90s Cafeteria Food)** as the first article, plus the shell it runs in.
+
+## Intent and why
+
+The league wants a season-end keepsake: an online magazine that recaps the whole 2026 Greenville Natives season. Each weekly write-up (currently a standalone newsletter-style page in `GN-site/writeups/`) becomes a magazine article. The magazine has to feel like an issue you flip through, but also work as a normal scrolling page, with the ability to jump to any page.
+
+## Goals
+
+- ~120 pages, readable two ways from the same content:
+  - **Page mode**: two-page spread on desktop, single page on phones; page-turn animation, arrow keys, swipe.
+  - **Scroll mode**: the same pages stacked vertically.
+- Jump to any page or section: contents menu, a page-number jump box, and a link for every page (`#/page/57`, `#/week-1`). Switching modes keeps your place.
+- Fast to open and smooth on a phone despite 120 pages.
+- Reusable page templates so 120 pages stay consistent and are cheap to author.
+- Week 1 sets the visual language for everything else.
+- Stays in the site's existing look (green/red, Georgia serif, manager colour badges) and its hosting (static files on Netlify).
+
+## Non-goals
+
+- Not a printable or PDF issue (no print layout, no page-size guarantees for paper).
+- No realistic page-curl physics; a clean turn animation is enough.
+- No backend, accounts, comments, or CMS.
+- Not rewriting the existing weekly write-up pages; they stay as they are.
+- This doc covers the shell and Week 1 only. The other sections (draft, teams, playoffs, Caddy Bowl, Hall of Champions, records) and Weeks 2–12 are separate follow-on work using the same shell.
+
+## Anti-goals (failure even if it "works")
+
+- Looks like a web page cut into boxes rather than a magazine.
+- Slow or janky on a phone, or loads all 120 pages up front.
+- Content only reachable in one mode, or position lost when switching modes.
+- A page that overflows or clips its content at some screen size.
+
+## Constraints
+
+- Plain HTML/CSS/JS, no build step, no libraries (matches the existing site and `netlify.toml`, publish dir `GN-site`).
+- Player headshots and logos must keep using the existing `/statmuse/`, `/nflcdn/`, `/logocdn/` proxy paths.
+- Existing media (video, large images) must not autoplay or load until its page is near the viewport.
+- Must work from Netlify (fetching page files is fine); opening via `file://` need not work.
+
+## Approaches considered
+
+- **A. Shared shell, articles authored as fixed-proportion pages (chosen).** One shell renders both modes from the same pages. Costs hand-designing pages to fit; gives real magazine layout and one source of truth.
+- **B. Flipbook library (StPageFlip / turn.js).** Nicer curl, but poor on phones with fixed pages, scroll mode would be a separate build, adds a dependency.
+- **C. Export to PDF/images and flip those.** Fastest, but text is not searchable, ads/links are not live, soft on retina screens.
+
+A was picked by the league manager for the single-source-of-truth benefit across ~120 pages.
+
+## Design
+
+### Files
+
+```
+GN-site/recap/
+  index.html            # the shell (markup + loads css/js)
+  recap.css             # shell + page templates + shared magazine styling
+  recap.js              # shell behaviour
+  pages.json            # manifest: every page, in order
+  sections/
+    week-01.html        # fragment: the Week 1 pages
+    (later) draft.html, week-02.html, teams-*.html, ...
+  img/ ...              # recap-specific images (reuse existing where possible)
+```
+
+### Manifest (`pages.json`)
+
+An ordered list; the array position is the page number. Each entry: `id`, `section` (for the contents menu), `title`, `src` (fragment file + page id within it). The shell never hard-codes page counts. Pages not built yet appear as placeholder pages ("Coming soon") so the 120-page skeleton, numbering and contents menu work from day one.
+
+### Page fragments
+
+A section file contains one `<article class="page tpl-…" id="…">` per page. Each page is a fixed-proportion box (about 8.5 × 11 portrait) that scales to fit the viewport; type and layout are sized relative to the page so a page looks identical at any scale and never overflows its box.
+
+### Templates (built for Week 1, reused after)
+
+cover · contents · full-page feature · two-column article · stat grid / tiles · table page (results, standings) · photo page · manager-blurb page · ad page. Week 1 builds whichever of these it needs; the rest are added when first used.
+
+### Shell behaviour
+
+- **Page mode:** current spread (two pages desktop, one phone). Turn via arrow keys, swipe, click edges/buttons. Cover and back cover sit alone; interior pages pair as spreads (even left, odd right).
+- **Scroll mode:** pages stacked vertically with a small gap; the same scale-to-fit rule.
+- **Mode toggle** preserves the current page.
+- **Navigation:** contents drawer grouped by section, page-number jump box, deep links via the URL hash, browser back/forward works.
+- **Performance:** only the current spread ±N pages are real DOM/images; others are empty placeholders of the same size (so scroll length and page numbers stay correct). Section fragments are fetched when first needed. Videos and large images load only when their page is near the viewport; no autoplay across the book.
+- **Accessibility:** keyboard operable, page changes announced, reduced-motion setting turns off the turn animation, alt text kept from the source pages.
+
+### Week 1 article (~4 pages, from `week1-2026-90s-cafeteria.html`)
+
+| Page | Content |
+|---|---|
+| 1 | Cover/opener: title, standfirst, lunch-line photo, headline stat tiles |
+| 2 | The results + the pecking order |
+| 3–4 | The write-up: the ten manager blurbs (themed "90s Cafeteria Food") across a spread |
+| (folded in) | Report-card superlatives and the All-League Lunch Table (starting nine) as a sidebar/inset on pages 2–4 |
+| (folded in) | Player report highlights and the draft's immediate returns as short insets |
+
+Dropped as week-bound: "Next Up", "The Matchup", and the "Behind the Numbers" check section. Facts and numbers are carried over from the existing page unchanged; no new numbers are invented. If Week 1 content cannot fit 4 pages without crowding, it takes a 5th page rather than shrinking type.
+
+### Page budget (whole magazine, for the manifest skeleton)
+
+Cover/contents/editor's letter ~4 · Draft ~10 · Regular season weeks ~50 (~4 each) · Team histories ~20 (2 per team) · Playoffs ~8 · Caddy Bowl + history ~8 · Hall of Champions ~6 · Records ~6 · Ads ~8 (full pages between sections). Total ≈ 120.
+
+## Decided by the league manager
+
+- Online magazine with both page-turn and scroll modes, jump to any page.
+- Approach A (shared shell).
+- ~120 pages, split as in the page budget above.
+- Start with Week 1.
+
+## My calls (please check)
+
+- Page proportion ~8.5 × 11 portrait, scaled to fit.
+- Hash-based deep links, no router.
+- Placeholder pages for everything not yet written, so numbering is stable from the start.
+- Week 1 target is ~4 pages and which sections get folded into insets versus dropped.
+- Lives at `/recap/` inside the existing site; the weekly write-up pages stay untouched.
+
+## Left to the builder
+
+Exact template markup and CSS, turn-animation implementation, prefetch distance (±N), scaling method, fragment loading mechanics, and the placeholder page design.
+
+## Open items for later (not blocking Week 1)
+
+- Where data-heavy sections (records, team histories) get their numbers: derive from `regular-season.csv` / `draft.csv` at build time vs. hand-written. Decide when those sections start.
+- What the custom ads contain and who supplies them.
