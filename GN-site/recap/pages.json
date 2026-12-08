@@ -36,8 +36,9 @@
   {
    "id": "week-3",
    "title": "Week 3 \u00b7 Theme Park",
-   "count": 4,
-   "group": "The Regular Season"
+   "count": 5,
+   "group": "The Regular Season",
+   "file": "sections/week-03.html"
   },
   {
    "id": "ad-2",
@@ -149,7 +150,7 @@
   {
    "id": "hall",
    "title": "Hall of Champions",
-   "count": 6,
+   "count": 5,
    "group": "The Archive"
   },
   {

@@ -234,6 +234,7 @@ async function test(name, fn) {
   const WEEKS = [
     { id: 'week-1', n: 6, must: ['Hardee Sets the Standard', '170.2', '155.8', '135.3', '109.2', '107.1', '104.9', '96.5', '88.7', '86.2', '72.3', 'Rectangle Pizza Friday', 'The Fruit Cup', 'Caleb Williams', 'Keeper foundations pay off'] },
     { id: 'week-2', n: 5, must: ['Used Sedan', '130.6', '127.6', '58.8', '61.4%', '264.7', 'Tier 1: Front row', 'Tier 4: Bring a trailer', 'Chrysler 300 With a Bentley Grille', 'Chevy Cavalier, Parts Only', 'Power rankings after Week 2'] },
+    { id: 'week-3', n: 5, must: ['Theme Park Rides', '156.1', '67.2', '124.5', '107.5', 'Power rankings after Week 3', 'Launched Roller Coaster', 'Pedal-Powered Aerial Cars', 'The back lot', '61.9 percent'] },
   ];
   for (const wk of WEEKS) {
     await test(`${wk.id}: ${wk.n} pages, no overflow, key content, nothing cut-list`, async () => {
