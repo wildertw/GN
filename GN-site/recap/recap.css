@@ -304,3 +304,30 @@ body.mode-scroll{padding-top:calc(var(--bar) + 16px);padding-bottom:40px;}
 .closing h3{font-family:var(--serif);font-weight:400;font-size:19px;margin:0;color:#fff;}
 .closing .fighter{font:700 10.5px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#e8c860;margin:4px 0 10px;}
 .closing p{margin:0 0 8px;}
+
+/* Week 7 · Halloween Havoc */
+.w7-cover{margin:0 auto;height:900px;display:flex;justify-content:center;}
+.w7-cover img{height:100%;width:auto;display:block;box-shadow:0 10px 30px rgba(26,14,39,.35);}
+.w7-open{font-size:13.5px;line-height:1.48;margin-bottom:10px;}
+.w7-two .tbl td:not(:first-child),.w7-two .tbl th:not(:first-child){text-align:right;}
+.tbl.zt tr.hl td{color:#a30f1b;font-weight:700;}
+.tbl.zt tr.lg td{border-top:2px solid #1a0e27;font-weight:700;}
+.tbl.std td.cut{border-top:3px dashed #c25400;}
+.tbl.std tr.caddy td{background:#f6dfe0;}
+.tbl.odds td:not(:first-child),.tbl.odds th:not(:first-child){text-align:right;}
+.tbl.draftgrid .meta{display:block;color:var(--muted);font-size:10px;}
+.tbl.draftgrid td{vertical-align:top;}
+.tag7 .item-head{align-items:center;gap:10px;}
+.rk7{font:900 44px/.8 var(--sans);color:#c25400;min-width:30px;text-align:center;}
+.champ7{font:700 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#5a4a63;margin:0 0 3px !important;}
+.tag7 .chy{display:grid;grid-template-columns:repeat(3,1fr);margin:6px 0 8px;background:#1a0e27;color:#f0e8d6;break-inside:avoid;}
+.tag7 .chy div{padding:3px 7px;border-right:1px solid rgba(240,232,214,.25);border-bottom:1px solid rgba(240,232,214,.25);}
+.tag7 .chy div:nth-child(3n){border-right:0;}
+.tag7 .chy dt{font:9px/1.2 var(--sans);opacity:.75;letter-spacing:.04em;text-transform:uppercase;}
+.tag7 .chy dd{margin:0;font:800 14px/1.15 var(--sans);}
+.say7{font:800 12.5px/1.2 var(--sans);color:#a30f1b;letter-spacing:.02em;margin:0 0 8px !important;}
+.w7-gif{float:right;width:150px;margin:2px 0 6px 10px;border:3px solid #1a0e27;}
+.w7-gif img{display:block;width:100%;height:auto;}
+.w7-vid{clear:both;margin:0 0 8px;break-inside:avoid;border:3px solid #1a0e27;}
+.w7-vid video{display:block;width:100%;height:auto;background:#000;}
+.tpl-w7 .tbl.snug td{padding:3px 8px;}

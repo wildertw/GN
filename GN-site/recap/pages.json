@@ -76,8 +76,9 @@
   {
    "id": "week-7",
    "title": "Week 7 \u00b7 Halloween Havoc",
-   "count": 4,
-   "group": "The Regular Season"
+   "count": 9,
+   "group": "The Regular Season",
+   "file": "sections/week-07.html"
   },
   {
    "id": "week-8",

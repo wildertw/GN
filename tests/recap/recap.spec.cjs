@@ -240,6 +240,7 @@ async function test(name, fn) {
     { id: 'week-4', n: 6, must: ['Mascot Power Rankings', 'Nobody ordered this', '160.7', '109.4', 'Colonel Sanders', 'The Arby’s Oven Mitt', 'Best four-week starts, all time', 'How often teams made it', 'The way back from 0'] },
     { id: 'week-5', n: 6, must: ['The Heavyweight', 'UNDISPUTED 2010', 'Brock Lesnar', 'Stefan Struve', '178.9', '723.2', 'Right leg hospital', 'Most points through five weeks, all time', 'Top 10 single-game scores', 'All-time head-to-head win streaks', 'Active streaks through Week 5', 'We have not played yet'] },
     { id: 'week-6', n: 6, must: ['Songs of the', '17 Seasons. 10 Managers.', 'Mrs. Robinson', 'Paint It Black', 'At Last', '837.1', '133.1', 'league-leading 22nd career head-to-head win', 'The End', 'check your lineups before kickoff'], cut: ['Week 7:', 'But Week 7 brings', 'Season to date'] },
+    { id: 'week-7', n: 9, must: ['Hud-astrophe', 'WWF &gt; WCW'.replace('&gt;', '>'), 'Started a player ruled out before kickoff', 'Starters who scored 0 or worse', 'Week 7 final', '115.6', '86.2', 'Caddy Bowl watch', 'The tag team ladder', 'Swanton Bomb', 'Goat trotted off', 'DAMN!', 'The road to the final four', 'Caddy Bowl odds', 'The draft, revisited', 'Quentin Johnston'], cut: ['Week 7 awards', 'Ass Kicking Award', 'Week 8 previews', 'How the odds were calculated', 'Week 8 preview'] },
   ];
   for (const wk of WEEKS) {
     await test(`${wk.id}: ${wk.n} pages, no overflow, key content, nothing cut-list`, async () => {
