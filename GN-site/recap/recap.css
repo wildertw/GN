@@ -331,3 +331,14 @@ body.mode-scroll{padding-top:calc(var(--bar) + 16px);padding-bottom:40px;}
 .w7-vid{clear:both;margin:0 0 8px;break-inside:avoid;border:3px solid #1a0e27;}
 .w7-vid video{display:block;width:100%;height:auto;background:#000;}
 .tpl-w7 .tbl.snug td{padding:3px 8px;}
+
+/* Week 8 · as seen on TV */
+.w8-open{font-size:13.5px;line-height:1.48;}
+.w8-pitch{font:800 15px/1.2 var(--sans) !important;color:#a30f1b;text-transform:uppercase;letter-spacing:.02em;}
+.w8-lead{font-weight:700;font-style:italic;}
+.close7{margin:4px 0 0 !important;color:#c25400;}
+.w8-slab{margin-top:16px;background:#1a0e27;color:#f0e8d6;padding:14px 18px 10px;border-top:5px solid #c25400;font-size:13px;line-height:1.48;}
+.w8-slab .eyebrow{color:#c25400;margin:0;}
+.w8-slab .sec{color:#fff;margin:0 0 8px;}
+.w8-slab p{margin:0 0 8px;}
+.w8-slab .say7{color:#ffb15c;}
