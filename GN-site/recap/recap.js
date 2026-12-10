@@ -42,7 +42,21 @@
     return frags[sec.id];
   }
 
+  function adPage(sec) {
+    var el = document.createElement('article');
+    el.className = 'page tpl-ad no-folio';
+    el.style.background = sec.bg || '#111';
+    var img = document.createElement('img');
+    img.src = sec.img;
+    img.alt = 'Advertisement. ' + (sec.alt || '');
+    if (sec.w) { img.width = sec.w; img.height = sec.h; }
+    img.decoding = 'async';
+    el.appendChild(img);
+    return el;
+  }
+
   function placeholder(p, sec) {
+    if (sec.ad && sec.img) return adPage(sec);
     var el = document.createElement('article');
     el.className = 'page tpl-placeholder' + (sec.ad ? ' no-folio' : '');
     el.innerHTML = '<div class="page-body"><p class="ph-kicker"></p><h2 class="ph-hed">Coming soon</h2><p class="ph-sub"></p></div>';

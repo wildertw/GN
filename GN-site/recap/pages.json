@@ -17,7 +17,12 @@
    "id": "ad-1",
    "title": "Advertisement",
    "count": 1,
-   "ad": true
+   "ad": true,
+   "img": "img/ads/ad-01.webp",
+   "alt": "Clodbuster Video ad: Clod grins on a couch holding a game controller while the man beside him burns to a crisp. \u201cRoast a few weenies tonight.\u201d",
+   "bg": "#131313",
+   "w": 1275,
+   "h": 1700
   },
   {
    "id": "week-1",
@@ -44,7 +49,12 @@
    "id": "ad-2",
    "title": "Advertisement",
    "count": 1,
-   "ad": true
+   "ad": true,
+   "img": "img/ads/ad-02.webp",
+   "alt": "Baro Lead paint ad: Ian as a smiling lead miner in a hard hat. \u201cI hope the lead I\u2019m mining will be used in your paint.\u201d",
+   "bg": "#131313",
+   "w": 1275,
+   "h": 1669
   },
   {
    "id": "week-4",
@@ -71,7 +81,12 @@
    "id": "ad-3",
    "title": "Advertisement",
    "count": 1,
-   "ad": true
+   "ad": true,
+   "img": "img/ads/ad-03.webp",
+   "alt": "Ian Air ad: Ian in a pilot\u2019s uniform and aviators in front of an Ian Air jet. \u201cFly Ian Air. We\u2019ll get you there. Probably.\u201d",
+   "bg": "#efe6d6",
+   "w": 1275,
+   "h": 1649
   },
   {
    "id": "week-7",
@@ -98,7 +113,12 @@
    "id": "ad-4",
    "title": "Advertisement",
    "count": 1,
-   "ad": true
+   "ad": true,
+   "img": "img/ads/ad-04.webp",
+   "alt": "Joshson & Joshson ad: Hud as a pharmacist holding Loser Tears Pills and a certificate for 17 years of fantasy football disappointment. \u201cNo more tears. Plenty more Josh.\u201d",
+   "bg": "#e9ddd1",
+   "w": 1275,
+   "h": 1592
   },
   {
    "id": "week-10",
@@ -132,7 +152,12 @@
    "id": "ad-5",
    "title": "Advertisement",
    "count": 1,
-   "ad": true
+   "ad": true,
+   "img": "img/ads/ad-05.webp",
+   "alt": "Rumple Minze ad: a man\u2019s face dripping with blue liquid beside a bottle. \u201cIs it in you?\u201d",
+   "bg": "#030509",
+   "w": 1275,
+   "h": 1912
   },
   {
    "id": "teams",
