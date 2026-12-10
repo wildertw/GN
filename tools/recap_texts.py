@@ -1,8 +1,11 @@
-"""Add a "Texts of the week" page to the end of each week's recap fragment.
+"""Put each week's "Texts of the week" into spare room on one of that week's pages.
 
 Run after rebuilding any week fragment: python3 tools/recap_texts.py
-It replaces any earlier copy of the page, and the first time a week gets one it
-adds that page to the week's count in pages.json.
+PLACE says which page of the week gets the block (0-based) and how:
+'cols' puts it at the end of the page's last two-column text, so it flows into
+the second column; 'full' puts it full width at the foot of the page. Earlier
+copies (marked blocks, or the old stand-alone texts page) are removed first, and
+removing an old stand-alone page takes it back out of the week's count.
 """
 import html, json, re, pathlib
 
@@ -60,30 +63,80 @@ def msg(sender, text, imgs, note):
         figs = '<div class="%s">%s</div>' % (cls, ''.join(
             '<img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async">' % (s, html.escape(a), w, h)
             for s, a, w, h in imgs))
-    return ('<div class="tw-msg"><p class="tw-who"><span class="mgr mgr-%s">%s</span>%s</p><div class="tw-bub">%s</div>%s</div>'
-            % (MGR[sender], sender, ' <span class="tw-note">%s</span>' % note if note else '', body, figs))
+    return ('<div class="tw-msg%s"><p class="tw-who"><span class="mgr mgr-%s">%s</span>%s</p><div class="tw-bub">%s</div>%s</div>'
+            % (' pic' if len(imgs) == 1 else '', MGR[sender], sender, ' <span class="tw-note">%s</span>' % note if note else '', body, figs))
 
-def page(week, msgs):
-    many = sum(len(t) for _, t, _, _ in msgs) > 900 or sum(bool(i) for _, _, i, _ in msgs) > 1
-    return ('%s\n<article class="page tpl-texts tpl-w2">\n  <div class="page-body flow">\n'
-            '    <p class="eyebrow">Week %d &middot; The group chat</p>\n    <h2 class="sec">Texts of the week</h2>\n'
-            '    <div class="tw-chat%s">%s</div>\n  </div>\n</article>\n%s\n'
-            % (START, week, ' cols2' if many else '', ''.join(msg(*m) for m in msgs), END))
+# week -> (page index within the week, 'cols' | 'full'): the latest page with room,
+# found by trying the block on every page of the week and checking for overflow.
+PLACE = {2: (4, 'full'), 3: (4, 'full'), 4: (4, 'full'), 5: (2, 'full'), 6: (5, 'full'),
+         7: (7, 'full'), 8: (6, 'full'), 9: (1, 'full'), 10: (5, 'full'), 11: (4, 'cols'),
+         12: (9, 'full'), 13: (4, 'full')}
 
-manifest_path = ROOT / 'pages.json'
-manifest = json.loads(manifest_path.read_text())
-bumped = []
-for week, msgs in TEXTS.items():
-    f = ROOT / 'sections' / ('week-%02d.html' % week)
-    s = f.read_text(encoding='utf-8')
-    had = START in s
-    s = re.sub(re.escape(START) + r'.*?' + re.escape(END) + r'\n?', '', s, flags=re.S).rstrip('\n') + '\n\n'
-    f.write_text(s + page(week, msgs), encoding='utf-8')
-    if not had:
-        for sec in manifest['sections'] if isinstance(manifest, dict) and 'sections' in manifest else manifest:
-            if isinstance(sec, dict) and sec.get('id') == 'week-%d' % week:
-                sec['count'] += 1
-                bumped.append(week)
-if bumped:
-    manifest_path.write_text(json.dumps(manifest, indent=1, ensure_ascii=True) + '\n')
-print('texts pages written; counts bumped for weeks', bumped)
+def block(week, msgs, mode, more=False):
+    return ('%s<div class="tw-box %s"><p class="tw-head">Week %d &middot; The group chat<b>%s</b></p>'
+            '<div class="tw-list">%s</div></div>%s'
+            % (START, mode, week, 'More texts of the week' if more else 'Texts of the week',
+               ''.join(msg(*m) for m in msgs), END))
+
+def close_of(s, start):
+    """Index just past the </div> that closes the <div> opening at start."""
+    depth, j = 0, start
+    for m in re.finditer(r'<(/?)div\b', s[start:]):
+        depth += -1 if m.group(1) else 1
+        if depth == 0:
+            return start + m.start()
+    raise ValueError('unbalanced div')
+
+def place(s, week, msgs, k, mode, more=False):
+    arts = [m.start() for m in re.finditer(r'<article class="page', s)]
+    a0 = arts[k]
+    a1 = s.index('</article>', a0)
+    art = s[a0:a1]
+    if mode == 'cols':
+        c = [m.start() for m in re.finditer(r'<div class="body cols', art)][-1]
+    else:
+        c = art.index('<div class="page-body')
+    at = a0 + close_of(art, c)
+    return s[:at] + block(week, msgs, mode, more) + s[at:]
+
+def strip(s):
+    """Remove earlier texts blocks; report whether a stand-alone page was removed."""
+    page_re = re.escape(START) + r'\s*<article class="page tpl-texts.*?</article>\s*' + re.escape(END) + r'\n?'
+    had_page = bool(re.search(page_re, s, flags=re.S))
+    s = re.sub(page_re, '', s, flags=re.S)
+    s = re.sub(re.escape(START) + r'.*?' + re.escape(END), '', s, flags=re.S)
+    return s.rstrip('\n') + '\n', had_page
+
+if __name__ == '__main__':
+    import sys
+    manifest_path = ROOT / 'pages.json'
+    manifest = json.loads(manifest_path.read_text())
+    dropped = []
+    for week, msgs in TEXTS.items():
+        f = ROOT / 'sections' / ('week-%02d.html' % week)
+        s, had_page = strip(f.read_text(encoding='utf-8'))
+        if week in PLACE and '--strip' not in sys.argv:
+            spots = PLACE[week] if isinstance(PLACE[week], list) else [PLACE[week] + (len(msgs),)]
+            lo = 0
+            for i, (k, mode, hi) in enumerate(spots):
+                s = place(s, week, msgs[lo:hi], k, mode, i > 0)
+                lo = hi
+        f.write_text(s, encoding='utf-8')
+        if had_page:
+            for sec in manifest['sections']:
+                if sec.get('id') == 'week-%d' % week:
+                    sec['count'] -= 1
+                    dropped.append(week)
+    if dropped:
+        manifest_path.write_text(json.dumps(manifest, indent=1, ensure_ascii=True) + '\n')
+    if '--emit' in sys.argv:
+        out = {}
+        for w, msgs in TEXTS.items():
+            out[w] = {m: block(w, msgs, m) for m in ('cols', 'full')}
+            for cut in range(1, len(msgs)):
+                for m in ('cols', 'full'):
+                    out[w]['%s:0:%d' % (m, cut)] = block(w, msgs[:cut], m)
+                    out[w]['%s:%d:' % (m, cut)] = block(w, msgs[cut:], m, True)
+        print(json.dumps(out))
+    else:
+        print('texts placed', sorted(PLACE), '; stand-alone pages removed for weeks', dropped)
