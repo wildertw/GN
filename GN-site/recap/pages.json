@@ -96,6 +96,17 @@
    "file": "sections/week-07.html"
   },
   {
+   "id": "ad-9",
+   "title": "Advertisement",
+   "count": 1,
+   "ad": true,
+   "img": "img/ads/ad-08.webp",
+   "alt": "Shain of Fools album ad: Shain with a microphone in a leopard-print jacket. “12 unforgettable hits. 0 championships.”",
+   "bg": "#000000",
+   "w": 1275,
+   "h": 1661
+  },
+  {
    "id": "week-8",
    "title": "Week 8 \u00b7 As Seen on TV",
    "count": 7,
@@ -135,6 +146,17 @@
    "file": "sections/week-11.html"
   },
   {
+   "id": "ad-10",
+   "title": "Advertisement",
+   "count": 1,
+   "ad": true,
+   "img": "img/ads/ad-07.webp",
+   "alt": "Rex Flex energy drink ad: “Feed the Rex,” with a crowd of cheering Rexes and green bottles splashing.",
+   "bg": "#020202",
+   "w": 1275,
+   "h": 1661
+  },
+  {
    "id": "week-12",
    "title": "Week 12 \u00b7 The 12 Weeks of Shitmas",
    "count": 10,
@@ -170,7 +192,12 @@
    "id": "ad-6",
    "title": "Advertisement",
    "count": 1,
-   "ad": true
+   "ad": true,
+   "img": "img/ads/ad-06.webp",
+   "alt": "Casa GallaWood Mexican Restaurant & Bar ad: Kay GallaWood (Wood) in a suit behind a table of food. “Mexican home cooking like you’ve never had before.”",
+   "bg": "#e9e8e4",
+   "w": 1275,
+   "h": 1593
   },
   {
    "id": "playoffs",
@@ -188,7 +215,12 @@
    "id": "ad-7",
    "title": "Advertisement",
    "count": 1,
-   "ad": true
+   "ad": true,
+   "img": "img/ads/ad-09.webp",
+   "alt": "Collins for Gold ad: Shain Collins swinging a table tennis paddle above the Earth. “Fast hands. Gold-medal focus.”",
+   "bg": "#030509",
+   "w": 1275,
+   "h": 1661
   },
   {
    "id": "hall",

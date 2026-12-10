@@ -71,7 +71,7 @@ async function test(name, fn) {
     await ctx.close();
   });
   await test('texts picture taps open full size; arrows stay put; Escape closes', async () => {
-    const { page, ctx } = await open('#/page/99');
+    const { page, ctx } = await open('#/page/101');
     await settle(page);
     const before = await cur(page);
     const thumb = page.locator('.page:not([hidden]) a.tw-zoom').first();
