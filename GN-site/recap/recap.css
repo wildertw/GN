@@ -421,3 +421,15 @@ body.mode-scroll{padding-top:calc(var(--bar) + 16px);padding-bottom:40px;}
 .w13-port{width:18px;height:18px;vertical-align:-4px;margin-right:4px;image-rendering:pixelated;}
 .w13-close{break-inside:avoid;margin-top:12px;padding-top:8px;border-top:2px solid var(--line, #ddd);}
 .w13-closer{font-weight:700;}
+/* Texts of the week (group chat pages, tools/recap_texts.py) */
+.tpl-texts .tw-chat{display:flex;flex-direction:column;gap:12px;max-width:540px;margin:6px auto 0;}
+.tpl-texts .tw-chat.cols2{display:block;max-width:none;columns:2;column-gap:26px;}
+.tpl-texts .tw-chat.cols2 .tw-msg{break-inside:avoid;margin-bottom:12px;}
+.tw-who{margin:0 0 3px 12px;font:600 11px/1.2 var(--sans);color:var(--muted);}
+.tw-who .mgr{font-size:11px;}
+.tw-note{font-style:italic;margin-left:4px;}
+.tw-bub{display:inline-block;max-width:100%;background:#e9e9eb;color:#111;padding:9px 14px;border-radius:18px 18px 18px 5px;font:15px/1.38 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;}
+.tw-imgs{margin-top:6px;}
+.tw-imgs img{display:block;max-width:100%;max-height:380px;width:auto;height:auto;border-radius:14px;}
+.tw-imgs.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.tw-imgs.two img{width:100%;max-height:none;}
