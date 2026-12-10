@@ -70,6 +70,28 @@ async function test(name, fn) {
     assert.strictEqual(await cur(page), 56);
     await ctx.close();
   });
+  await test('texts picture taps open full size; arrows stay put; Escape closes', async () => {
+    const { page, ctx } = await open('#/page/99');
+    await settle(page);
+    const before = await cur(page);
+    const thumb = page.locator('.page:not([hidden]) a.tw-zoom').first();
+    const href = await thumb.getAttribute('href');
+    await thumb.click();
+    const dlg = page.locator('dialog.zoom');
+    await dlg.waitFor({ state: 'visible' });
+    assert.ok((await dlg.locator('img').getAttribute('src')).endsWith(href.split('/').pop()));
+    assert.ok((await dlg.locator('img').getAttribute('alt')).length > 10, 'enlarged picture keeps its description');
+    await page.keyboard.press('ArrowRight');
+    assert.strictEqual(await cur(page), before, 'page did not turn behind the picture');
+    await page.keyboard.press('Escape');
+    await dlg.waitFor({ state: 'hidden' });
+    assert.ok(await page.evaluate(() => document.activeElement.classList.contains('tw-zoom')), 'focus returns to the thumbnail');
+    await thumb.click();
+    await dlg.waitFor({ state: 'visible' });
+    await page.locator('.zoom-close').click();
+    await dlg.waitFor({ state: 'hidden' });
+    await ctx.close();
+  });
   await test('#/week-1 goes to first Week 1 page', async () => {
     const { page, ctx } = await open('#/week-1');
     const start = await page.evaluate(() => Recap.pages.find(p => p.sectionId === 'week-1').n);

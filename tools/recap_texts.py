@@ -61,7 +61,8 @@ def msg(sender, text, imgs, note):
     if imgs:
         cls = 'tw-imgs two' if len(imgs) > 1 else 'tw-imgs'
         figs = '<div class="%s">%s</div>' % (cls, ''.join(
-            '<img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async">' % (s, html.escape(a), w, h)
+            '<a class="tw-zoom" href="%s" aria-label="Enlarge picture"><img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async"></a>'
+            % (s, s, html.escape(a), w, h)
             for s, a, w, h in imgs))
     return ('<div class="tw-msg%s"><p class="tw-who"><span class="mgr mgr-%s">%s</span>%s</p><div class="tw-bub">%s</div>%s</div>'
             % (' pic' if len(imgs) == 1 else '', MGR[sender], sender, ' <span class="tw-note">%s</span>' % note if note else '', body, figs))

@@ -453,3 +453,13 @@ body.mode-scroll{padding-top:calc(var(--bar) + 16px);padding-bottom:40px;}
 .tw-box .tw-msg.pic .tw-bub{justify-self:start;}
 .tw-box .tw-msg.pic .tw-imgs{margin-top:0;}
 .tw-box .tw-msg.pic .tw-imgs img{max-width:170px;}
+/* Tap-to-enlarge for Texts of the week pictures */
+.tw-zoom{display:block;cursor:zoom-in;border-radius:8px;}
+.tw-zoom:focus-visible{outline:3px solid #4f8f63;outline-offset:2px;}
+dialog.zoom{padding:0;border:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh;
+  display:none;align-items:center;justify-content:center;cursor:zoom-out;}
+dialog.zoom[open]{display:flex;}
+dialog.zoom::backdrop{background:rgba(10,14,12,.86);}
+dialog.zoom img{display:block;max-width:92vw;max-height:88vh;width:auto;height:auto;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.5);cursor:default;}
+.zoom-close{position:fixed;top:14px;right:18px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#111;font:400 30px/44px Georgia,serif;cursor:pointer;}
+.zoom-close:focus-visible{outline:3px solid #4f8f63;outline-offset:2px;}

@@ -249,6 +249,25 @@
     $('#tocBtn').setAttribute('aria-expanded', String(willOpen));
   }
 
+  /* ---------- picture viewer (Texts of the week thumbnails) ---------- */
+  var zoom = null, zoomFrom = null;
+  function openZoom(a) {
+    if (!zoom) {
+      zoom = document.createElement('dialog');
+      zoom.className = 'zoom';
+      zoom.innerHTML = '<button type="button" class="zoom-close" aria-label="Close picture">&times;</button><img alt="">';
+      zoom.addEventListener('click', function (e) { if (e.target !== zoom.querySelector('img')) zoom.close(); });
+      zoom.addEventListener('close', function () { if (zoomFrom) zoomFrom.focus(); });
+      document.body.appendChild(zoom);
+    }
+    var src = a.querySelector('img');
+    var img = zoom.querySelector('img');
+    img.src = a.getAttribute('href');
+    img.alt = src ? src.alt : '';
+    zoomFrom = a;
+    zoom.showModal();
+  }
+
   /* ---------- events ---------- */
   function bind() {
     $('#prevBtn').onclick = $('#edgePrev').onclick = function () { step(-1); };
@@ -263,7 +282,14 @@
       goTo(v, { push: true });
     });
     jump.addEventListener('focus', function () { jump.select(); });
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a.tw-zoom');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      openZoom(a);
+    });
     document.addEventListener('keydown', function (e) {
+      if (zoom && zoom.open) return;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'Escape') return toggleToc(false);
       if (e.key === 'Home') { e.preventDefault(); return goTo(1); }
