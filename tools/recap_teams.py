@@ -37,6 +37,38 @@ TEAMS = {
             'Week 11 brought Hud again. CeeDee Lamb caught 11 balls for 132 yards and a touchdown, Dak threw four more and ran one in himself, and Hud finished the season sweep 110.0–96.5. Week 12 was the kind of win only Waivers can produce: Allen scored 3.5, Loveland went for −1 with an MCL sprain, Odunze put up 23.7 and the Steelers 27 on his bench, and he still beat Lee by 5.4 with the sixth-best score of the week.',
             'He finished by beating Clod 127.9–52.1, his biggest margin of the season, and sat at 7–6. So did Potter, with 92.8 more points. Waivers won six of his last seven, finished third in all-play at 72–45 and second in the league in lineup efficiency, and spent $38 of his $100 all season. Waivers: acquiring, achieving or defeating something in a way that only Michael Waivers and his brain can make happen. And Michael, I hear Mario Golf has a pretty good single-player mode.',
         ],
+    ),    'Lee Galt': dict(
+        colors=('#73000A', '#000000'),
+        hed='Luigi Finds His Clubs',
+        dek='Two wins in his first eight weeks, four in his last five, and the league’s top score on the way out.',
+        story=[
+            'Last year’s caddy opened the season by scoring 72.3 against Ian, the lowest score of the week and his lowest of the year. Jaxson Dart, his 11th-round pick, went for 26.6 and carried the whole dumpster fire; George Kittle gave him 2.2, the Titans D went −1 and Harrison Mevis kicked for 1. Week 2 he scored 99.0, enough to beat five teams, just not me, and then lost both of his quarterbacks, Dart and Daniels, in the same week. That was five straight losses going back to last year.',
+            'Brock Purdy showed up for $10 FAAB and threw for 31.2 in Week 3, Kittle went for 23.2, Drake London 23.9, and Lee beat Hud 121.7–108.1 and then Potter 139.7–121.2. Then it fell apart again. Rex beat him 141.7–86.4. Shain got his first win of the year off him 89.2–85.6, which Lee blamed on John Harbaugh. Clod beat him by 2.9 while Blake Corum’s 16.6 sat on the bench and Germie Bernard scored 4.2 at flex. Wood put 140.8 on him. Eight weeks in, Lee was 2–6 with the worst luck score in the league.',
+            'Then the lefty got his clubs back. He beat Ian 110.5–61.5, beat me 138.3–125.5 for career win 100, and then Jonah Coleman ran for 111 yards and three touchdowns in a season-high 141.4 against Potter, the top score in the league that week. The streak ended at three when Waivers beat him by 5.4 and Corum, projected narrowly ahead of Omarion Hampton, would have flipped it from the bench.',
+            'He finished by putting 130.9 on Hud, the league’s high score of Week 13, with Purdy at 29.2 and Drake London and Tetairoa McMillan combining for 38.7. Four wins in his last five, 130-plus three times in that stretch, and another 5.5 points against Waivers would have meant running the table from 2–6. As it was, Luigi had one last guy he could pass on the leaderboard, and Hud got to watch him do it from the same cart.',
+        ],
+    ),
+    'Josh Hudson': dict(
+        colors=('#13294B', '#4B9CD3'),
+        hed='From the Title Game to the Clubhouse',
+        dek='Last year’s runner-up won three straight to grab fourth place in November, then scored 171.6 points in his last two games.',
+        story=[
+            'Hud once again kept Ja’Marr Chase and Amon-Ra St. Brown, and once again his team scammed him. Week 1 he started Tyler Warren (8.8) while Isaiah Likely dropped 23.8 on his bench, and Rex shoved his face in the mashed potatoes with 170.2. Week 2 he posted the week’s top score and beat Waivers by three. Week 3 he left 51.8 points on the bench in a 13.6-point loss to Lee. Week 4 he scored 83.3, the lowest of the week, and lost to me by 10.4 with a bench that would have won it.',
+            'Week 5 he finally threw punches. Jaylen Warren scored from 50 and 80 yards, Mike Evans caught seven for 113 and a touchdown, Jason Myers kicked five field goals, and Hud beat Ian 159.2–94.3 while leaving Likely’s 26.9 on the bench. One week later he started an already-inactive Quinshon Judkins and scored 65.6 against Potter’s 80.8. The week after that he started an already-inactive Breece Hall, his 10th ruled-out starter since 2018, most in the league. He still beat Wood, but by Week 8 he was 3–5 and hadn’t spent a single FAAB dollar.',
+            'Then today was a good day. He beat Shain, put 150.9 on Clod for career win 100, and in Week 11 Dak Prescott threw for 325 yards and four touchdowns and ran one in himself. Hud beat Waivers 110.0–96.5, swept the season series and took sole possession of fourth. For a man who was 3–5 three Sundays earlier, that was putting it mildly.',
+            'It was his for the taking and he mustered 171.6 points over the final two games. I beat him 137.8–75.4 in Week 12 while Chase and Breece Hall combined for 4.3, the ninth-largest regular-season loss of his career, and Lee closed it 130.9–96.2 with Dak at 7.7. Seventh place, $0 of FAAB spent all season, and the most zero-point starts in the league. In Hud’s defense, he was playing for a championship less than twelve months ago.',
+        ],
+    ),
+    'Ian Baro': dict(
+        colors=('#012169', '#00539B'),
+        hed='The Spoiler',
+        dek='Spent most of the year dodging the Caddy Bowl, then waited until the last four weeks to find out he had a competitive team.',
+        story=[
+            'Ian opened 2–0 without ever looking comfortable doing it. Kyle Pitts scored a big fat zero in Week 1, Davante Adams gave him 4.1 in the flex and Chuba Hubbard scored 22.2 on the bench, and he still beat Lee 107.1–72.3. Week 2 he scored 96.7, sixth in the league, and beat Shain by 4.5. Then the bottom fell out: I beat him 121.6–73.8, Wood beat him by 2.4 with a lineup Ian could have won with, and Hud beat him by 64.9. By Week 5 he was 2–3 and dead last in points, and the $10 he spent on T.J. Hockenson had bought one catch for seven yards.',
+            'He beat Clod 109.7–106.1 to get to 3–3 and then lost three straight. Week 7 he scored 81.5 against Rex, the lowest of the week. Week 8 Waivers beat him by 20 with a best lineup of 134.4 sitting on Ian’s roster. Week 9 he scored 61.5 against Lee, his season low and the lowest score of the week again. That made him 3–6, with defenses that would end the year ranked dead last in the league.',
+            'Then Ian unveiled his latest weapon against Potter: George Pickens, Chuba Hubbard and a quarterback most of the league would have assumed was a password-security question. It worked, 123.7–106.0. Week 11 he wasted 120 rushing yards and two touchdowns from Hubbard and 102 yards and a score from Pickens in a 94.8–82.3 loss to Shain, while the Bengals D gave him two points. Week 12 Hubbard and Jonathan Taylor combined for 73.4 in a season-high 133.9, and Wood still beat him by nearly forty.',
+            'Needing a win to stay out of the Caddy Bowl, he got Justin Jefferson for 34.4 and Kirk Cousins for 21.6, beat me 118.0–89.8 and knocked me out of first place. That sent Clod to the bag and Ian to eighth. I would like to personally thank Ian for waiting until the final three weeks of the regular season to discover he had a competitive fantasy football team.',
+        ],
     ),
 }
 
@@ -179,11 +211,14 @@ def history(S, m):
         pw, pl = x[h.index('Playoff Wins')], x[h.index('Playoff Losses')]
         teams = sum(1 for y in Y[1:] if y[1] == x[1])
         yrs.append(dict(y=x[1], place=int(x[2]), teams=teams, w=n(x[3]), l=n(x[4]),
-                        playoffs=not (pw.strip() == '-' and pl.strip() == '-'), pw=n(pw), pl=n(pl)))
+                        playoffs=not (pw.strip() == '-' and pl.strip() == '-'), pw=n(pw), pl=n(pl),
+                        title=n(pw) == 2 and n(pl) == 0))
     H = S['Head_to_Head']
-    col = [c.strip() for c in H[0]].index(m)
+    # The tab stacks managers in bands; a band's header row names the manager over his column.
+    r0, col = next((r, c) for r in range(len(H) - 1) for c, v in enumerate(H[r])
+                   if v.strip() == m and c + 2 < len(H[r]) and not H[r][c + 2].strip() and H[r + 1][c + 2].strip().isdigit())
     h2h = []
-    for x in H[1:]:
+    for x in H[r0 + 1:]:
         o = x[col].strip()
         if not o or not x[col + 2].strip():
             break
@@ -197,7 +232,8 @@ def most_started(S, m, k=3):
         if x[0] == m and (x[8] == 'Active' or (x[7] == '' and x[6] not in ('Bench', 'IR'))):
             c[x[3]] += 1
     first = min(int(x[1]) for x in S['WEEKLYPLAYERStats_Projections'][1:] if x[1].isdigit())
-    return c.most_common(k), first
+    fix = {'AmonRa St Brown': 'Amon-Ra St. Brown', 'JaMarr Chase': 'Ja’Marr Chase', 'AJ Brown': 'A.J. Brown'}
+    return [(fix.get(n, n), v) for n, v in c.most_common(k)], first
 
 
 ORD = lambda n: f'{n}{"th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")}'
@@ -255,6 +291,7 @@ def spread(S, T, order, m):
     names = sorted(tx['names'])
     place = FINAL[m]
     style = f'style="--tc1:{c1};--tc2:{c2}"'
+    short = lambda e: f'Wk {e["w"]} vs {who(e["opp"])}, {e["pf"]:.1f}–{e["pa"]:.1f}'
     game = lambda e: f'Wk {e["w"]} {"beat" if e["win"] else "lost to"} {who(e["opp"])} {e["pf"]:.1f}–{e["pa"]:.1f}'
 
     def li(items):
@@ -264,7 +301,10 @@ def spread(S, T, order, m):
     for p in picks:
         nm = p['player'].split(',')[0].rsplit(' ', 1)[0].removesuffix(' DST')  # drop ", POS", the NFL team and "DST"
         pos = p['player'].rsplit(', ', 1)[-1]
-        st = t['players'].get(nm) or next((v for k, v in t['players'].items() if k.replace('.', '').replace(' Jr', '') == nm.replace('.', '')), None)
+        key = lambda n: ''.join(ch for ch in n.lower().replace(' jr', '').replace('kenneth gainwell', 'kenny gainwell') if ch.isalpha())
+        hit = next((k for k in t['players'] if key(k) == key(nm)), None)
+        st = t['players'][hit] if hit else None
+        nm = hit or nm
         pts = f'{st["pts"]:.1f}' if st else '—'
         pick = p['pick'] + ('0' if len(p['pick'].split('.')[-1]) == 1 else '')
         pk.append(f'<tr><td class="n">{E(pick)}</td><td>{E(nm)}{" <b class=k>K</b>" if p["keeper"] else ""}</td><td class="ps">{E(pos)}</td><td class="n">{pts}</td></tr>')
@@ -307,7 +347,7 @@ def spread(S, T, order, m):
             <li><b>Season high:</b> {hi["pf"]:.1f}, {game(hi)}</li>
             <li><b>Top scorer of the week:</b> {", ".join(f"Week {w}" for w in tops) or "Never"}</li>
             <li><b>Biggest win:</b> by {big["pf"]-big["pa"]:.1f}, {game(big)}</li>
-            <li><b>Lucky wins</b> (won with a bottom-half score): {", ".join(game(e) for e in lucky) or "None"}</li>
+            <li><b>Lucky wins</b> (won with a bottom-half score): {"; ".join(short(e) for e in lucky) or "None"}</li>
           </ul>
         </section>
         <section class="tm-box tm-low">
@@ -316,8 +356,8 @@ def spread(S, T, order, m):
             <li><b>Season low:</b> {lo["pf"]:.1f}, {game(lo)}</li>
             <li><b>Worst loss:</b> by {bad["pa"]-bad["pf"]:.1f}, {game(bad)}</li>
             <li><b>Bottom scorer of the week:</b> {", ".join(f"Week {w}" for w in bots) or "Never"}</li>
-            <li><b>Tough breaks</b> (lost with a top-half score): {", ".join(game(e) for e in unlucky) or "None"}</li>
-            <li><b>You blew it</b> (his best lineup would have won): {", ".join(f"{game(e)}; best lineup {e['opt']:.1f}" for e in blew) or "Never"}</li>
+            <li><b>Tough breaks</b> (lost with a top-half score): {"; ".join(short(e) for e in unlucky) or "None"}</li>
+            <li><b>You blew it</b> (his best lineup would have won): {"; ".join(f'Wk {e["w"]} vs {who(e["opp"])}, lost by {e["pa"]-e["pf"]:.1f} with {e["opt"]:.1f} available' for e in blew) or "Never"}</li>
           </ul>
         </section>
       </div>
@@ -334,9 +374,9 @@ def spread(S, T, order, m):
     top3 = ''.join(f'<li><b>{E(k)}</b> <span>{v["pos"]}</span> {v["pts"]:.1f} pts &middot; <em>+{v["over"]:.1f}</em></li>' for k, v in players[:3])
     strip = []
     for y in yrs:
-        cls = 'gold' if y['place'] == 1 else 'silver' if y['place'] == 2 and y['playoffs'] else 'po' if y['playoffs'] else 'last' if y['place'] == y['teams'] else ''
+        cls = 'gold' if y['title'] else 'silver' if y['place'] == 2 and y['playoffs'] else 'po' if y['playoffs'] else 'last' if y['place'] == y['teams'] else ''
         strip.append(f'<li class="{cls}" title="{y["y"]}: {ORD(y["place"])}, {y["w"]}–{y["l"]}"><b>{ORD(y["place"])}</b><span>’{y["y"][2:]}</span></li>')
-    titles = [y['y'] for y in yrs if y['place'] == 1]
+    titles = [y['y'] for y in yrs if y['title']]
     lasts = [y['y'] for y in yrs if y['place'] == y['teams']]
     seasons_po = sum(y['playoffs'] for y in yrs)
     W = sum(y['w'] for y in yrs); L = sum(y['l'] for y in yrs)

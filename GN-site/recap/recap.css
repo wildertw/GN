@@ -592,3 +592,5 @@ dialog.zoom img{display:block;max-width:92vw;max-height:88vh;width:auto;height:a
 .tm-row{align-items:start;}
 .tm-top ol{gap:6px;}
 .tm-res{grid-template-rows:repeat(7,auto);grid-auto-flow:column;}
+.tm{gap:8px;}
+.tm-res p{padding:2.5px 0;}
