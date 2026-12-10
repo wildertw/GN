@@ -54,6 +54,7 @@ a{color:inherit;}
 .title .t{font-size:clamp(46px,12vw,96px);color:#fff;letter-spacing:.01em;
   text-shadow:4px 5px 0 var(--flag),-3px -3px 0 var(--rule),3px -3px 0 var(--rule),-3px 3px 0 var(--rule),3px 3px 0 var(--rule),6px 8px 0 var(--rule);}
 .title .cover{position:relative;display:block;width:100%;max-width:740px;margin:22px auto 0;z-index:1;}
+.intro{max-width:740px;margin:22px auto 0;}.intro video{display:block;width:100%;height:auto;background:#000;border:5px solid var(--rule);border-radius:10px;}.intro figcaption{text-align:center;font-size:.85em;margin-top:6px;opacity:.8;}
 .title .cover img{display:block;width:100%;height:auto;border:5px solid var(--rule);border-bottom:0;border-radius:10px 10px 0 0;}
 .title .green{position:relative;height:84px;margin-top:24px;}
 .title .hole{position:absolute;left:50%;bottom:22px;width:54px;height:16px;margin-left:-27px;border-radius:50%;background:#0b1a0e;}
@@ -190,7 +191,7 @@ h3 .mgr{font-size:.7em;vertical-align:.1em;}
 .mu-art figure{position:relative;}
 .mu-art .mport{position:absolute;right:calc(50% - 98px);bottom:28px;width:52px;max-width:none;height:auto;aspect-ratio:1;border:3px solid var(--rule);outline:0;
   border-radius:8px;background:linear-gradient(var(--sky),var(--grass2));object-fit:contain;}
-@media (max-width:480px){.title .cover{width:auto;margin-left:-20px;margin-right:-20px;}.title .cover img{border-left:0;border-right:0;border-top-width:4px;border-radius:0;}.hd .port{width:96px;}.hd{gap:10px;}.hd .rk{min-width:40px;}.hd .rk img{height:50px;}.mu-art{grid-template-columns:1fr 1fr;position:relative;padding:12px 8px;gap:8px;}.mu-art img{max-width:none;}.mu-art .vs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:3;width:42px;height:42px;font-size:.85em;}.mu-art .mport{width:44px;right:-2px;}.card .badge{right:-12px;max-width:56%;}}
+@media (max-width:480px){.title .cover{width:auto;margin-left:-20px;margin-right:-20px;}.intro{margin-left:0;margin-right:0;}.intro video{border-left:0;border-right:0;border-radius:0;border-width:4px 0;}.title .cover img{border-left:0;border-right:0;border-top-width:4px;border-radius:0;}.hd .port{width:96px;}.hd{gap:10px;}.hd .rk{min-width:40px;}.hd .rk img{height:50px;}.mu-art{grid-template-columns:1fr 1fr;position:relative;padding:12px 8px;gap:8px;}.mu-art img{max-width:none;}.mu-art .vs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:3;width:42px;height:42px;font-size:.85em;}.mu-art .mport{width:44px;right:-2px;}.card .badge{right:-12px;max-width:56%;}}
 .deco{display:block;margin:10px auto 0;height:auto;}
 .deco-row{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin:18px 0 0;}
 .mole{display:block;width:98px;height:auto;margin:-50px 14px -14px auto;position:relative;z-index:1;}
@@ -244,6 +245,7 @@ h3 .mgr{font-size:.7em;vertical-align:.1em;}
     <div class="green" aria-hidden="true"><i class="pin"></i><i class="hole"></i><img class="toad px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/objects/toad-flag.webp" alt="" width="60" height="85"></div>
   </div>
   <p class="kick">2026 season. Week 13 recap and playoff preview.</p>
+  <figure class="intro"><video controls playsinline preload="metadata" poster="img/week13-2026-the-road-to-the-caddy-bowl/intro-poster.webp" width="1280" height="720" aria-label="Greenville Natives Playoffs intro video"><source src="img/week13-2026-the-road-to-the-caddy-bowl/intro.mp4" type="video/mp4"></video><figcaption>Playoffs intro. Tap to play, sound on.</figcaption></figure>
 </header>
 
 <section aria-labelledby="recap">
