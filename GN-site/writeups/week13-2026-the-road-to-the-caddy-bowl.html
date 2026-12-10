@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Road to the Caddy Bowl | Greenville Natives 2026, Week 13 recap and playoff preview</title>
+<meta name="description" content="Greenville Natives, 2026 season: every manager cast as a Mario Golf 64 character, the final regular-season power rankings, the semifinal previews and the Caddy Bowl.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* To use the Mario Golf sprite font, drop it in the image folder as font.woff2:
+   it is tried first and the page falls back to Luckiest Guy without it. */
+@font-face{font-family:"MG64";src:url("img/week13-2026-the-road-to-the-caddy-bowl/font.woff2") format("woff2");font-display:swap;}
+:root{
+  --sky:#7fd0ff; --sky2:#c9ecff; --bg:#f4f8ea; --panel:#ffffff; --ink:#15261a; --muted:#4c5f50;
+  --grass:#2f9e44; --grass2:#46b85a; --flag:#e3262d; --gold:#ffcc1a; --rule:#15261a;
+  --chip-bg:#15261a; --chip-ink:#f4f8ea; --good:#1b7a33; --bad:#c21a22;
+  --disp:"MG64","Luckiest Guy","Impact","Arial Black",sans-serif;
+  --body:"Nunito","Helvetica Neue",Arial,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1a12; --panel:#17271c; --ink:#eef6e6; --muted:#a6bba9; --rule:#eef6e6;
+    --chip-bg:#eef6e6; --chip-ink:#0e1a12; --good:#6bdc85; --bad:#ff7d7d; --flag:#ff4b52;
+  }
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 64px;}
+p{margin:0 0 1em;max-width:68ch;}
+a{color:inherit;}
+:focus-visible{outline:3px solid var(--flag);outline-offset:3px;}
+
+/* Title screen */
+.mast{margin:0 -20px 8px;padding:0;}
+.title{position:relative;overflow:hidden;text-align:center;color:#fff;
+  background:linear-gradient(var(--sky) 0 46%,var(--sky2) 62%,transparent 62%),
+    repeating-linear-gradient(90deg,var(--grass) 0 48px,var(--grass2) 48px 96px);
+  padding:38px 20px 0;border-bottom:8px solid var(--rule);}
+.title .cloud{position:absolute;background:#fff;border-radius:40px;opacity:.9;}
+.title .c1{width:120px;height:34px;top:26px;left:6%;}
+.title .c2{width:90px;height:26px;top:70px;right:8%;}
+.title .c3{width:70px;height:22px;top:14px;right:30%;opacity:.7;}
+.title .pre{position:relative;font-family:var(--disp);font-size:clamp(16px,3.6vw,22px);letter-spacing:.14em;
+  color:#15261a;text-shadow:0 0 6px #fff,0 0 2px #fff;margin:0 auto 6px;max-width:none;text-transform:uppercase;}
+.title h1{position:relative;margin:0;font-family:var(--disp);font-weight:400;line-height:.92;text-transform:uppercase;}
+.title h1 span{display:block;}
+.title .w{font-size:clamp(26px,6vw,40px);color:var(--gold);
+  text-shadow:3px 3px 0 #15261a,-2px -2px 0 #15261a,2px -2px 0 #15261a,-2px 2px 0 #15261a;}
+.title .t{font-size:clamp(46px,12vw,96px);color:#fff;letter-spacing:.01em;
+  text-shadow:4px 5px 0 #e3262d,-3px -3px 0 #15261a,3px -3px 0 #15261a,-3px 3px 0 #15261a,3px 3px 0 #15261a,6px 8px 0 #15261a;}
+.title .cover{position:relative;display:block;width:100%;max-width:740px;margin:22px auto 0;z-index:1;}
+.intro{max-width:740px;margin:22px auto 0;}.intro video{display:block;width:100%;height:auto;background:#000;border:5px solid var(--rule);border-radius:10px;}.intro figcaption{text-align:center;font-size:.85em;margin-top:6px;opacity:.8;}
+.title .cover img{display:block;width:100%;height:auto;border:5px solid var(--rule);border-bottom:0;border-radius:10px 10px 0 0;}
+.title .green{position:relative;height:84px;margin-top:24px;}
+.title .hole{position:absolute;left:50%;bottom:22px;width:54px;height:16px;margin-left:-27px;border-radius:50%;background:#0b1a0e;}
+.title .pin{position:absolute;left:50%;bottom:30px;width:4px;height:70px;background:#f2f2f2;}
+.title .pin::after{content:"13";position:absolute;left:4px;top:0;width:42px;height:28px;background:var(--flag);
+  font-family:var(--disp);font-size:16px;line-height:30px;text-align:center;color:#fff;clip-path:polygon(0 0,100% 50%,0 100%);padding-right:10px;}
+.mast .kick{text-align:center;margin:18px auto 0;font-family:var(--disp);font-size:clamp(18px,4.4vw,26px);
+  text-transform:uppercase;letter-spacing:.04em;padding:0 20px;max-width:none;}
+
+h2{font-family:var(--disp);font-weight:400;font-size:clamp(34px,8vw,52px);line-height:.95;margin:56px 0 14px;text-transform:uppercase;
+  color:var(--grass);text-shadow:2px 2px 0 var(--rule);}
+h3{font-family:var(--disp);font-weight:400;font-size:clamp(26px,6vw,36px);line-height:1;margin:0;text-transform:uppercase;}
+.hsec{color:var(--flag);margin:44px 0 6px;}
+.dek{font-family:var(--disp);font-size:20px;color:var(--flag);margin:-4px 0 4px;letter-spacing:.02em;}
+.txt{margin:16px 0;padding:12px 16px;background:#2a8cff;color:#fff;border-radius:18px 18px 18px 4px;max-width:520px;font-size:16px;line-height:1.45;}.txt p{margin:0;}
+.hsec small{display:block;font-family:var(--body);font-weight:800;font-size:15px;color:var(--muted);text-transform:none;margin-top:6px;letter-spacing:0;}
+.note{font-size:14px;color:var(--muted);margin:6px 0 22px;}
+
+/* Scorecard tables */
+.scroll{overflow-x:auto;position:relative;}
+.tbl{width:100%;border-collapse:collapse;margin:16px 0 8px;font-size:15px;background:var(--panel);border:3px solid var(--rule);}
+.tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--rule) 18%,transparent);vertical-align:top;}
+.tbl th{font-family:var(--disp);font-weight:400;font-size:17px;letter-spacing:.03em;background:var(--grass);color:#fff;border-bottom:3px solid var(--rule);}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;}
+.tbl.h2h td:not(:first-child),.tbl.h2h th:not(:first-child){text-align:center;}
+.zt td:nth-child(n+4),.zt th:nth-child(n+4){text-align:right;}
+.tbl tr.lead td{font-weight:800;}
+.up{color:var(--good);font-weight:800;}
+.dn{color:var(--bad);font-weight:800;}
+
+/* Power ranking entries */
+.entry{margin:50px 0 0;padding-top:10px;border-top:6px solid var(--rule);}
+.card{margin:30px auto 22px;width:clamp(240px,82vw,340px);position:relative;}
+.card img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center;
+  border:5px solid var(--gold);outline:4px solid var(--rule);border-radius:14px;background:linear-gradient(var(--sky),var(--grass2));
+  box-shadow:0 14px 34px rgba(0,0,0,.32);}
+.card figcaption{display:table;margin:14px auto 0;white-space:nowrap;
+  font-family:var(--disp);font-size:20px;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:var(--flag);
+  border:3px solid var(--rule);border-radius:999px;padding:3px 16px 1px;}
+.hd{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;}
+.rk{font-family:var(--disp);font-size:clamp(66px,16vw,104px);line-height:.8;color:var(--gold);min-width:.9ch;
+  text-shadow:3px 3px 0 #15261a,-2px -2px 0 #15261a,2px -2px 0 #15261a,-2px 2px 0 #15261a;}
+.champ{font-family:var(--disp);font-size:clamp(18px,4.4vw,24px);margin:0 0 2px;color:var(--muted);text-transform:uppercase;}
+.team{margin:4px 0 0;font-size:15px;color:var(--muted);}
+.team.res{font-weight:700;margin-top:6px;}
+.team .nw,.team .mv{white-space:nowrap;}
+.team .mv{font-weight:800;}
+.chy{display:grid;grid-template-columns:repeat(6,1fr);margin:14px 0;background:var(--chip-bg);color:var(--chip-ink);border-radius:8px;overflow:hidden;}
+.chy div{padding:8px 10px;border-right:1px solid color-mix(in srgb,var(--chip-ink) 25%,transparent);}
+.chy div:last-child{border-right:0;}
+.chy dt{font-size:12px;opacity:.75;}
+.chy dd{margin:0;font-family:var(--disp);font-size:21px;line-height:1.15;}
+@media (max-width:640px){.chy{grid-template-columns:repeat(3,1fr);}
+  .chy div{border-bottom:1px solid color-mix(in srgb,var(--chip-ink) 25%,transparent);}
+  .chy div:nth-child(3n){border-right:0;}}
+.callout{font-family:var(--disp);font-size:clamp(22px,5vw,30px);line-height:1.1;text-transform:uppercase;text-align:center;
+  color:var(--flag);margin:22px auto 0;max-width:none;}
+
+/* Matchup cards */
+.mu{background:var(--panel);border:3px solid var(--rule);border-radius:12px;overflow:hidden;margin:20px 0 8px;}
+.mu-art{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:16px;
+  background:linear-gradient(var(--sky) 0 60%,var(--grass2) 60%);}
+.mu-art figure{margin:0;text-align:center;}
+.mu-art img{display:block;width:100%;max-width:170px;margin:0 auto;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center;
+  border:4px solid var(--gold);outline:3px solid var(--rule);border-radius:10px;background:var(--panel);}
+.mu-art figcaption{font-family:var(--disp);font-size:15px;text-transform:uppercase;margin-top:8px;color:var(--ink);}
+.vs{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--flag);color:#fff;border:3px solid var(--rule);
+  font-family:var(--disp);font-size:20px;}
+.seedline{margin:0;padding:10px 14px;background:var(--chip-bg);color:var(--chip-ink);font-family:var(--disp);font-size:19px;
+  text-align:center;text-transform:uppercase;letter-spacing:.03em;max-width:none;}
+.mu .inner{padding:4px 14px 10px;}
+.mu .lbl{margin:16px 0 4px;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--flag);max-width:none;}
+.mu ul{margin:0;padding-left:20px;}
+.mu .tbl{border-width:2px;margin-top:6px;}
+.mu .tbl th{font-size:15px;}
+
+/* Hall of shame */
+.shame td:first-child{white-space:nowrap;font-weight:800;}
+.shame tr:last-child td{color:var(--flag);font-weight:800;}
+.closer{font-family:var(--disp);font-size:clamp(22px,5vw,30px);line-height:1.15;text-transform:uppercase;margin-top:28px;}
+
+/* manager colours */
+.mgr{display:inline-block;padding:.1em .5em;border-radius:7px;border:1px solid transparent;
+  font-family:var(--body);font-weight:800;line-height:1.25;white-space:nowrap;letter-spacing:0;text-transform:none;text-shadow:none;}
+h3 .mgr{font-size:.7em;vertical-align:.1em;}
+.tbl .mgr{font-size:.92em;}
+.mgr-hardee{background:#FDB927;border-color:#C8102E;color:#C8102E;}
+.mgr-wood{background:#005030;border-color:#F47321;color:#F47321;}
+.mgr-potter{background:#CE1141;border-color:#13274F;color:#FFFFFF;}
+.mgr-wilder{background:#CEB888;border-color:#782F40;color:#782F40;}
+.mgr-baro{background:#00539B;border-color:#012169;color:#FFFFFF;}
+.mgr-waivers{background:#00788C;border-color:#1D1160;color:#1D1160;}
+.mgr-collins{background:#000000;border-color:#CC0000;color:#CC0000;}
+.mgr-hudson{background:#13294B;border-color:#4B9CD3;color:#4B9CD3;}
+.mgr-clod{background:#FDC82F;border-color:#592A8A;color:#592A8A;}
+.mgr-galt{background:#000000;border-color:#73000A;color:#FFFFFF;}
+@media print{.mgr{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+
+.foot{margin-top:56px;padding-top:14px;border-top:6px solid var(--rule);color:var(--muted);font-size:14px;}
+.backlink{display:inline-block;margin:34px 0 0;font-family:var(--disp);font-size:18px;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--flag);text-decoration:none;}
+.backlink:hover{text-decoration:underline;}
+
+/* Mario Golf 64 sprites (cropped from the game's sprite sheets) */
+.px{image-rendering:pixelated;image-rendering:crisp-edges;}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.title .green{height:124px;margin:-6px -20px 0;background-color:transparent;background:url("img/week13-2026-the-road-to-the-caddy-bowl/sprites/bg/pipes.webp") center bottom/auto 124px repeat-x;image-rendering:pixelated;}
+.title .pin{bottom:18px;height:96px;}
+.title .hole{bottom:10px;}
+.title .toad{position:absolute;bottom:6px;left:calc(50% + 34px);width:60px;height:auto;}
+.title .lakitu{position:absolute;top:18px;left:4%;width:62px;height:auto;animation:bob 3s ease-in-out infinite;}
+@keyframes bob{50%{transform:translateY(8px);}}
+@media (prefers-reduced-motion:reduce){.title .lakitu{animation:none;}}
+@media (max-width:640px){.title .lakitu{width:38px;top:6px;left:2%;}
+  .title .green{height:96px;background-size:auto 96px;}
+  .title .pin{height:76px;bottom:14px;}
+  .title .toad{width:46px;left:calc(50% + 26px);}}
+.letter{display:block;margin:52px 0 14px -4px;height:auto;max-width:min(280px,80%);transform:rotate(-3deg);position:relative;z-index:1;
+  filter:drop-shadow(3px 4px 0 rgba(0,0,0,.35));}
+.letter.sm{max-width:min(200px,60%);}
+.letter + h2{margin-top:0;}
+.letter + .closer{margin-top:0;}
+.title{background:linear-gradient(var(--sky) 0 55%,var(--sky2));}
+.strip{height:93px;margin:56px -20px -30px;background:center bottom/auto 93px repeat-x;image-rendering:pixelated;border-bottom:6px solid var(--rule);
+  background-color:var(--sky);}
+.strip-forest{background-image:url("img/week13-2026-the-road-to-the-caddy-bowl/sprites/bg/forest.webp");}
+.strip-stars{background-image:url("img/week13-2026-the-road-to-the-caddy-bowl/sprites/bg/stars.webp");}
+.strip-desert{background-image:url("img/week13-2026-the-road-to-the-caddy-bowl/sprites/bg/desert.webp");}
+.strip-island{background-image:url("img/week13-2026-the-road-to-the-caddy-bowl/sprites/bg/island.webp");margin:56px -20px 0;}
+.hd{grid-template-columns:auto auto 1fr;}
+.rk{display:flex;align-items:flex-end;justify-content:center;gap:0;min-width:clamp(58px,12vw,72px);}
+.rk img{height:clamp(58px,13vw,84px);width:auto;filter:drop-shadow(3px 3px 0 var(--rule));}
+.port{width:clamp(64px,15vw,88px);height:auto;border:3px solid var(--rule);border-radius:10px;background:linear-gradient(var(--sky),var(--grass2));}
+.card .badge{position:absolute;top:-34px;right:-48px;width:auto;max-width:62%;height:auto;max-height:58px;aspect-ratio:auto;object-fit:contain;
+  border:0;outline:0;border-radius:0;background:none;box-shadow:none;transform:rotate(8deg);filter:drop-shadow(2px 3px 0 rgba(0,0,0,.4));}
+.mu-art figure{position:relative;}
+.mu-art .mport{position:absolute;right:calc(50% - 98px);bottom:28px;width:52px;max-width:none;height:auto;aspect-ratio:1;border:3px solid var(--rule);outline:0;
+  border-radius:8px;background:linear-gradient(var(--sky),var(--grass2));object-fit:contain;}
+@media (max-width:480px){.title .cover{width:auto;margin-left:-20px;margin-right:-20px;}.intro{margin-left:0;margin-right:0;}.intro video{border-left:0;border-right:0;border-radius:0;border-width:4px 0;}.title .cover img{border-left:0;border-right:0;border-top-width:4px;border-radius:0;}.hd .port{width:96px;}.hd{gap:10px;}.hd .rk{min-width:40px;}.hd .rk img{height:50px;}.mu-art{grid-template-columns:1fr 1fr;position:relative;padding:12px 8px;gap:8px;}.mu-art img{max-width:none;}.mu-art .vs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:3;width:42px;height:42px;font-size:.85em;}.mu-art .mport{width:44px;right:-2px;}.card .badge{right:-12px;max-width:56%;}}
+.deco{display:block;margin:10px auto 0;height:auto;}
+.deco-row{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin:18px 0 0;}
+.mole{display:block;width:98px;height:auto;margin:-50px 14px -14px auto;position:relative;z-index:1;}
+.toadr{float:right;width:60px;height:auto;margin:0 0 6px 12px;}
+
+/* Leader Board (power rankings table) */
+.lb{position:relative;margin:58px 0 10px;padding:14px 12px 12px;background:#7a5230 url("img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/panel.webp") center/100% 100%;image-rendering:pixelated;
+  border:4px solid #3b2410;border-radius:14px;box-shadow:inset 0 0 0 3px #b8875a,0 10px 0 rgba(0,0,0,.25);}
+.lb-tab{position:absolute;left:18px;top:-44px;padding:9px 18px 6px;background:#7a5230 url("img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/panel.webp") center/cover;border:4px solid #3b2410;border-bottom:0;
+  border-radius:14px 14px 0 0;box-shadow:inset 0 3px 0 #b8875a;}
+.lb-tab img{display:block;height:30px;width:auto;}
+.lbt{background:transparent;border:0;margin:0;font-size:15px;color:#fff8d8;}
+.lbt th{background:rgba(40,22,8,.55);border-bottom:3px solid #3b2410;color:#ffd84a;text-shadow:2px 2px 0 #3b2410;vertical-align:middle;white-space:nowrap;}
+.lbt th .lbh{height:22px;width:auto;display:block;}
+.lbt th.n .lbh,.zt.lbt th:nth-child(n+4) .lbh{margin-left:auto;}
+.lbt td{border-bottom:2px solid rgba(40,22,8,.45);vertical-align:middle;font-family:var(--disp);font-size:18px;letter-spacing:.02em;
+  text-shadow:2px 2px 0 #3b2410,-1px -1px 0 #3b2410,1px -1px 0 #3b2410,-1px 1px 0 #3b2410;}
+.lbt tbody tr:nth-child(odd) td{background:rgba(255,236,190,.08);}
+.lbt tbody tr:nth-child(-n+4) td{background:rgba(255,216,74,.16);}
+.lbt tbody tr:nth-child(4) td{border-bottom:4px solid #ffd84a;}
+.lbt td.pl{white-space:nowrap;}
+.lbt td.pl img{display:inline-block;vertical-align:bottom;width:auto;filter:drop-shadow(1px 1px 0 #3b2410);}
+.lbt .rkd{height:34px;}
+.lbt .rky{height:24px;}
+.lbt .rks{height:20px;margin-left:2px;}
+.lbt td.ch{white-space:nowrap;font-family:var(--body);font-weight:800;font-size:15px;text-shadow:1px 1px 0 #3b2410;}
+.lbt .lbp{width:48px;height:48px;vertical-align:middle;margin-right:8px;border:2px solid #3b2410;border-radius:6px;background:linear-gradient(var(--sky),var(--grass2));}
+.lbt .mv{height:15px;width:auto;vertical-align:-1px;margin-right:4px;}
+.lbt .up{color:#5fe36f;}
+.lbt .dn{color:#ff5a5a;}
+.lbt .mgr{text-shadow:none;font-size:.82em;}
+.lbt th,.lbt td{padding:6px 4px;}
+.lbt td:nth-child(4){white-space:nowrap;}
+.lbt th{font-size:15px;line-height:1.1;}
+.lb{padding:12px 8px 10px;}
+.lbt td.ch{font-size:14px;}
+.lbt .lbp{width:52px;height:52px;margin-right:8px;}
+.lbt td{font-size:17px;}
+
+/* leaderboard readability */
+.lbt th{font-family:var(--disp);font-weight:400;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:#ffd84a;padding:8px 8px;}
+.lbt td{font-family:var(--body);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;letter-spacing:0;color:#fffbea;padding:6px 8px;
+  text-shadow:1px 1px 0 #2a1808;}
+.lbt td.ch{font-size:15px;}
+.lbt th.c,.lbt td.c{text-align:center;}
+.lbt .mvt{display:inline-block;min-width:44px;padding:2px 8px;border-radius:999px;font-size:14px;font-weight:900;text-shadow:none;line-height:1.4;}
+.lbt .mvt.up{background:#1f7a32;color:#eaffea;}
+.lbt .mvt.dn{background:#a3222a;color:#fff0f0;}
+.lbt .mvt.ev{background:rgba(40,22,8,.45);color:#f3e6c4;}
+.lbt td:nth-child(5){color:#ffd84a;font-size:17px;}
+.lbt tbody tr:nth-child(odd) td{background:rgba(255,236,190,.06);}
+.lbt tbody tr:nth-child(-n+4) td{background:rgba(255,216,74,.14);}
+.lbt .mgr{font-size:17px;padding:3px 10px;}
+@media (max-width:480px){.lb{padding:10px 4px 8px;}.lbt th,.lbt td{padding:6px 3px;}.lbt th{font-size:12px;letter-spacing:.02em;}.lbt td{font-size:15px;}
+.lbt .chn{display:none;}.lbt .lbp{width:40px;height:40px;margin-right:0;}.lbt .rkd{height:26px;}.lbt .rky{height:19px;}.lbt .rks{height:14px;}
+.lbt .mgr{font-size:14px;padding:2px 6px;}.lbt .mvt{min-width:36px;padding:2px 5px;font-size:12px;}.lbt td:nth-child(5){font-size:15px;}}
+.lb .swipe{display:none;}
+@media (max-width:480px){.lb .swipe{display:block;margin:6px 0 0;text-align:right;font-size:12px;font-weight:800;color:#ffd84a;text-shadow:1px 1px 0 #2a1808;max-width:none;padding-right:6px;}}
+.alert{margin:22px 0;padding:14px 16px;background:#e3262d;color:#fff;border:4px solid #15261a;border-radius:12px;box-shadow:4px 5px 0 #15261a;text-align:center;}
+.alert p{margin:0;max-width:none;}.alert .a1{font-family:var(--disp);font-size:clamp(20px,5vw,28px);line-height:1.15;text-transform:uppercase;letter-spacing:.02em;}
+.alert .a2{margin-top:6px;font-weight:900;font-size:15px;text-transform:uppercase;letter-spacing:.04em;}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+
+<header class="mast">
+  <div class="title">
+    <i class="cloud c1" aria-hidden="true"></i><i class="cloud c2" aria-hidden="true"></i><i class="cloud c3" aria-hidden="true"></i><img class="lakitu px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/objects/lakitu.webp" alt="" width="53" height="59" aria-hidden="true">
+    <p class="pre">Greenville Natives</p>
+    <h1><span class="w">Week 13 &middot; Mario Golf 64</span><span class="t">The Road to the Caddy Bowl</span></h1>
+    <figure class="cover"><img src="img/week13-2026-the-road-to-the-caddy-bowl/cover.webp?v=3" alt="Fantasy Golf League character select screen for the Greenville Natives, with all ten managers as golfers: Rex, Trey, T Wood, Potter, Galt, Waivers, Hud, Ian, Clod and Shain. Rex, Trey, T Wood and Potter are selected as players one through four." width="1672" height="941" fetchpriority="high" decoding="async"></figure>
+    <div class="green" aria-hidden="true"><i class="pin"></i><i class="hole"></i><img class="toad px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/objects/toad-flag.webp" alt="" width="60" height="85"></div>
+  </div>
+  <p class="kick">Regular Season Finale, Playoff &amp; Caddy Bowl Preview</p>
+  <figure class="intro"><video controls playsinline preload="metadata" poster="img/week13-2026-the-road-to-the-caddy-bowl/intro-poster.webp?v=2" width="1280" height="720" aria-label="Greenville Natives Playoffs intro video"><source src="img/week13-2026-the-road-to-the-caddy-bowl/intro.mp4?v=2" type="video/mp4"></video><figcaption>Playoffs intro. Tap to play, sound on.</figcaption></figure>
+</header>
+
+<section aria-labelledby="recap">
+  <img class="letter sm" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/text/ready.webp" alt="" aria-hidden="true" loading="lazy">
+  <h2 id="recap">Tee time</h2>
+  <p>Well, boys, after 13 weeks of football, the cut has officially been made. Rex, Potter, T Wood and I will be playing for a championship, Waivers, Galt, Hud and Ian can head back to the clubhouse, and Clod and Shain have been instructed to report to the cart barn for further evaluation.</p>
+  <p>Rex took advantage of my annual ass kicking from Ian to claim the regular season championship and set a new league scoring record. Wood followed up a 173.4-point performance by apparently using all of his good shots on the driving range, and Potter secured the final playoff spot despite conceding the season sometime around 7:35 Sunday evening. Waivers finished one win short of the playoffs, but we’ll get more into that later. For the first time in the 18-year history of Greenville Natives, Rex, Wood, Potter and I have all made the playoffs in the same season.</p>
+  <p>Before we go any further, I want to make this abundantly clear so I don’t have to answer the same fucking question six times over the next two weeks.</p>
+  <div class="alert" role="note"><p class="a1"><span aria-hidden="true">🚨</span> The Caddy Bowl is Weeks 16 and 17.</p><p class="a2">Weeks 14 and 15 do not count toward the Caddy Bowl.</p></div>
+  <p>Clod and Shain could score 400 points apiece over the next two weeks or start nine retired football players. It makes absolutely no difference. The Caddy Bowl begins in Week 16, and the loser of the two-week aggregate will caddy for the 2026 Greenville Natives champion.</p>
+  <p>All other consolation bracket games are meaningless. Draft positions 5–8 for the 2027 season are officially set. Nothing Waivers, Galt, Hud or Ian does over the next four weeks will change their draft position.</p>
+  <p>Now that we’ve gotten that out of the way, ten years ago, Clod and Shain faced off in the 2016 Greenville Natives championship. A decade later, those same two individuals will meet again to determine which one of them gets to spend an afternoon carrying the league champion’s golf clubs. Considering we’ve actually made caddying a punishment in this league, I can’t think of a more appropriate way to close out the regular season.</p>
+  <p>Welcome to the 2026 Greenville Natives Mario Golf Invitational.</p>
+</section>
+
+<section aria-labelledby="rankings">
+  <div class="strip strip-forest" aria-hidden="true"></div>
+  <h2 id="rankings">Official power rankings</h2>
+  <div class="lb">
+    <div class="lb-tab"><img class="px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/leader-board.webp" alt="" width="110" height="17"></div>
+    <div class="scroll"><table class="tbl zt lbt"><thead><tr><th>Place</th><th>Manager</th><th>Golfer</th><th class="c">Move</th><th>Score</th><th>Record</th><th>PF</th><th>Power rec.</th></tr></thead><tbody><tr><td class="pl"><span class="sr">1</span><span aria-hidden="true"><img class="px rkd" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/r1.webp" alt=""><img class="px rks" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/st.webp" alt=""></span></td><td><span class="mgr mgr-hardee">Rex</span></td><td class="ch"><img class="px lbp" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/metal-mario.webp?v=2" alt=""><span class="chn">Metal Mario</span></td><td class="c"><span class="mvt up" aria-label="up 2">▲ 2</span></td><td>102.5</td><td>10–3</td><td>1,633.0</td><td>83–34</td></tr><tr><td class="pl"><span class="sr">2</span><span aria-hidden="true"><img class="px rkd" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/r2.webp" alt=""><img class="px rks" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/nd.webp" alt=""></span></td><td><span class="mgr mgr-wilder">Trey</span></td><td class="ch"><img class="px lbp" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/mario.webp?v=3" alt=""><span class="chn">Mario</span></td><td class="c"><span class="mvt ev" aria-label="no change">–</span></td><td>97.5</td><td>10–3</td><td>1,466.2</td><td>67–50</td></tr><tr><td class="pl"><span class="sr">3</span><span aria-hidden="true"><img class="px rkd" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/r3.webp" alt=""><img class="px rks" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/rd.webp" alt=""></span></td><td><span class="mgr mgr-potter">Potter</span></td><td class="ch"><img class="px lbp" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/wario.webp?v=2" alt=""><span class="chn">Wario</span></td><td class="c"><span class="mvt up" aria-label="up 1">▲ 1</span></td><td>96.2</td><td>7–6</td><td>1,584.1</td><td>74–43</td></tr><tr><td class="pl"><span class="sr">4</span><span aria-hidden="true"><img class="px rkd" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/r4.webp" alt=""><img class="px rks" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/th.webp" alt=""></span></td><td><span class="mgr mgr-wood">T Wood</span></td><td class="ch"><img class="px lbp" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/donkey-kong.webp?v=2" alt=""><span class="chn">Donkey Kong</span></td><td class="c"><span class="mvt dn" aria-label="down 3">▼ 3</span></td><td>93.7</td><td>8–5</td><td>1,546.0</td><td>66–51</td></tr><tr><td class="pl"><span class="sr">5</span><span aria-hidden="true"><img class="px rky" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/y5.webp" alt=""><img class="px rks" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/th.webp" alt=""></span></td><td><span class="mgr mgr-waivers">Waivers</span></td><td class="ch"><img class="px lbp" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/bowser.webp?v=2" alt=""><span class="chn">Bowser</span></td><td class="c"><span class="mvt ev" aria-label="no change">–</span></td><td>91.6</td><td>7–6</td><td>1,491.3</td><td>72–45</td></tr><tr><td class="pl"><span class="sr">6</span><span aria-hidden="true"><img class="px rky" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/y6.webp" alt=""><img class="px rks" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/th.webp" alt=""></span></td><td><span class="mgr mgr-galt">Galt</span></td><td class="ch"><img class="px lbp" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/luigi.webp?v=2" alt=""><span class="chn">Luigi</span></td><td class="c"><span class="mvt up" aria-label="up 1">▲ 1</span></td><td>86.7</td><td>6–7</td><td>1,419.2</td><td>62–55</td></tr><tr><td class="pl"><span class="sr">7</span><span aria-hidden="true"><img class="px rky" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/y7.webp" alt=""><img class="px rks" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/th.webp" alt=""></span></td><td><span class="mgr mgr-hudson">Hud</span></td><td class="ch"><img class="px lbp" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/charlie.webp?v=2" alt=""><span class="chn">Charlie</span></td><td class="c"><span class="mvt dn" aria-label="down 1">▼ 1</span></td><td>79.3</td><td>6–7</td><td>1,368.4</td><td>55–62</td></tr><tr><td class="pl"><span class="sr">8</span><span aria-hidden="true"><img class="px rky" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/y8.webp" alt=""><img class="px rks" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/th.webp" alt=""></span></td><td><span class="mgr mgr-baro">Ian</span></td><td class="ch"><img class="px lbp" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/maple.webp?v=2" alt=""><span class="chn">Maple</span></td><td class="c"><span class="mvt ev" aria-label="no change">–</span></td><td>74.7</td><td>5–8</td><td>1,282.1</td><td>42–75</td></tr><tr><td class="pl"><span class="sr">9</span><span aria-hidden="true"><img class="px rky" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/y9.webp" alt=""><img class="px rks" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/th.webp" alt=""></span></td><td><span class="mgr mgr-clod">Clod</span></td><td class="ch"><img class="px lbp" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/baby-mario.webp?v=3" alt=""><span class="chn">Baby Mario</span></td><td class="c"><span class="mvt ev" aria-label="no change">–</span></td><td>64.8</td><td>4–9</td><td>1,178.9</td><td>39–78</td></tr><tr><td class="pl"><span class="sr">10</span><span aria-hidden="true"><img class="px rky" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/y1.webp" alt=""><img class="px rky" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/y0.webp" alt=""><img class="px rks" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/leaderboard/th.webp" alt=""></span></td><td><span class="mgr mgr-collins">Shain</span></td><td class="ch"><img class="px lbp" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/plum.webp?v=2" alt=""><span class="chn">Plum</span></td><td class="c"><span class="mvt ev" aria-label="no change">–</span></td><td>59.2</td><td>2–11</td><td>1,150.4</td><td>25–92</td></tr></tbody></table></div><p class="swipe" aria-hidden="true">Swipe for points for &amp; power record &rarr;</p>
+  </div>
+  <article class="entry">
+    <figure class="card"><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/rex.webp?v=3" alt="Rex as Metal Mario" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/hardee.webp'"><figcaption>Metal Mario</figcaption></figure>
+    <div class="hd"><div class="rk"><span class="sr">1</span><span aria-hidden="true"><img class="px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/digits/1.webp" alt=""></span></div><img class="port px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/metal-mario.webp?v=2" alt="" width="128" height="128" loading="lazy" aria-hidden="true">
+      <div><p class="champ">Metal Mario</p><h3><span class="mgr mgr-hardee">Taylor #2</span></h3><p class="team res">Beat Shain <span class="nw">104.7–60.3</span></p><p class="team">Week 13 &middot; <span class="mv up">▲ up 2 from 3</span></p></div>
+    </div>
+    <dl class="chy"><div><dt>Record</dt><dd>10–3</dd></div><div><dt>Power score</dt><dd>102.5</dd></div><div><dt>Points for</dt><dd>1,633.0</dd></div><div><dt>Points against</dt><dd>1,302.6</dd></div><div><dt>Power record</dt><dd>83–34</dd></div><div><dt>Luck score</dt><dd>0.0</dd></div></dl>
+    <p>You had to collect all 108 Birdie Badges to unlock Metal Mario, which is about the same amount of time Rex spends researching fantasy football every week. Somewhere between listening to his 14th fantasy football podcast of the week and reading a Reddit thread about the pass-blocking efficiency of a third-string running back, Rex managed to put together the highest-scoring regular season in Greenville Natives history. Despite getting a combined 7.6 points from Sam Darnold and Chris Olave this week, Zach Charbonnet’s 25.5, Christian Watson’s 18.3 and Kenneth Walker’s 17.5 helped Rex surpass Waivers’ 2022 scoring record of 1,600.6 by 32.4 points. He finishes the regular season averaging 125.6 points per game, leading the league in scoring, power record and power rankings while securing the number one overall seed.</p>
+    <p>Unfortunately, after spending the last three months unlocking every achievement imaginable, Rex has reached the one level of this game he’s never been able to complete.</p>
+    <p>Beating Potter in the playoffs.</p>
+  </article>
+  <article class="entry">
+    <figure class="card"><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/trey.webp?v=3" alt="Trey as Mario" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/wilder.webp'"><figcaption>Mario</figcaption></figure>
+    <div class="hd"><div class="rk"><span class="sr">2</span><span aria-hidden="true"><img class="px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/digits/2.webp" alt=""></span></div><img class="port px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/mario.webp?v=3" alt="" width="128" height="128" loading="lazy" aria-hidden="true">
+      <div><p class="champ">Mario</p><h3><span class="mgr mgr-wilder">Trey</span></h3><p class="team res">Lost to Ian <span class="nw">118.0–89.8</span></p><p class="team">Week 13 &middot; <span class="mv">– no change</span></p></div>
+    </div>
+    <dl class="chy"><div><dt>Record</dt><dd>10–3</dd></div><div><dt>Power score</dt><dd>97.5</dd></div><div><dt>Points for</dt><dd>1,466.2</dd></div><div><dt>Points against</dt><dd>1,252.0</dd></div><div><dt>Power record</dt><dd>67–50</dd></div><div><dt>Luck score</dt><dd>+4.3</dd></div></dl>
+    <p>I started this league, I run this league, I write about this league, and if you think I’m putting somebody else’s face on the fucking box, you’re out of your mind. I had an opportunity to secure sole possession of first place this week and proceeded to lose 118–89.8 to Ian, who had absolutely nothing to play for. Matthew Golden accounted for 22.6 points while Chris Rodriguez, Stefon Diggs and Sam LaPorta combined for 11. After starting 7–0, I went 3–3 down the stretch and finished fifth in scoring despite tying for the best record in the league. Having the fewest points scored against me certainly helped, but some of you should have considered playing better defense.</p>
+  </article>
+  <article class="entry">
+    <figure class="card"><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/potter.webp?v=2" alt="Potter as Wario" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/potter.webp'"><figcaption>Wario</figcaption></figure>
+    <div class="hd"><div class="rk"><span class="sr">3</span><span aria-hidden="true"><img class="px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/digits/3.webp" alt=""></span></div><img class="port px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/wario.webp?v=2" alt="" width="128" height="128" loading="lazy" aria-hidden="true">
+      <div><p class="champ">Wario</p><h3><span class="mgr mgr-potter">Potter</span></h3><p class="team res">Beat T Wood <span class="nw">102.2–80.9</span></p><p class="team">Week 13 &middot; <span class="mv up">▲ up 1 from 4</span></p></div>
+    </div>
+    <dl class="chy"><div><dt>Record</dt><dd>7–6</dd></div><div><dt>Power score</dt><dd>96.2</dd></div><div><dt>Points for</dt><dd>1,584.1</dd></div><div><dt>Points against</dt><dd>1,492.0</dd></div><div><dt>Power record</dt><dd>74–43</dd></div><div><dt>Luck score</dt><dd>−7.4</dd></div></dl>
+    <p>Sunday evening at 7:35 PM, with football still being played and his playoff hopes very much alive, Potter sent the following message to the group chat.</p>
+    <blockquote class="txt"><p>Waivers congratulations on making it to the finals if Wood doesn’t have Gibbs. You really waivers’d your way into another one. Like a Lamprey</p></blockquote>
+    <p>For those of you unfamiliar with this particular strategy, Potter has been perfecting the art of prematurely conceding fantasy football matchups for the better part of two decades. It’s the equivalent of watching Wario hit his tee shot into the rough on the 14th hole, throw his driver into the woods, congratulate everybody else on winning the tournament and then quietly finish three under par. What I particularly enjoyed about this year’s performance was that he managed to congratulate Waivers, insult Waivers, compare him to a bloodsucking aquatic parasite and bury his own team all within the same text message.</p>
+    <p>Meanwhile, back on planet Earth, Bucky Irving, Aaron Jones and Rhamondre Stevenson combined for 48.7 points, Potter beat Wood by 21.3 and finished with the third-most regular season points in Greenville Natives history. After losing three straight and falling to 5–6, Potter won his final two games by a combined 104.1 points to secure the fourth seed.</p>
+    <p>I’d like to take this opportunity to congratulate Rex on advancing to the championship. I’m sure we’ll be hearing the same thing from Potter sometime around 1:17 Sunday afternoon.</p>
+  </article>
+  <article class="entry">
+    <figure class="card"><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/wood.webp?v=3" alt="T Wood as Donkey Kong" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/wood.webp'"><figcaption>Donkey Kong</figcaption></figure>
+    <div class="hd"><div class="rk"><span class="sr">4</span><span aria-hidden="true"><img class="px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/digits/4.webp" alt=""></span></div><img class="port px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/donkey-kong.webp?v=2" alt="" width="128" height="128" loading="lazy" aria-hidden="true">
+      <div><p class="champ">Donkey Kong</p><h3><span class="mgr mgr-wood">T Wood</span></h3><p class="team res">Lost to Potter <span class="nw">102.2–80.9</span></p><p class="team">Week 13 &middot; <span class="mv dn">▼ down 3 from 1</span></p></div>
+    </div>
+    <dl class="chy"><div><dt>Record</dt><dd>8–5</dd></div><div><dt>Power score</dt><dd>93.7</dd></div><div><dt>Points for</dt><dd>1,546.0</dd></div><div><dt>Points against</dt><dd>1,338.0</dd></div><div><dt>Power record</dt><dd>66–51</dd></div><div><dt>Luck score</dt><dd>+13.1</dd></div></dl>
+    <p>If you’ve ever watched Taylor swing a golf club, you understand why I didn’t need to spend a whole lot of time deciding who was going to be Donkey Kong. A week after scoring 173.4, T Wood turned around and put up a season-low 80.9 against Potter, a decline of 92.5 points in seven days. Caleb Williams and Jahmyr Gibbs contributed 21 apiece, while D’Andre Swift, Jaxon Smith-Njigba and Nico Collins combined for 10.7. Wood finishes the year with three weekly high scores, the highest luck score in the league and only five finishes in the top half of weekly scoring. He’s perfectly capable of driving the green on a par four, but there’s an equally good chance he’s going to hit somebody standing on the adjacent tee box.</p>
+  </article>
+  <article class="entry">
+    <figure class="card"><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/waivers.webp?v=2" alt="Waivers as Bowser" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/waivers.webp'"><figcaption>Bowser</figcaption></figure>
+    <div class="hd"><div class="rk"><span class="sr">5</span><span aria-hidden="true"><img class="px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/digits/5.webp" alt=""></span></div><img class="port px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/bowser.webp?v=2" alt="" width="128" height="128" loading="lazy" aria-hidden="true">
+      <div><p class="champ">Bowser</p><h3><span class="mgr mgr-waivers">Waivers</span></h3><p class="team res">Beat Clod <span class="nw">127.9–52.1</span></p><p class="team">Week 13 &middot; <span class="mv">– no change</span></p></div>
+    </div>
+    <dl class="chy"><div><dt>Record</dt><dd>7–6</dd></div><div><dt>Power score</dt><dd>91.6</dd></div><div><dt>Points for</dt><dd>1,491.3</dd></div><div><dt>Points against</dt><dd>1,354.2</dd></div><div><dt>Power record</dt><dd>72–45</dd></div><div><dt>Luck score</dt><dd>−3.8</dd></div></dl>
+    <p>Waivers chased a playoff spot the way Bowser chases Peach, and by Sunday he finally looked big enough to tear the whole castle down. Rome Odunze put up 27.4, Christian McCaffrey added 22.3, and Josh Allen threw in 21.6. Those three alone beat Clod’s entire lineup by 19.2. The part that ought to piss Waivers off is that he needed a fraction of that production the first time he played Cody, when he sent an injured starter out there and lost. By the time Bowser came back with a healthy army, Clod was the only thing left in the castle.</p>
+  </article>
+  <article class="entry">
+    <figure class="card"><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/galt.webp?v=2" alt="Galt as Luigi" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/galt.webp'"><figcaption>Luigi</figcaption></figure>
+    <div class="hd"><div class="rk"><span class="sr">6</span><span aria-hidden="true"><img class="px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/digits/6.webp" alt=""></span></div><img class="port px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/luigi.webp?v=2" alt="" width="128" height="128" loading="lazy" aria-hidden="true">
+      <div><p class="champ">Luigi</p><h3><span class="mgr mgr-galt">Galt</span></h3><p class="team res">Beat Hud <span class="nw">130.9–96.2</span></p><p class="team">Week 13 &middot; <span class="mv up">▲ up 1 from 7</span></p></div>
+    </div>
+    <dl class="chy"><div><dt>Record</dt><dd>6–7</dd></div><div><dt>Power score</dt><dd>86.7</dd></div><div><dt>Points for</dt><dd>1,419.2</dd></div><div><dt>Points against</dt><dd>1,410.7</dd></div><div><dt>Power record</dt><dd>62–55</dd></div><div><dt>Luck score</dt><dd>−9.4</dd></div></dl>
+    <p>Lee spent the first eight weeks playing like somebody had handed Luigi a right-handed set of clubs. Then the lefty won four of his last five, broke 130 three times in that stretch, and saved the league’s high score for Hud on the way out. Brock Purdy put up 29.2, Drake London and Tetairoa McMillan combined for 38.7, and seven of Lee’s nine starters hit double figures. Another 5.5 points against Waivers the week before and he’d have run the table from 2–6. As it was, Luigi had one last guy he could pass on the leaderboard, and Hud got to watch him do it from the same cart.</p>
+  </article>
+  <article class="entry">
+    <figure class="card"><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/hud.webp?v=3" alt="Hud as Charlie" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/hudson.webp'"><figcaption>Charlie</figcaption></figure>
+    <div class="hd"><div class="rk"><span class="sr">7</span><span aria-hidden="true"><img class="px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/digits/7.webp" alt=""></span></div><img class="port px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/charlie.webp?v=2" alt="" width="128" height="128" loading="lazy" aria-hidden="true">
+      <div><p class="champ">Charlie</p><h3><span class="mgr mgr-hudson">Hud</span></h3><p class="team res">Lost to Galt <span class="nw">130.9–96.2</span></p><p class="team">Week 13 &middot; <span class="mv dn">▼ down 1 from 6</span></p></div>
+    </div>
+    <dl class="chy"><div><dt>Record</dt><dd>6–7</dd></div><div><dt>Power score</dt><dd>79.3</dd></div><div><dt>Points for</dt><dd>1,368.4</dd></div><div><dt>Points against</dt><dd>1,459.8</dd></div><div><dt>Power record</dt><dd>55–62</dd></div><div><dt>Luck score</dt><dd>0.0</dd></div></dl>
+    <p>Of all the characters in Mario Golf, Charlie looks the most like somebody you’d get randomly paired with at Bradford Creek who spends the first six holes telling you how good he used to be. In Hud’s defense, he was playing for a championship less than twelve months ago. After winning three straight to improve to 6–5, Hud needed to finish strong and instead mustered a combined 171.6 points over his final two games. Ja’Marr Chase contributed 23.2 against Galt, but Dak Prescott’s 7.7 helped put an end to Hud’s season in a 130.9–96.2 loss. Somewhere in the clubhouse, Charlie is explaining to anyone willing to listen how he normally shoots in the low 80s.</p>
+  </article>
+  <article class="entry">
+    <figure class="card"><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/ian.webp?v=3" alt="Ian as Maple" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/baro.webp'"><figcaption>Maple</figcaption></figure>
+    <div class="hd"><div class="rk"><span class="sr">8</span><span aria-hidden="true"><img class="px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/digits/8.webp" alt=""></span></div><img class="port px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/maple.webp?v=2" alt="" width="128" height="128" loading="lazy" aria-hidden="true">
+      <div><p class="champ">Maple</p><h3><span class="mgr mgr-baro">Ian</span></h3><p class="team res">Beat Trey <span class="nw">118.0–89.8</span></p><p class="team">Week 13 &middot; <span class="mv">– no change</span></p></div>
+    </div>
+    <dl class="chy"><div><dt>Record</dt><dd>5–8</dd></div><div><dt>Power score</dt><dd>74.7</dd></div><div><dt>Points for</dt><dd>1,282.1</dd></div><div><dt>Points against</dt><dd>1,463.5</dd></div><div><dt>Power record</dt><dd>42–75</dd></div><div><dt>Luck score</dt><dd>+6.4</dd></div></dl>
+    <p>You could play Mario Golf for months and completely forget Maple existed until somebody unlocked her and started beating your ass with her. Ian spent the majority of this season trying to avoid a golf-related punishment before deciding in November that he was going to start personally interfering with the playoff picture. He beat Potter in Week 10, scored 133.9 in a loss to T Wood last week and finished things off by knocking me out of first place behind Justin Jefferson’s 34.4 and Kirk Cousins’ 21.6. Chad Ryland outscored every player in my starting lineup other than Matthew Golden. I would like to personally thank Ian for waiting until the final three weeks of the regular season to discover he had a competitive fantasy football team.</p>
+  </article>
+  <article class="entry">
+    <figure class="card"><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/clod.webp?v=3" alt="Clod as Baby Mario" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/clod.webp'"><figcaption>Baby Mario</figcaption></figure>
+    <div class="hd"><div class="rk"><span class="sr">9</span><span aria-hidden="true"><img class="px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/digits/9.webp" alt=""></span></div><img class="port px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/baby-mario.webp?v=3" alt="" width="128" height="128" loading="lazy" aria-hidden="true">
+      <div><p class="champ">Baby Mario</p><h3><span class="mgr mgr-clod">Clod</span></h3><p class="team res">Lost to Waivers <span class="nw">127.9–52.1</span></p><p class="team">Week 13 &middot; <span class="mv">– no change</span></p></div>
+    </div>
+    <dl class="chy"><div><dt>Record</dt><dd>4–9</dd></div><div><dt>Power score</dt><dd>64.8</dd></div><div><dt>Points for</dt><dd>1,178.9</dd></div><div><dt>Points against</dt><dd>1,543.4</dd></div><div><dt>Power record</dt><dd>39–78</dd></div><div><dt>Luck score</dt><dd>−6.7</dd></div></dl>
+    <p>Twelve months ago, Cody was preparing to win the Greenville Natives championship, and now I’m trying to figure out whether US Kids Golf makes a caddy bib small enough to fit him. Clod closed out his title defense by scoring 52.1 points, the second-lowest regular-season score of his career, trailing only the 49.4 he scored in 2023. Jared Goff and the Buccaneers defense accounted for nearly half his total, while all six of his starting running backs, receivers and tight ends failed to reach five points individually. In fairness to Cody, his opponents averaged 118.7 points per game, meaning his season-high score of 127 would have only beaten his average opponent by 8.3. Our defending champion is now one loss away from spending an afternoon looking for Shain’s golf balls in the woods.</p>
+  </article>
+  <article class="entry">
+    <figure class="card"><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/shain.webp?v=3" alt="Shain as Plum" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/collins.webp'"><figcaption>Plum</figcaption></figure>
+    <div class="hd"><div class="rk"><span class="sr">10</span><span aria-hidden="true"><img class="px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/digits/1.webp" alt=""><img class="px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/digits/0.webp" alt=""></span></div><img class="port px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/plum.webp?v=2" alt="" width="128" height="128" loading="lazy" aria-hidden="true">
+      <div><p class="champ">Plum</p><h3><span class="mgr mgr-collins">Shain</span></h3><p class="team res">Lost to Rex <span class="nw">104.7–60.3</span></p><p class="team">Week 13 &middot; <span class="mv">– no change</span></p></div>
+    </div>
+    <dl class="chy"><div><dt>Record</dt><dd>2–11</dd></div><div><dt>Power score</dt><dd>59.2</dd></div><div><dt>Points for</dt><dd>1,150.4</dd></div><div><dt>Points against</dt><dd>1,503.4</dd></div><div><dt>Power record</dt><dd>25–92</dd></div><div><dt>Luck score</dt><dd>+7.9</dd></div></dl>
+    <p>Plum was the beginner character in Mario Golf, designed for people who had never played before and needed something relatively easy to control. Shain has been playing fantasy football with us for the better part of two decades, so I’m running out of excuses. Jayden Daniels suffered an ankle injury and finished with 0.4 points, Rico Dowdle contributed negative 0.2, and Shain’s 60.3 against Rex was the eighth-lowest regular-season score of his career. His final power record was 25–92, and he finished in the top half of weekly scoring exactly once in 13 attempts. Perhaps the most impressive accomplishment of Shain’s entire season is that he managed to go 2–11 and still finish with the second-highest luck score in the league.</p>
+  </article>
+</section>
+
+<section aria-labelledby="final4">
+  <div class="strip strip-stars" aria-hidden="true"></div>
+  <img class="letter" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/text/closest-to-pin-wood.webp" alt="" aria-hidden="true" loading="lazy">
+  <h2 id="final4">The Final Four</h2>
+  <p><strong>2026 Greenville Natives Playoffs.</strong> The regular season is officially in the books. The next two weeks will determine who advances to the championship, with combined scores from Weeks 14 and 15 deciding each semifinal.</p>
+  <div class="scroll"><table class="tbl"><thead><tr><th>Seed</th><th>Manager</th><th>Record</th><th class="n">Points for</th><th class="n">PPG</th></tr></thead><tbody>
+    <tr><td>1</td><td><span class="mgr mgr-hardee">Rex</span></td><td>10–3</td><td class="n">1,633.0</td><td class="n">125.6</td></tr>
+    <tr><td>2</td><td><span class="mgr mgr-wilder">Trey</span></td><td>10–3</td><td class="n">1,466.2</td><td class="n">112.8</td></tr>
+    <tr><td>3</td><td><span class="mgr mgr-wood">T Wood</span></td><td>8–5</td><td class="n">1,546.0</td><td class="n">118.9</td></tr>
+    <tr><td>4</td><td><span class="mgr mgr-potter">Potter</span></td><td>7–6</td><td class="n">1,584.1</td><td class="n">121.9</td></tr>
+  </tbody></table></div>
+
+  <h3 class="hsec">Semifinal No. 1<small>Metal Mario vs. Wario</small></h3>
+  <div class="mu">
+    <div class="mu-art">
+      <figure><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/rex.webp?v=3" alt="Rex as Metal Mario" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/hardee.webp'"><img class="mport px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/metal-mario.webp?v=2" alt="" aria-hidden="true" loading="lazy"><figcaption>Metal Mario</figcaption></figure>
+      <span class="vs">VS</span>
+      <figure><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/potter.webp?v=2" alt="Potter as Wario" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/potter.webp'"><img class="mport px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/wario.webp?v=2" alt="" aria-hidden="true" loading="lazy"><figcaption>Wario</figcaption></figure>
+    </div>
+    <p class="seedline">(1) <span class="mgr mgr-hardee">Rex</span> vs. (4) <span class="mgr mgr-potter">Potter</span></p>
+    <div class="inner">
+      <div class="scroll"><table class="tbl h2h"><thead><tr><th>Head-to-head</th><th>Rex</th><th>Potter</th></tr></thead><tbody>
+        <tr><td>Regular-season wins</td><td>15</td><td>14</td></tr>
+        <tr><td>Head-to-head PPG</td><td>116.5</td><td>112.2</td></tr>
+        <tr><td>Playoff wins</td><td>0</td><td>3</td></tr>
+        <tr><td>2026 meetings</td><td>1</td><td>1</td></tr>
+        <tr><td>Last three weeks PPG</td><td>110.1</td><td>124.0</td></tr>
+      </tbody></table></div>
+      <p class="lbl">2026 meetings</p>
+      <ul><li>Week 2 — Potter 106.6, Rex 94.5</li><li>Week 9 — Rex 172.5, Potter 143.5</li></ul>
+      <p class="lbl">Previous playoff meetings</p>
+      <div class="scroll"><table class="tbl"><thead><tr><th>Year</th><th>Round</th><th>Winner</th><th class="n">Score</th></tr></thead><tbody>
+        <tr><td>2009</td><td>Championship</td><td>Potter</td><td class="n">241.5–178.5</td></tr>
+        <tr><td>2024</td><td>Championship</td><td>Potter</td><td class="n">252.8–247.9</td></tr>
+        <tr><td>2025</td><td>Third Place</td><td>Potter</td><td class="n">301.9–200.3</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+  <p>Seventeen years ago, Potter beat Rex in the inaugural Greenville Natives championship. Fifteen years later, Rex finally got another opportunity to beat Potter for a championship and lost by 4.9 points. Last year, they met again in the third-place game, and Potter beat him by 101.6 for good measure.</p>
+  <p>Now the two highest-scoring teams in the league are meeting in the first round, with Rex having assembled arguably the best regular-season team he’s ever had. Potter has already beaten him once this season and scored 143.5 in their other meeting.</p>
+  <p>Rex worked his ass off for 13 weeks to earn the number one seed and was rewarded with the one motherfucker he probably would have preferred to avoid.</p>
+
+  <h3 class="hsec">Semifinal No. 2<small>Mario vs. Donkey Kong</small></h3>
+  <div class="mu">
+    <div class="mu-art">
+      <figure><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/trey.webp?v=3" alt="Trey as Mario" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/wilder.webp'"><img class="mport px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/mario.webp?v=3" alt="" aria-hidden="true" loading="lazy"><figcaption>Mario</figcaption></figure>
+      <span class="vs">VS</span>
+      <figure><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/wood.webp?v=3" alt="T Wood as Donkey Kong" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/wood.webp'"><img class="mport px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/donkey-kong.webp?v=2" alt="" aria-hidden="true" loading="lazy"><figcaption>Donkey Kong</figcaption></figure>
+    </div>
+    <p class="seedline">(2) <span class="mgr mgr-wilder">Trey</span> vs. (3) <span class="mgr mgr-wood">T Wood</span></p>
+    <div class="inner">
+      <div class="scroll"><table class="tbl h2h"><thead><tr><th>Tale of the Tape</th><th>Trey</th><th>T Wood</th></tr></thead><tbody>
+        <tr><td>Record</td><td>10–3</td><td>8–5</td></tr>
+        <tr><td>Power ranking</td><td>2nd</td><td>4th</td></tr>
+        <tr><td>Power record</td><td>67–50</td><td>66–51</td></tr>
+        <tr><td>Points scored</td><td>1,466.2</td><td>1,546.0</td></tr>
+        <tr><td>Points per game</td><td>112.8</td><td>118.9</td></tr>
+        <tr><td>Season high</td><td>137.8</td><td>173.4</td></tr>
+        <tr><td>Season low</td><td>86.2</td><td>80.9</td></tr>
+        <tr><td>Last three weeks</td><td>335.7</td><td>353.7</td></tr>
+      </tbody></table></div>
+      <p class="lbl">2026 Scorecard</p>
+      <div class="scroll"><table class="tbl h2h"><thead><tr><th>Week</th><th>Trey</th><th>T Wood</th></tr></thead><tbody>
+        <tr><td>Week 6</td><td>133.1</td><td>100.6</td></tr>
+      </tbody></table></div>
+      <p class="lbl">Previous postseason meetings</p>
+      <div class="scroll"><table class="tbl h2h"><thead><tr><th>Year</th><th>Round</th><th>Trey</th><th>T Wood</th></tr></thead><tbody>
+        <tr><td>2010</td><td>Championship</td><td>232.3</td><td>180.8</td></tr>
+        <tr><td>2012</td><td>Third Place</td><td>228.6</td><td>133.5</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+  <p>It’s been 14 years since Taylor and I last met in the fantasy football playoffs. Barack Obama had just been reelected, everybody was worried about the Mayan calendar ending, and Taylor and I were considerably more concerned with what was happening downtown on Thursday night than what our blood pressure was doing. Considering how many years we spent living together and watching football on the same couch, it’s pretty surprising we’ve gone this long without meeting in December.</p>
+  <p>Despite finishing two games apart in the standings, Wood and I finished the regular season separated by exactly one power victory. He’s outscored me by 79.8 points this year and has exceeded my season high on four separate occasions, including twice in the last four weeks. I’ve been fortunate enough to have the fewest points scored against me in the league this season, a luxury I’m not particularly confident will carry over into the playoffs.</p>
+  <p>Wood has demonstrated an ability to put up scores that I’m not entirely sure my current roster is capable of matching. I’m going to need considerably more than the 89.8 points I managed against Ian if I want to have any chance of advancing.</p>
+  <p>And should Wood and Rex both advance, we’ll have ourselves a Taylor Bowl for the Greenville Natives championship, with considerably more than naming rights on the line.</p>
+</section>
+
+<section aria-labelledby="caddy">
+  <div class="strip strip-desert" aria-hidden="true"></div>
+  <img class="letter" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/text/miss-and-lose.webp" alt="" aria-hidden="true" loading="lazy">
+  <h2 id="caddy">The 2026 Caddy Bowl</h2>
+  <p class="dek">From the Green Jacket to the White Jumpsuit</p>
+  <div class="mu">
+    <div class="mu-art">
+      <figure><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/clod.webp?v=3" alt="Clod as Baby Mario" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/clod.webp'"><img class="mport px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/baby-mario.webp?v=3" alt="" aria-hidden="true" loading="lazy"><figcaption>Baby Mario</figcaption></figure>
+      <span class="vs">VS</span>
+      <figure><img src="img/week13-2026-the-road-to-the-caddy-bowl/players/shain.webp?v=3" alt="Shain as Plum" width="720" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/managers/collins.webp'"><img class="mport px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/portraits/plum.webp?v=2" alt="" aria-hidden="true" loading="lazy"><figcaption>Plum</figcaption></figure>
+    </div>
+    <p class="seedline">(9) <span class="mgr mgr-clod">Clod</span> vs. (10) <span class="mgr mgr-collins">Shain</span></p>
+    <div class="inner">
+      <div class="scroll"><table class="tbl h2h"><thead><tr><th>Tale of the Tape</th><th>Clod</th><th>Shain</th></tr></thead><tbody>
+        <tr><td>Record</td><td>4–9</td><td>2–11</td></tr>
+        <tr><td>Power ranking</td><td>9th</td><td>10th</td></tr>
+        <tr><td>Power record</td><td>39–78</td><td>25–92</td></tr>
+        <tr><td>Power winning percentage</td><td>33.3%</td><td>21.4%</td></tr>
+        <tr><td>Points scored</td><td>1,178.9</td><td>1,150.4</td></tr>
+        <tr><td>Points against</td><td>1,543.4</td><td>1,503.4</td></tr>
+        <tr><td>Points per game</td><td>90.7</td><td>88.5</td></tr>
+        <tr><td>Season high</td><td>127.0</td><td>109.4</td></tr>
+        <tr><td>Season low</td><td>52.1</td><td>60.3</td></tr>
+        <tr><td>Last three weeks</td><td>231.8</td><td>239.2</td></tr>
+        <tr><td>All-time head-to-head</td><td>11</td><td>8</td></tr>
+        <tr><td>Playoff head-to-head</td><td>1</td><td>0</td></tr>
+      </tbody></table></div>
+      <p class="lbl">2026 Scorecard</p>
+      <div class="scroll"><table class="tbl h2h"><thead><tr><th>Week</th><th>Clod</th><th>Shain</th></tr></thead><tbody>
+        <tr><td>Week 8</td><td>98.3</td><td>89.6</td></tr>
+      </tbody></table></div>
+      <p class="lbl">Previous postseason meeting</p>
+      <div class="scroll"><table class="tbl h2h"><thead><tr><th>Year</th><th>Round</th><th>Clod</th><th>Shain</th></tr></thead><tbody>
+        <tr><td>2016</td><td>Championship</td><td>220.6</td><td>197.0</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+  <img class="toadr px" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/objects/toad-flag.webp" alt="" width="60" height="85" aria-hidden="true" loading="lazy">
+  <p>December 2016. Donald Trump had just been elected president, the Chicago Cubs had finally won a World Series, Harambe had been dead for seven months, and Cody Clodfelter and Shain Collins were preparing to face off to determine which one of them was the best fantasy football manager in Greenville Natives.</p>
+  <p>Exactly ten years later, they’re preparing to determine which one of them is the worst.</p>
+  <p>I don’t think either one of these two could’ve imagined when they were setting their championship lineups a decade ago that they’d eventually be competing for the right to avoid carrying somebody else’s golf clubs around eastern North Carolina.</p>
+  <p>Our 2024 and 2025 caddies have returned to familiar territory, bringing with them a combined 6–20 record, a 64–170 power record and a collection of running backs that would struggle to qualify for an NFL pension. Cody has the historical advantage, the regular season victory and the slightly more productive offense. Shain has outscored Cody in each of the previous two weeks, which sounds considerably more impressive before you realize he accomplished that by scoring 84.1 and 60.3.</p>
+  <h3 class="hsec">The Last Three Rounds</h3>
+  <div class="scroll"><table class="tbl h2h"><thead><tr><th>Week</th><th>Clod</th><th>Shain</th></tr></thead><tbody>
+    <tr><td>Week 11</td><td>118.0</td><td>94.8</td></tr>
+    <tr><td>Week 12</td><td>61.7</td><td>84.1</td></tr>
+    <tr><td>Week 13</td><td>52.1</td><td>60.3</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>231.8</strong></td><td><strong>239.2</strong></td></tr>
+  </tbody></table></div>
+  <p>The difference between these two over the last three weeks is 7.4 points. The difference between their entire regular seasons is 28.5. Neither has any business making fun of the other one’s fantasy football team, which should make the next couple of weeks particularly enjoyable for the rest of us.</p>
+  <p>Perhaps the most entertaining aspect of this matchup is that once it’s over, the loser will have a vested interest in the remaining championship contenders. At some point, either Cody or Shain is going to have to sit down and determine whose golf bag looks the lightest, who spends the least amount of time looking for golf balls in the woods and which one of us is least likely to make him walk back to the cart for a different club.</p>
+  <p>Ten years ago, these two were fighting over who would be crowned Greenville Natives champion.</p>
+  <p>This year, they’re fighting over who has to carry his shit.</p>
+  <img class="letter sm" src="img/week13-2026-the-road-to-the-caddy-bowl/sprites/text/finish.webp" alt="" aria-hidden="true" loading="lazy">
+  <p class="closer">Good luck to everybody still playing for something.</p>
+  <p>And Michael, if you’re looking for something to do over the next few Sundays, I hear Mario Golf has a pretty good single-player mode.</p>
+</section>
+
+<div class="strip strip-island" aria-hidden="true"></div>
+<footer class="foot">
+  <p>Data: <a href="https://docs.google.com/spreadsheets/d/1Ocy-T5q_4vBebcP7xmrymC1pEQ_D9O9vhzb-mntfpYw/edit">Greenville Natives Stats and Records</a>, through Week 13.</p>
+</footer>
+
+<a class="backlink" href="./">&larr; All write-ups</a>
+
+</main>
+</body>
+</html>
