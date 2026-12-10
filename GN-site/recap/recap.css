@@ -395,3 +395,29 @@ body.mode-scroll{padding-top:calc(var(--bar) + 16px);padding-bottom:40px;}
 .w12-poem p{margin:0 0 8px;}
 .tpl-w12.tpl-results .tbl td{padding:1px 6px;}.tpl-w12 .w12-hsec{margin-top:8px;}.tpl-w12 h3.w12-h{margin:6px 0 2px;}
 .w12-two{align-items:start;}.w12-two .body:first-child{margin-top:4px;}
+/* Week 13 */
+.w13-alert{margin:0 0 12px;padding:10px 14px;background:#e3262d;color:#fff;border:3px solid #15261a;border-radius:10px;box-shadow:3px 4px 0 #15261a;text-align:center;}
+.w13-alert p{margin:0;}
+.w13-alert .a1{font:900 22px/1.15 "Big Shoulders Display",Impact,"Arial Narrow Bold",sans-serif;text-transform:uppercase;letter-spacing:.02em;}
+.w13-alert .a2{margin-top:4px;font:900 12px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.04em;}
+.w13-intro{margin:10px auto 0;width:440px;}
+.w13-intro video{display:block;width:100%;height:auto;border-radius:6px;background:#000;}
+.w13-intro figcaption{font:11px/1.3 var(--sans);color:var(--muted);text-align:center;margin-top:3px;}
+.w13-lb{background:linear-gradient(#3f7d36,#2c5a25);border:3px solid #3b2410;border-radius:10px;padding:4px 6px;}
+.tbl.w13-lbt{background:transparent;color:#fff8d8;font-size:12px;margin:0;}
+.tbl.w13-lbt th{background:rgba(40,22,8,.55);color:#ffd84a;border-bottom:2px solid #3b2410;}
+.tbl.w13-lbt td{border-bottom:1px solid rgba(40,22,8,.45);vertical-align:middle;font-weight:700;}
+.tbl.w13-lbt tbody tr:nth-child(-n+4) td{background:rgba(255,216,74,.16);}
+.tbl.w13-lbt tbody tr:nth-child(4) td{border-bottom:3px solid #ffd84a;}
+.w13-lbt .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+.w13-lbt td.pl{white-space:nowrap;}
+.w13-lbt td.pl img{display:inline-block;vertical-align:bottom;width:auto;}
+.w13-lbt .rkd{height:22px;}.w13-lbt .rks{height:13px;margin-left:1px;}
+.w13-lbt td.ch{white-space:nowrap;}
+.w13-lbt .lbp{width:24px;height:24px;vertical-align:middle;margin-right:5px;border:1px solid #3b2410;border-radius:4px;background:#8fd3ff;}
+.w13-lbt .up{color:#7cf08a;}.w13-lbt .dn{color:#ff7a7a;}
+.w13-lbt .mgr{font-size:10.5px;}
+.dvd.w13 .dvdpost img{aspect-ratio:4/5;object-fit:cover;height:auto;}
+.w13-port{width:18px;height:18px;vertical-align:-4px;margin-right:4px;image-rendering:pixelated;}
+.w13-close{break-inside:avoid;margin-top:12px;padding-top:8px;border-top:2px solid var(--line, #ddd);}
+.w13-closer{font-weight:700;}
