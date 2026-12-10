@@ -163,7 +163,8 @@
    "id": "teams",
    "title": "The Teams & Their History",
    "count": 20,
-   "group": "The League"
+   "group": "The League",
+   "file": "sections/teams.html"
   },
   {
    "id": "ad-6",

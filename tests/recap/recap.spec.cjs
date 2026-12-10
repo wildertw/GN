@@ -109,7 +109,7 @@ async function test(name, fn) {
     });
   }
   await test('unbuilt page shows Coming soon', async () => {
-    const { page, ctx } = await open('#/teams');
+    const { page, ctx } = await open('#/playoffs');
     await settle(page);
     assert.ok(/Coming soon/i.test(await page.locator('#book').innerText()));
     await ctx.close();
@@ -270,6 +270,7 @@ async function test(name, fn) {
   { id: 'week-12', n: 10, must: ['Shain always comes through. Except in FF points', 'It’s officially December, boys', 'The naughty and nice list', 'I lived with Taylor for many, many years', 'Career Double-Up Victories', 'Somebody get this man a fucking Turbo Man', 'If the Playoffs Started Today', 'Merry Christmas to all, and may your team not suck', 'Yippee-ki-yay, Taylor motherfucker'], cut: ['Week 13 previews', 'Ricky Bobby Award', 'Potter is the next filthy animal', 'Git-R-Done against Waivers', 'ruin Hud’s fucking Christmas', 'John McClane now gets Ernest'] },
   { id: 'week-13', n: 5, must: ['after 13 weeks of football, the cut has officially been made', 'Clod and Shain could score 400 points apiece', 'Beating Potter in the playoffs.', 'Like a Lamprey', 'Good luck to everybody still playing for something.', 'Mario Golf has a pretty good single-player mode'], cut: ['The Final Four', 'Semifinal No. 1', 'From the Green Jacket to the White Jumpsuit', 'The Last Three Rounds'] },
     { id: 'caddy-bowl', n: 8, must: ['That history supposedly began in 2014 with “The Maddy.”', 'Lou Reed’s “Perfect Day”', 'There are no recordings, no credible witnesses', 'introduced the Caddy Punishment', 'The other gets to carry his golf bag.', 'Lose that game, and there are no excuses left.', 'the bag.'], cut: [] },
+    { id: 'teams', n: 20, must: ['The Teams', 'Dirty Mike and the Boys', 'One Win Short, Again', '72–45', '1,491.3', 'CeeDee Lamb', '109.6 more than a typical WR starter', 'For a man literally named Waivers', 'Mario Golf has a pretty good single-player mode', 'Owned by Potter, 11–16', '123–109'], cut: [] },
   ];
   for (const wk of WEEKS) {
     await test(`${wk.id}: ${wk.n} pages, no overflow, key content, nothing cut-list`, async () => {
