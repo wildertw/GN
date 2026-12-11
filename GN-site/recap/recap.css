@@ -594,3 +594,17 @@ dialog.zoom img{display:block;max-width:92vw;max-height:88vh;width:auto;height:a
 .tm-res{grid-template-rows:repeat(7,auto);grid-auto-flow:column;}
 .tm{gap:8px;}
 .tm-res p{padding:2.5px 0;}
+/* All-time best games box on the team spread */
+.tm-best{padding:7px 12px 4px}
+.tm-best h3 small,.tm-best h4 small{font-weight:400;text-transform:none;letter-spacing:0;opacity:.7;margin-left:6px}
+.tm-best-cols{display:grid;grid-template-columns:1fr 1fr 1.15fr;column-gap:14px}
+.tm-best-cols > div:last-child{border-left:2px solid var(--tc2);padding-left:12px}
+.tm-best h4{margin:2px 0 3px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.tm-best ol{list-style:none;margin:0;padding:0}
+.tm-best li{display:grid;grid-template-columns:16px 44px 1fr 14px;align-items:baseline;font-size:11.2px;line-height:1.3;border-bottom:1px dotted rgba(0,0,0,.15)}
+.tm-best li i{font-style:normal;opacity:.55;font-size:10px}
+.tm-best li b{font-variant-numeric:tabular-nums}
+.tm-best li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm-best li em{font-style:normal;font-weight:700;text-align:right}
+.tm-best li em.w{color:#1b7a3a}.tm-best li em.l{color:#a3262a}
+.tm-best li.none{display:block;opacity:.6;font-style:italic}

@@ -78,7 +78,7 @@ f = lambda v: float(v.replace('$', '').replace(',', '')) if v and v.strip() not 
 def load(d):
     rd = lambda n: list(csv.reader(open(pathlib.Path(d) / (n + '.csv'), encoding='utf-8')))
     return {n: rd(n) for n in ['2026', 'Draft_Board', 'WaiverClaims2026', 'YearByYear', 'Head_to_Head',
-                               'WEEKLYPLAYERStats_Projections']}
+                               'WEEKLYPLAYERStats_Projections', 'REGULAR_SEASON', 'Playoffs']}
 
 
 def season(S):
@@ -242,9 +242,36 @@ NAME_FIX = {'t wood': 'T Wood', 'cody clodfelter': 'Cody Clodfelter'}
 who = lambda full: SHORT.get(NAME_FIX.get(full, full), full)
 
 
+def best_games(S, m):
+    """All-time top 10 regular-season weeks and top 5 playoff rounds (two-week totals)."""
+    me = m.lower()
+    reg = [(float(r[3]), r[0], r[1], r[7], r[4]) for r in S['REGULAR_SEASON'][1:]
+           if r[0].strip().isdigit() and r[2].strip().lower() == me and r[3].strip()]
+    po = [(float(r[5]), r[0], r[2], r[8], r[6]) for r in S['Playoffs'][1:]
+          if r[0].strip().isdigit() and r[4].strip().lower() == me and r[5].strip()]
+    reg.sort(key=lambda x: (-x[0], x[1], int(x[2])))
+    po.sort(key=lambda x: (-x[0], x[1]))
+    rnd = {'SEMIS': 'Semis', 'CHAMP': 'Title', 'THIRD': '3rd place'}
+    opp = lambda o: E(who(NAME_FIX.get(o.strip().lower(), o.strip())))
+    row = lambda i, sc, when, o, wl: (f'<li><i>{i}</i><b>{sc:.1f}</b><span>{when} vs {opp(o)}</span>'
+                                       f'<em class="{"w" if wl.strip() == "W" else "l"}">{E(wl.strip())}</em></li>')
+    R = [row(i + 1, sc, f"’{y[2:]} Wk {w}", o, wl) for i, (sc, y, w, o, wl) in enumerate(reg[:10])]
+    P = [row(i + 1, sc, f"’{y[2:]} {rnd.get(k, k.title())}", o, wl) for i, (sc, y, k, o, wl) in enumerate(po[:5])]
+    if not P:
+        P = ['<li class="none">No playoff games yet.</li>']
+    return f"""<section class="tm-box tm-best">
+      <h3>Best games ever <small>all-time, since 2009</small></h3>
+      <div class="tm-best-cols">
+        <div><h4>Regular season, top 10</h4><ol>{"".join(R[:5])}</ol></div>
+        <div><h4>&nbsp;</h4><ol>{"".join(R[5:])}</ol></div>
+        <div><h4>Playoffs, top 5 <small>two-week rounds</small></h4><ol>{"".join(P)}</ol></div>
+      </div>
+    </section>"""
+
+
 def chart(t, c1, c2):
     """Weekly points as bars (filled = win) with the lineup-efficiency line on its own scale."""
-    W, H, L, R, TOP, BOT = 722, 206, 34, 40, 16, 30
+    W, H, L, R, TOP, BOT = 722, 152, 34, 40, 14, 28
     wk = t['weeks']; n = len(wk)
     bw = (W - L - R) / n
     ymax = 180
@@ -406,6 +433,7 @@ def spread(S, T, order, m):
         </ul>
       </section>
     </div>
+    {best_games(S, m)}
     <div class="body cols tm-story">{story}</div>
     <section class="tm-hist">
       <h3>{E(me)} through the years</h3>
