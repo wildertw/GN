@@ -418,6 +418,32 @@ let DATA = { yby: [], playoffs: [], records: [], champs: [], h2h: null, regularS
 let memberProfiles = {};
 let DRAFT_LOOKUPS = { yearly: {}, photos: {}, weeklyByTeam: {}, weeklyAny: {}, weeklyByMatch: {} };
 
+// Reads one tab through the site's own /api/sheet endpoint (a Netlify
+// function, see netlify/functions/sheet.mjs), which serves a trimmed copy of
+// the tab from Netlify's CDN cache. Returns the same row objects that
+// fetchSheet() builds from Google's own response.
+async function fetchCachedTab(key) {
+  const res = await fetch('/api/sheet/' + key);
+  if (!res.ok) throw new Error('/api/sheet/' + key + ' returned ' + res.status);
+  const data = await res.json();
+  if (!data || !Array.isArray(data.cols) || !Array.isArray(data.rows)) throw new Error('Bad data for ' + key);
+  return data.rows.map(r => {
+    const obj = {};
+    data.cols.forEach((label, i) => {
+      if (label) obj[label] = (r[i] !== null && r[i] !== undefined) ? r[i] : '';
+    });
+    return obj;
+  });
+}
+
+// The cached copy first; if that endpoint is down, the old direct route.
+function fetchTab(key, direct) {
+  return fetchCachedTab(key).catch(err => {
+    console.warn('Cached sheet ' + key + ' unavailable, reading Google directly.', err);
+    return direct();
+  });
+}
+
 async function fetchSheet(gid) {
   const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&gid=' + gid;
   const res = await fetch(url);
@@ -708,19 +734,28 @@ function buildDraftLookups() {
   });
 }
 
+// Player-level tabs (draft, yearly and weekly player stats, photos) are by
+// far the largest downloads and only the Draft page, box scores and a team's
+// Draft tab use them. They load after the rest of the site is on screen.
+let PLAYER_DATA_STATE = 'loading'; // 'loading' | 'ready' | 'failed'
+let _lastBoxScoreArgs = null;
+
+function playerDataPendingHtml(extraClass) {
+  const msg = PLAYER_DATA_STATE === 'failed'
+    ? 'Player stats could not be loaded. Please refresh.'
+    : 'Loading player stats...';
+  return '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 text-center text-[var(--text-muted)] ' + (extraClass || '') + '">' + msg + '</div>';
+}
+
 async function loadAllData() {
   try {
-    const [ybyRaw, playoffsRaw, recordsRaw, tocRaw, careerStatsRaw, regularSeasonSheetRaw, draftSheetRaw, yearlySheetRaw, weeklySheetRaw, playersSheetRaw] = await Promise.all([
-      fetchSheet(GIDS.yearByYear),
-      fetchSheet(GIDS.playoffs),
-      fetchSheet(GIDS.records),
-      fetchSheet(GIDS.toc),
-      fetchSheet(GIDS.careerStats).catch(() => []),
-      fetchFirstAvailableSheet(['REGULAR SEASON', 'Regular Season', 'RegularSeason', 'Regular_Season']).catch(() => fetchRegularSeasonCsv()),
-      fetchFirstAvailableSheet(['Draft', 'DRAFT']).catch(() => fetchCsvObjects('draft.csv')),
-      fetchFirstAvailableSheet(['YEARLYPlayerStats', 'YEARLY PLAYER STATS', 'YearlyPlayerStats']).catch(() => fetchCsvObjects('yearly-playerstats.csv')),
-      fetchFirstAvailableSheet(['WEEKLYPLAYERStats&Projections', 'WEEKLYPLAYERStats', 'WeeklyPlayerStats&Projections']).catch(() => fetchCsvObjects('weekly-playerstats-projections.csv')),
-      fetchFirstAvailableSheet(['PlayersList', 'Players List', 'PLAYERSLIST']).catch(() => fetchCsvObjects('players-list.csv'))
+    const [ybyRaw, playoffsRaw, recordsRaw, tocRaw, careerStatsRaw, regularSeasonSheetRaw] = await Promise.all([
+      fetchTab('yby', () => fetchSheet(GIDS.yearByYear)),
+      fetchTab('playoffs', () => fetchSheet(GIDS.playoffs)),
+      fetchTab('records', () => fetchSheet(GIDS.records)),
+      fetchTab('toc', () => fetchSheet(GIDS.toc)),
+      fetchTab('careerStats', () => fetchSheet(GIDS.careerStats)).catch(() => []),
+      fetchTab('regularSeason', () => fetchFirstAvailableSheet(['REGULAR SEASON', 'Regular Season', 'RegularSeason', 'Regular_Season'])).catch(() => fetchRegularSeasonCsv())
     ]);
     
     DATA.yby = ybyRaw.map(r => ({
@@ -755,10 +790,34 @@ async function loadAllData() {
     }));
 
     DATA.regularSeason = parseRegularSeasonRows(regularSeasonSheetRaw);
+    DATA.careerStats = parseCareerStatsRows(careerStatsRaw);
+
+    buildDraftLookups();
+
+    buildMemberProfiles();
+    renderAllPages();
+    document.getElementById('loadingScreen').style.display = 'none';
+  } catch (err) {
+    console.error('Data loading error:', err);
+    document.getElementById('loadingScreen').innerHTML = 
+      '<div class="text-center p-8"><p style="color:var(--accent)">Error loading data. Please refresh.</p><p style="color:var(--text-muted);margin-top:0.5rem">' + err.message + '</p></div>';
+    return;
+  }
+  loadPlayerData();
+}
+
+async function loadPlayerData() {
+  try {
+    const [draftSheetRaw, yearlySheetRaw, weeklySheetRaw, playersSheetRaw] = await Promise.all([
+      fetchTab('draft', () => fetchFirstAvailableSheet(['Draft', 'DRAFT'])).catch(() => fetchCsvObjects('draft.csv')),
+      fetchTab('yearly', () => fetchFirstAvailableSheet(['YEARLYPlayerStats', 'YEARLY PLAYER STATS', 'YearlyPlayerStats'])).catch(() => fetchCsvObjects('yearly-playerstats.csv')),
+      fetchTab('weekly', () => fetchFirstAvailableSheet(['WEEKLYPLAYERStats&Projections', 'WEEKLYPLAYERStats', 'WeeklyPlayerStats&Projections'])).catch(() => fetchCsvObjects('weekly-playerstats-projections.csv')),
+      fetchTab('players', () => fetchFirstAvailableSheet(['PlayersList', 'Players List', 'PLAYERSLIST'])).catch(() => fetchCsvObjects('players-list.csv'))
+    ]);
+
     DATA.draft = parseDraftRows(draftSheetRaw);
     DATA.yearlyPlayer = parseYearlyPlayerRows(yearlySheetRaw);
     DATA.weeklyPlayer = parseWeeklyPlayerRows(weeklySheetRaw);
-    DATA.careerStats = parseCareerStatsRows(careerStatsRaw);
     DATA.playersList = parsePlayersListRows(playersSheetRaw);
 
     // The sheet is the source of truth, but if its PlayersList tab comes back
@@ -782,15 +841,17 @@ async function loadAllData() {
     }
 
     buildDraftLookups();
-
-    buildMemberProfiles();
-    renderAllPages();
-    document.getElementById('loadingScreen').style.display = 'none';
+    PLAYER_DATA_STATE = 'ready';
   } catch (err) {
-    console.error('Data loading error:', err);
-    document.getElementById('loadingScreen').innerHTML = 
-      '<div class="text-center p-8"><p style="color:var(--accent)">Error loading data. Please refresh.</p><p style="color:var(--text-muted);margin-top:0.5rem">' + err.message + '</p></div>';
+    console.error('Player data loading error:', err);
+    PLAYER_DATA_STATE = 'failed';
   }
+  // Redraw whatever was waiting on player data.
+  renderDraft();
+  const draftPanel = document.getElementById('team-panel-draft');
+  if (_selectedTeam && draftPanel && !draftPanel.classList.contains('hidden')) renderTeamDraft(_selectedTeam);
+  const boxModal = document.getElementById('boxScoreModal');
+  if (_lastBoxScoreArgs && boxModal && boxModal.classList.contains('open')) openMatchupBoxScore(..._lastBoxScoreArgs);
 }
 
 // Career totals count the regular season plus the playoffs.
@@ -935,7 +996,7 @@ function renderHome() {
     const pct = p.totalWins + p.totalLosses > 0 ? (p.totalWins / (p.totalWins + p.totalLosses) * 100).toFixed(1) : '0.0';
     html += '<tr><td>' + (i+1) + '</td><td>' + renderTeamBadge(p.name) + '</td>';
     html += '<td>' + p.seasons.length + '</td><td class="win">' + p.totalWins + '</td><td class="loss">' + p.totalLosses + '</td>';
-    html += '<td>' + pct + '%</td><td style="color:var(--gold)">' + (p.titles > 0 ? '<img src="trophy.svg" class="inline h-5 w-5 align-middle" alt="trophy">'.repeat(p.titles) : '-') + '</td>';
+    html += '<td>' + pct + '%</td><td style="color:var(--gold)">' + (p.titles > 0 ? '<img src="trophy.png" class="inline h-5 w-5 align-middle" alt="trophy">'.repeat(p.titles) : '-') + '</td>';
     html += '<td>' + Math.round(p.totalPF).toLocaleString() + '</td><td>' + ordinal(p.bestFinish) + '</td></tr>';
   });
   html += '</tbody></table>';
@@ -951,7 +1012,7 @@ function statBox(value, label) {
 function champCard(c) {
   return '<div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-gradient-to-br from-[var(--card)] to-[var(--secondary)] transition-transform duration-200 hover:-translate-y-1">' +
     '<div class="flex items-center justify-between bg-gradient-to-br from-[var(--accent)] to-[var(--persimmon)] px-6 py-4 text-white">' +
-    '<span class="font-[Oswald] text-3xl">' + c.year + '</span><img src="trophy.svg" class="h-10 w-10" alt="Trophy"></div>' +
+    '<span class="font-[Oswald] text-3xl">' + c.year + '</span><img src="trophy.png" class="h-10 w-10" alt="Trophy"></div>' +
     '<div class="space-y-2 px-6 py-5"><div class="mb-3 font-[Oswald] text-xl font-bold text-[var(--gold)]">👑 ' + c.first + '</div>' +
     '<div class="flex items-center justify-between border-b border-white/10 pb-1"><span style="color:var(--silver)">🥈 2nd</span><span>' + c.second + '</span></div>' +
     '<div class="flex items-center justify-between border-b border-white/10 pb-1"><span style="color:var(--bronze)">🥉 3rd</span><span>' + c.third + '</span></div>' +
@@ -1144,7 +1205,9 @@ function renderDraft() {
     controlsEl.innerHTML = '';
     summaryEl.innerHTML = '';
     boardWrap.innerHTML = '';
-    tableEl.innerHTML = '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">No draft data found.</div>';
+    tableEl.innerHTML = PLAYER_DATA_STATE === 'ready'
+      ? '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">No draft data found.</div>'
+      : playerDataPendingHtml();
     return;
   }
 
@@ -1399,7 +1462,7 @@ function renderMemberGrid() {
       '<h3 class="text-lg font-bold" style="color:' + cardText + '">' + escapeHtml(p.name) + '</h3>' +
       '<div class="mt-2 text-sm" style="color:' + cardText + ';opacity:0.8">' + p.totalWins + '-' + p.totalLosses + ' (' + pct + '%)</div>' +
       '<div class="text-sm" style="color:' + cardText + ';opacity:0.7">' + p.seasons.length + ' seasons</div>' +
-      (p.titles > 0 ? '<div class="mt-2 text-sm font-bold flex items-center justify-center gap-1" style="color:' + cardText + '"><img src="trophy.svg" class="inline h-5 w-5" alt="trophy"> ' + p.titles + ' Title' + (p.titles > 1 ? 's' : '') + '</div>' : '') +
+      (p.titles > 0 ? '<div class="mt-2 text-sm font-bold flex items-center justify-center gap-1" style="color:' + cardText + '"><img src="trophy.png" class="inline h-5 w-5" alt="trophy"> ' + p.titles + ' Title' + (p.titles > 1 ? 's' : '') + '</div>' : '') +
     '</div>';
   }).join('');
 }
@@ -1687,6 +1750,7 @@ function renderMatchupCard(m, year, isPlayoff) {
 }
 
 function openMatchupBoxScore(year, week, team1, score1, wl1, team2, score2, wl2, isPlayoff) {
+  _lastBoxScoreArgs = [year, week, team1, score1, wl1, team2, score2, wl2, isPlayoff];
   const matchKey1 = String(year) + '|' + String(week) + '|' + String(team1).toLowerCase();
   const matchKey2 = String(year) + '|' + String(week) + '|' + String(team2).toLowerCase();
   const players1 = DRAFT_LOOKUPS.weeklyByMatch[matchKey1] || [];
@@ -1697,6 +1761,7 @@ function openMatchupBoxScore(year, week, team1, score1, wl1, team2, score2, wl2,
   html += '<span>' + year + '</span><span>•</span><span>' + label + '</span>';
   if (isPlayoff) html += '<span>•</span><span class="text-[var(--accent)] font-semibold uppercase tracking-wide">Playoffs</span>';
   html += '</div>';
+  if (PLAYER_DATA_STATE !== 'ready') html += playerDataPendingHtml('mb-4');
   html += '<div class="grid gap-4 md:grid-cols-2">';
   html += renderBoxScoreTeam(team1, score1, wl1, players1);
   html += renderBoxScoreTeam(team2, score2, wl2, players2);
@@ -2076,7 +2141,7 @@ function renderTeamSelector() {
           '<div class="font-[Oswald] text-base font-bold leading-tight truncate" style="color:' + avatarText + '">' + escapeHtml(p.name) + '</div>' +
           '<div class="text-xs" style="color:' + avatarText + ';opacity:0.8">' + p.seasons.length + ' seasons' + (p.isCurrent ? ' \u2022 Active' : '') + '</div>' +
         '</div>' +
-        (p.titles > 0 ? '<img src="trophy.svg" class="h-6 w-6 flex-shrink-0" alt="champion">' : '') +
+        (p.titles > 0 ? '<img src="trophy.png" class="h-6 w-6 flex-shrink-0" alt="champion">' : '') +
       '</div>' +
       '<div class="px-5 py-4">' +
         '<div class="grid grid-cols-3 gap-2 text-center">' +
@@ -2205,7 +2270,7 @@ function renderTeamHeroHeader(name) {
   html += '</div>';
   if (p.titles > 0) {
     html += '<div class="flex items-center gap-1 flex-shrink-0">';
-    for (let i = 0; i < Math.min(p.titles, 5); i++) { html += '<img src="trophy.svg" class="h-10 w-10" alt="trophy">'; }
+    for (let i = 0; i < Math.min(p.titles, 5); i++) { html += '<img src="trophy.png" class="h-10 w-10" alt="trophy">'; }
     html += '</div>';
   }
   html += '</div>';
@@ -2252,7 +2317,7 @@ function renderTeamOverview(name) {
     html += '<div class="mb-6 rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">';
     html += '<h3 class="mb-4 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Championship History</h3>';
     html += '<div class="flex flex-wrap gap-3">';
-    champYears.forEach(c => { html += '<div class="flex items-center gap-2 rounded-xl border border-yellow-500/40 bg-yellow-500/10 px-4 py-2"><img src="trophy.svg" class="h-5 w-5" alt="trophy"><span class="font-[Oswald] font-bold text-yellow-400">' + c.year + ' Champion</span></div>'; });
+    champYears.forEach(c => { html += '<div class="flex items-center gap-2 rounded-xl border border-yellow-500/40 bg-yellow-500/10 px-4 py-2"><img src="trophy.png" class="h-5 w-5" alt="trophy"><span class="font-[Oswald] font-bold text-yellow-400">' + c.year + ' Champion</span></div>'; });
     runnerUpYears.forEach(c => { html += '<div class="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-4 py-2"><span>\uD83E\uDD48</span><span class="font-[Oswald] text-[var(--text-muted)]">' + c.year + ' Runner-Up</span></div>'; });
     html += '</div></div>';
   }
@@ -2536,6 +2601,10 @@ function renderTeamDraft(name) {
   const { from, to } = getTeamYearRange();
   const primary = getMemberColor(name);
 
+  if (PLAYER_DATA_STATE !== 'ready') {
+    document.getElementById('team-panel-draft').innerHTML = playerDataPendingHtml('p-8');
+    return;
+  }
   const draftRows = DATA.draft.filter(r => r.team.toLowerCase() === name.toLowerCase() && r.year >= from && r.year <= to);
   if (!draftRows.length) {
     document.getElementById('team-panel-draft').innerHTML = '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-8 text-center text-[var(--text-muted)]">No draft data found for this period.</div>';
