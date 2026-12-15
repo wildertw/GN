@@ -1,5 +1,7 @@
 [build]
   publish = "GN-site"
+  # Builds GN-site/tailwind.css from the classes in GN-site/index.html.
+  command = "npm run build"
 
 # Player headshots come from statmuse, which no longer serves them to the
 # browser cross-site. Netlify fetches them server-side instead and serves

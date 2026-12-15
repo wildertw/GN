@@ -4,24 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Greenville Natives Fantasy Football League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config = {
-  theme: {
-    extend: {
-      colors: {
-        duke: '#005A2B',
-        royal: '#0B6836',
-        copper: '#564207',
-        persimmon: '#989EA5',
-        dandelion: '#EDEDEE',
-        ironweed: '#414042'
-      }
-    }
-  }
-};
-</script>
 <style>
 :root {
   --primary: #005A2B;
@@ -153,30 +138,96 @@ select:focus, input[type="text"]:focus {
 .modal-overlay { display: none; }
 .modal-overlay.open { display: flex; }
 
+/* Wide tables on phones: the first column (two on tables marked
+   sticky-2) stays put while the rest scrolls sideways, the right edge fades
+   while there is more to see, and a one-line hint says to swipe. */
+.table-wrap { position: relative; -webkit-overflow-scrolling: touch; }
+.table-wrap.can-scroll-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+}
+.table-hint {
+  display: none;
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--persimmon);
+  text-align: right;
+}
+.table-hint.show { display: block; }
+
+.skeleton {
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+#loadingBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+#loadingBar.hidden { display: none; }
+
+@media (max-width: 768px) {
+  th, td { padding: 0.55rem 0.6rem; }
+  .table-wrap th:first-child,
+  .table-wrap td:first-child,
+  .table-wrap.sticky-2 th:nth-child(2),
+  .table-wrap.sticky-2 td:nth-child(2) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg);
+  }
+  .table-wrap.sticky-2 th:nth-child(2),
+  .table-wrap.sticky-2 td:nth-child(2) { left: var(--sticky-left, 3rem); }
+  .table-wrap th:first-child,
+  .table-wrap.sticky-2 th:nth-child(2) { background: #00371a; }
+  .table-wrap tr:nth-child(even) td:first-child,
+  .table-wrap.sticky-2 tr:nth-child(even) td:nth-child(2) { background: #051f12; }
+  .table-wrap.scrolled:not(.sticky-2) th:first-child,
+  .table-wrap.scrolled:not(.sticky-2) td:first-child,
+  .table-wrap.scrolled.sticky-2 th:nth-child(2),
+  .table-wrap.scrolled.sticky-2 td:nth-child(2) { box-shadow: 6px 0 8px -4px rgba(0,0,0,0.7); }
+}
+
 @media (max-width: 768px) {
   .nav-links { display: none !important; }
   .hamburger { display: block; color: #fff; cursor: pointer; font-size: 1.4rem; }
 }
 </style>
+<link rel="stylesheet" href="tailwind.css">
 </head>
 <body class="antialiased bg-[var(--bg)] text-[var(--text)]">
 <!-- Navigation -->
 <nav class="navbar sticky top-0 z-50 px-4 md:px-8 flex items-center justify-between">
-  <div class="cursor-pointer py-4 text-xl font-bold tracking-wide text-white md:text-2xl" onclick="event.preventDefault();showPage('home')">GREENVILLE <span class="text-[var(--accent)]">NATIVES</span></div>
+  <a href="#home" class="py-4 text-xl font-bold tracking-wide text-white hover:no-underline md:text-2xl">GREENVILLE <span class="text-[var(--accent)]">NATIVES</span></a>
   <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
   <ul class="nav-links hidden items-center md:flex" id="navLinks">
-    <li><a href="javascript:void(0)" onclick="event.preventDefault();showPage('home')" class="active" data-page="home">Home</a></li>
-    <li><a href="javascript:void(0)" onclick="event.preventDefault();showPage('standings')" data-page="standings">Standings</a></li>
-    <li><a href="javascript:void(0)" onclick="event.preventDefault();showPage('results')" data-page="results">Results</a></li>
-    <li><a href="javascript:void(0)" onclick="event.preventDefault();showPage('draft')" data-page="draft">Draft</a></li>
-    <li><a href="javascript:void(0)" onclick="event.preventDefault();showPage('championships')" data-page="championships">Championships</a></li>
-    <li><a href="javascript:void(0)" onclick="event.preventDefault();showPage('members')" data-page="members">Members</a></li>
-    <li><a href="javascript:void(0)" onclick="event.preventDefault();showPage('records')" data-page="records">Records</a></li>
-    <li><a href="javascript:void(0)" onclick="event.preventDefault();showPage('h2h')" data-page="h2h">H2H</a></li>
-    <li><a href="javascript:void(0)" onclick="event.preventDefault();showPage('teams')" data-page="teams">Teams</a></li>
+    <li><a href="#home" class="active" data-page="home">Home</a></li>
+    <li><a href="#standings" data-page="standings">Standings</a></li>
+    <li><a href="#results" data-page="results">Results</a></li>
+    <li><a href="#draft" data-page="draft">Draft</a></li>
+    <li><a href="#championships" data-page="championships">Championships</a></li>
+    <li><a href="#members" data-page="members">Members</a></li>
+    <li><a href="#records" data-page="records">Records</a></li>
+    <li><a href="#h2h" data-page="h2h">H2H</a></li>
+    <li><a href="#teams" data-page="teams">Teams</a></li>
     <li><a href="/writeups/">Write-ups</a></li>
   </ul>
 </nav>
+<div id="loadingBar" role="status">
+  <div class="h-4 w-4 animate-spin rounded-full border-2 border-[var(--border)] border-t-[var(--accent)]"></div>
+  <span>Loading league data...</span>
+</div>
 
 <!-- Home Page -->
 <div class="page active" id="page-home">
@@ -186,11 +237,11 @@ select:focus, input[type="text"]:focus {
     <div class="mt-4 inline-block rounded-full bg-[var(--accent)] px-4 py-1 text-sm font-semibold text-black" id="seasonsBadge">18 Seasons of Competition</div>
   </div>
   <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8">
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" id="homeStats"></div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" id="homeStats"><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div></div>
     <h2 class="mb-6 mt-2 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Recent Champions</h2>
-    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4" id="recentChamps"></div>
+    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4" id="recentChamps"><div class="skeleton h-56"></div><div class="skeleton h-56"></div><div class="skeleton h-56"></div><div class="skeleton h-56"></div></div>
     <h2 class="mb-6 mt-8 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">All-Time Leaderboard</h2>
-    <div class="table-wrap overflow-x-auto" id="leaderboardTable"></div>
+    <div class="table-wrap sticky-2 overflow-x-auto" id="leaderboardTable"><div class="skeleton h-96 rounded-none"></div></div>
   </div>
 </div>
 
@@ -199,7 +250,7 @@ select:focus, input[type="text"]:focus {
   <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8">
     <h2 class="mb-6 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Season Standings</h2>
     <div class="controls flex flex-wrap gap-3" id="standingsControls"></div>
-    <div class="table-wrap overflow-x-auto" id="standingsTable"></div>
+    <div class="table-wrap sticky-2 overflow-x-auto" id="standingsTable"></div>
   </div>
 </div>
 
@@ -229,7 +280,7 @@ select:focus, input[type="text"]:focus {
     <div class="controls flex flex-wrap items-center gap-3" id="draftControls"></div>
     <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" id="draftSummary"></div>
     <div id="draftBoardWrap" class="mb-4"></div>
-    <div class="table-wrap overflow-x-auto" id="draftTable"></div>
+    <div class="table-wrap sticky-2 overflow-x-auto" id="draftTable"></div>
   </div>
 </div>
 
@@ -368,13 +419,6 @@ select:focus, input[type="text"]:focus {
   </div>
 </div>
 
-<!-- Loading Screen -->
-<div id="loadingScreen" class="fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--bg)]">
-  <div class="text-center">
-    <div class="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-[var(--border)] border-t-[var(--accent)]"></div>
-    <p class="text-[var(--text-muted)]">Loading league data...</p>
-  </div>
-</div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 const SHEET_ID = '1Ocy-T5q_4vBebcP7xmrymC1pEQ_D9O9vhzb-mntfpYw';
@@ -796,11 +840,12 @@ async function loadAllData() {
 
     buildMemberProfiles();
     renderAllPages();
-    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('loadingBar').classList.add('hidden');
+    applyRoute();
   } catch (err) {
     console.error('Data loading error:', err);
-    document.getElementById('loadingScreen').innerHTML = 
-      '<div class="text-center p-8"><p style="color:var(--accent)">Error loading data. Please refresh.</p><p style="color:var(--text-muted);margin-top:0.5rem">' + err.message + '</p></div>';
+    document.getElementById('loadingBar').innerHTML =
+      '<span style="color:var(--danger)">Error loading data. Please refresh.</span><span>' + escapeHtml(err.message) + '</span>';
     return;
   }
   loadPlayerData();
@@ -1048,6 +1093,7 @@ function renderStandings() {
   });
   html += '</tbody></table>';
   document.getElementById('standingsTable').innerHTML = html;
+  if (document.getElementById('page-standings').classList.contains('active')) setRoute('standings/' + year, true);
 }
 
 function renderRegularSeasonFilters() {
@@ -1628,6 +1674,7 @@ function showResultsTab(tab) {
     const panel = document.getElementById('results-panel-' + p);
     if (panel) panel.classList.toggle('hidden', p !== tab);
   });
+  setRoute(tab === 'playoffs' ? 'results/playoffs' : 'results', true);
 }
 
 function renderPlayoffDropdown() {
@@ -2018,6 +2065,7 @@ function showPage(page) {
   if (navEl) navEl.classList.add('active');
   document.getElementById('navLinks').classList.remove('open');
   window.scrollTo(0, 0);
+  setRoute(page);
 
   // Destroy any existing charts to prevent memory leaks
   Chart.helpers?.each(Chart.instances, (instance) => {});
@@ -2156,6 +2204,7 @@ function renderTeamSelector() {
 
 function selectTeam(name) {
   _selectedTeam = name;
+  setRoute('team/' + slugify(name));
   document.getElementById('teamSelectorView').classList.add('hidden');
   document.getElementById('teamProfileView').classList.remove('hidden');
 
@@ -2187,6 +2236,7 @@ function selectTeam(name) {
 
 function clearTeamSelection() {
   _selectedTeam = null;
+  setRoute('teams');
   document.getElementById('teamSelectorView').classList.remove('hidden');
   document.getElementById('teamProfileView').classList.add('hidden');
 }
@@ -2713,8 +2763,125 @@ function renderTeamDraft(name) {
   }, 100);
 }
 
+// ===== PAGE LINKS =====
+// Every page has its own address (#standings, #standings/2024,
+// #results/playoffs, #team/trey-wilder ...) so pages can be shared or
+// bookmarked and the Back button moves between pages instead of leaving.
+const PAGE_NAMES = ['home', 'standings', 'results', 'draft', 'championships', 'members', 'records', 'h2h', 'teams'];
+let _applyingRoute = false;
+let _lastRouteAt = 0;
+
+function slugify(name) {
+  return String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function setRoute(route, replace) {
+  if (_applyingRoute) return;
+  if (route === 'home' && !location.hash) return;
+  if (location.hash === '#' + route) return;
+  // A page switch followed straight away by a team pick is one step, not two.
+  if (!replace && route.startsWith('team/') && location.hash === '#teams' && Date.now() - _lastRouteAt < 50) replace = true;
+  history[replace ? 'replaceState' : 'pushState'](null, '', '#' + route);
+  _lastRouteAt = Date.now();
+}
+
+function readRoute() {
+  const parts = decodeURIComponent((location.hash || '').replace(/^#\/?/, '')).split('/');
+  return { page: parts[0] || 'home', arg: parts[1] || '' };
+}
+
+// Before the data is in, only switch to the right page; the rest happens
+// once applyRoute() runs after loading.
+function applyRouteEarly() {
+  const { page } = readRoute();
+  const target = page === 'team' ? 'teams' : page;
+  if (!PAGE_NAMES.includes(target) || target === 'home') return;
+  _applyingRoute = true;
+  try { showPage(target); } finally { _applyingRoute = false; }
+}
+
+function applyRoute() {
+  const { page, arg } = readRoute();
+  _applyingRoute = true;
+  try {
+    if (page === 'team') {
+      const name = Object.keys(memberProfiles).find(n => slugify(n) === arg);
+      showPage('teams');
+      if (name) selectTeam(name); else clearTeamSelection();
+    } else if (page === 'standings') {
+      showPage('standings');
+      const sel = document.getElementById('standingsYear');
+      if (arg && sel && [...sel.options].some(o => o.value === arg) && sel.value !== arg) {
+        sel.value = arg;
+        renderStandings();
+      }
+    } else if (page === 'results' || page === 'regular-season' || page === 'playoffs') {
+      showPage('results');
+      showResultsTab(page === 'playoffs' || arg === 'playoffs' ? 'playoffs' : 'regular-season');
+    } else if (PAGE_NAMES.includes(page)) {
+      showPage(page);
+      if (page === 'teams' && _selectedTeam) clearTeamSelection();
+    } else {
+      showPage('home');
+    }
+  } finally {
+    _applyingRoute = false;
+  }
+}
+
+window.addEventListener('hashchange', () => { if (typeof memberProfiles !== 'undefined' && Object.keys(memberProfiles).length) applyRoute(); else applyRouteEarly(); });
+
+// ===== WIDE TABLES ON PHONES =====
+// Keeps each table's scroll hint and sticky-column offset up to date as
+// tables are drawn, scrolled and resized.
+function updateTableWrap(wrap) {
+  const table = wrap.querySelector('table');
+  if (!table) { wrap.classList.remove('can-scroll-right', 'scrolled'); setTableHint(wrap, false); return; }
+  if (wrap.classList.contains('sticky-2')) {
+    const first = table.querySelector('tr > :first-child');
+    if (first) wrap.style.setProperty('--sticky-left', first.getBoundingClientRect().width + 'px');
+  }
+  const more = wrap.scrollWidth - wrap.clientWidth - wrap.scrollLeft > 4;
+  wrap.classList.toggle('can-scroll-right', more);
+  wrap.classList.toggle('scrolled', wrap.scrollLeft > 4);
+  setTableHint(wrap, more && wrap.scrollLeft <= 4);
+}
+
+function setTableHint(wrap, show) {
+  let hint = wrap.nextElementSibling;
+  if (!hint || !hint.classList.contains('table-hint')) {
+    if (!show) return;
+    hint = document.createElement('div');
+    hint.className = 'table-hint';
+    hint.setAttribute('aria-hidden', 'true');
+    hint.textContent = 'Swipe sideways for more columns \u2192';
+    wrap.after(hint);
+  }
+  hint.classList.toggle('show', show);
+}
+
+function watchTableWraps() {
+  const seen = new WeakSet();
+  const refresh = () => document.querySelectorAll('.table-wrap').forEach(wrap => {
+    if (!seen.has(wrap)) {
+      seen.add(wrap);
+      wrap.addEventListener('scroll', () => updateTableWrap(wrap), { passive: true });
+    }
+    updateTableWrap(wrap);
+  });
+  let queued = false;
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; refresh(); }); } };
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', queue);
+  refresh();
+}
+
 // Initialize
-document.addEventListener('DOMContentLoaded', loadAllData);
+document.addEventListener('DOMContentLoaded', () => {
+  watchTableWraps();
+  applyRouteEarly();
+  loadAllData();
+});
 </script>
 </body>
 </html>
