@@ -2770,13 +2770,16 @@ function renderTeamDraft(name) {
 const PAGE_NAMES = ['home', 'standings', 'results', 'draft', 'championships', 'members', 'records', 'h2h', 'teams'];
 let _applyingRoute = false;
 let _lastRouteAt = 0;
+// Until the first applyRoute() after loading, the address is the one the
+// visitor opened; rendering must not overwrite it (e.g. #standings/2024).
+let _routeReady = false;
 
 function slugify(name) {
   return String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
 function setRoute(route, replace) {
-  if (_applyingRoute) return;
+  if (_applyingRoute || !_routeReady) return;
   if (route === 'home' && !location.hash) return;
   if (location.hash === '#' + route) return;
   // A page switch followed straight away by a team pick is one step, not two.
@@ -2826,6 +2829,7 @@ function applyRoute() {
     }
   } finally {
     _applyingRoute = false;
+    _routeReady = true;
   }
 }
 
