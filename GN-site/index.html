@@ -2043,7 +2043,7 @@ function switchRecordTab(el, idx) {
   const records = cats[keys[idx]] || [];
   // The win/loss tab holds 30+ records, so split it into labelled groups.
   const groupOrder = ['Winning', 'Losing', 'Playoffs', 'Titles'];
-  const useGroups = /win|loss/i.test(keys[idx]) && records.length > 8;
+  const useGroups = /general|win|loss/i.test(keys[idx]) && records.length > 8;
   const sections = useGroups
     ? groupOrder.map(g => ({ title: g, rows: records.filter(r => recordGroup(r.category) === g) })).filter(sec => sec.rows.length)
     : [{ title: '', rows: records }];
