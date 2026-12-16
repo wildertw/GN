@@ -381,7 +381,7 @@ select:focus, input[type="text"]:focus {
 <div class="page" id="page-h2h">
   <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8">
     <h2 class="mb-6 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Head to Head Records</h2>
-    <div class="controls flex flex-wrap gap-3" id="h2hControls"></div>
+    <div class="controls mb-6 flex flex-wrap gap-3" id="h2hControls"></div>
     <div id="h2hContent"></div>
   </div>
 </div>
@@ -1499,7 +1499,7 @@ function renderRegularSeasonFilters() {
   let controlsHtml = '<select id="regularSeasonYear" onchange="updateRegularSeasonFilterOptions();renderRegularSeasonScoreboard()">';
   years.forEach(y => { controlsHtml += '<option value="' + y + '">' + y + '</option>'; });
   controlsHtml += '</select>';
-  controlsHtml += '<div class="flex items-center gap-1">' +
+  controlsHtml += '<div class="flex items-stretch gap-1">' +
     '<button type="button" id="rsPrevWeek" onclick="stepResultsWeek(-1)" aria-label="Previous week" class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-white hover:border-[var(--accent)] disabled:opacity-30">&lsaquo;</button>' +
     '<select id="regularSeasonWeek" onchange="renderRegularSeasonScoreboard()"></select>' +
     '<button type="button" id="rsNextWeek" onclick="stepResultsWeek(1)" aria-label="Next week" class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-white hover:border-[var(--accent)] disabled:opacity-30">&rsaquo;</button>' +
@@ -2394,14 +2394,14 @@ function h2hOptions(groups, exclude, selected, allLabel) {
 function renderH2HDropdown() {
   const groups = h2hAllMembers();
   const first = groups.current[0] || groups.former[0] || '';
-  let html = '<label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Manager' +
+  let html = '<label class="flex flex-col gap-1"><span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Manager</span>' +
     '<select id="h2hMember" onchange="refreshH2HRival();updateH2HYearOptions();renderH2H()">' + h2hOptions(groups, null, first) + '</select></label>';
-  html += '<label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Against' +
+  html += '<label class="flex flex-col gap-1"><span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Against</span>' +
     '<select id="h2hRival" onchange="updateH2HYearOptions();renderH2H()">' + h2hOptions(groups, first, 'all', 'Everyone') + '</select></label>';
-  html += '<label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Games' +
+  html += '<label class="flex flex-col gap-1"><span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Games</span>' +
     '<select id="h2hType" onchange="updateH2HYearOptions();renderH2H()">' +
     '<option value="all">All Matchups</option><option value="regular">Regular Season</option><option value="playoffs">Playoffs</option></select></label>';
-  html += '<label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Season' +
+  html += '<label class="flex flex-col gap-1"><span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Season</span>' +
     '<select id="h2hYear" onchange="renderH2H()"></select></label>';
   document.getElementById('h2hControls').innerHTML = html;
   updateH2HYearOptions();
