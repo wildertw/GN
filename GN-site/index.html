@@ -16,9 +16,9 @@
   --persimmon: #989EA5;
   --dandelion: #EDEDEE;
   --ironweed: #414042;
-  --gold: #EDEDEE;
+  --gold: #F2C14E;
   --silver: #989EA5;
-  --bronze: #564207;
+  --bronze: #D08A4E;
   --bg: #001A0D;
   --card: #002E17;
   --text: #ffffff;
@@ -199,7 +199,38 @@ select:focus, input[type="text"]:focus {
   .table-wrap.scrolled.sticky-2 td:nth-child(2) { box-shadow: 6px 0 8px -4px rgba(0,0,0,0.7); }
 }
 
-@media (max-width: 768px) {
+/* ===== Trophy hero ===== */
+.hero-trophy { position: relative; overflow: hidden; border-bottom: 4px solid var(--gold); background: #001A0D; }
+.hero-trophy .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.hero-trophy::after { content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0,26,13,0.45) 0%, rgba(0,26,13,0.78) 60%, rgba(0,26,13,0.92) 100%); }
+.hero-trophy .hero-inner { position: relative; z-index: 1; text-shadow: 0 2px 12px rgba(0,0,0,0.7); }
+.trophy-glow { filter: drop-shadow(0 0 6px rgba(242,193,78,0.65)) drop-shadow(0 2px 3px rgba(0,0,0,0.6)); }
+.champ-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #00371a; }
+.champ-photo-none { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 50%, rgba(242,193,78,0.22), transparent 62%), #00371a; }
+.champ-photo-none img { width: 38%; height: auto; opacity: 0.9; }
+.champ-photo-empty { display: flex; align-items: center; justify-content: center; font-size: 3rem; opacity: 0.5; }
+.drive-video { position: relative; aspect-ratio: 9 / 16; max-height: 70vh; background: #000; border-radius: 0.75rem; overflow: hidden; border: 1px solid var(--border); }
+.drive-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.role-list li { padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.role-list li:last-child { border-bottom: 0; }
+.luck-up { color: var(--success); font-weight: 600; }
+.luck-down { color: var(--danger); font-weight: 600; }
+
+/* Swipe through champion cards on phones instead of one long stack. */
+@media (max-width: 767px) {
+  #recentChamps.swipe-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 1rem; padding-bottom: 0.75rem; -webkit-overflow-scrolling: touch; }
+  #recentChamps.swipe-row > * { flex: 0 0 82%; scroll-snap-align: start; }
+}
+
+/* Twelve nav items: keep each on one line, tighten them on mid-size
+   screens, and fold them into the menu button below 1200px. */
+.nav-links li a, .nav-brand { white-space: nowrap; }
+@media (min-width: 1200px) and (max-width: 1599px) {
+  .nav-links li a { padding: 1rem 0.55rem; font-size: 0.78rem; letter-spacing: 0.5px; }
+  .navbar .nav-brand { font-size: 1.25rem; }
+}
+@media (max-width: 1199px) {
   .nav-links { display: none !important; }
   .hamburger { display: block; color: #fff; cursor: pointer; font-size: 1.4rem; }
 }
@@ -209,7 +240,7 @@ select:focus, input[type="text"]:focus {
 <body class="antialiased bg-[var(--bg)] text-[var(--text)]">
 <!-- Navigation -->
 <nav class="navbar sticky top-0 z-50 px-4 md:px-8 flex items-center justify-between">
-  <a href="#home" class="py-4 text-xl font-bold tracking-wide text-white hover:no-underline md:text-2xl">GREENVILLE <span class="text-[var(--accent)]">NATIVES</span></a>
+  <a href="#home" class="nav-brand py-4 text-xl font-bold tracking-wide text-white hover:no-underline md:text-2xl">GREENVILLE <span class="text-[var(--accent)]">NATIVES</span></a>
   <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
   <ul class="nav-links hidden items-center md:flex" id="navLinks">
     <li><a href="#home" class="active" data-page="home">Home</a></li>
@@ -221,6 +252,8 @@ select:focus, input[type="text"]:focus {
     <li><a href="#records" data-page="records">Records</a></li>
     <li><a href="#h2h" data-page="h2h">H2H</a></li>
     <li><a href="#teams" data-page="teams">Teams</a></li>
+    <li><a href="#lastplace" data-page="lastplace">Last Place</a></li>
+    <li><a href="#roles" data-page="roles">Roles</a></li>
     <li><a href="/writeups/">Write-ups</a></li>
   </ul>
 </nav>
@@ -231,15 +264,19 @@ select:focus, input[type="text"]:focus {
 
 <!-- Home Page -->
 <div class="page active" id="page-home">
-  <div class="border-b-4 border-[var(--accent)] bg-gradient-to-br from-[#005A2B] to-[#0B6836] px-4 py-16 text-center">
-    <h1 class="text-4xl font-bold text-white md:text-6xl">GREENVILLE <span class="text-[var(--accent)]">NATIVES</span></h1>
-    <p class="mt-2 text-lg text-[var(--text-muted)]">Fantasy Football League - Est. 2009</p>
-    <div class="mt-4 inline-block rounded-full bg-[var(--accent)] px-4 py-1 text-sm font-semibold text-black" id="seasonsBadge">18 Seasons of Competition</div>
+  <div class="hero-trophy px-4 py-20 text-center md:py-28">
+    <img class="hero-bg" src="img/trophy/plaque.webp" srcset="img/trophy/plaque-sm.webp 700w, img/trophy/plaque.webp 1400w" sizes="100vw" alt="" fetchpriority="high">
+    <div class="hero-inner">
+      <h1 class="text-4xl font-bold text-white md:text-6xl">GREENVILLE <span class="text-[var(--accent)]">NATIVES</span></h1>
+      <p class="mt-2 text-lg text-[var(--text-muted)]">Fantasy Football League - Est. 2009</p>
+      <div class="mt-4 inline-block rounded-full bg-[var(--accent)] px-4 py-1 text-sm font-semibold text-black" id="seasonsBadge">18 Seasons of Competition</div>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm uppercase tracking-wider text-[var(--text-muted)]" id="heroChamp"></div>
+    </div>
   </div>
   <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8">
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" id="homeStats"><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div></div>
+    <div class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4" id="homeStats"><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div></div>
     <h2 class="mb-6 mt-2 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Recent Champions</h2>
-    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4" id="recentChamps"><div class="skeleton h-56"></div><div class="skeleton h-56"></div><div class="skeleton h-56"></div><div class="skeleton h-56"></div></div>
+    <div class="swipe-row grid gap-6 md:grid-cols-2 xl:grid-cols-4" id="recentChamps"><div class="skeleton h-56"></div><div class="skeleton h-56"></div><div class="skeleton h-56"></div><div class="skeleton h-56"></div></div>
     <h2 class="mb-6 mt-8 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">All-Time Leaderboard</h2>
     <div class="table-wrap sticky-2 overflow-x-auto" id="leaderboardTable"><div class="skeleton h-96 rounded-none"></div></div>
   </div>
@@ -251,6 +288,12 @@ select:focus, input[type="text"]:focus {
     <h2 class="mb-6 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Season Standings</h2>
     <div class="controls flex flex-wrap gap-3" id="standingsControls"></div>
     <div class="table-wrap sticky-2 overflow-x-auto" id="standingsTable"></div>
+
+    <h2 class="mb-2 mt-12 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white" id="expected-wins">Expected Wins</h2>
+    <p class="mb-5 ml-5 max-w-3xl text-sm text-[var(--text-muted)]">How many games each team would have won if it played everyone in the league every week. More real wins than expected means a lucky schedule; fewer means bad luck.</p>
+    <div class="controls flex flex-wrap gap-3" id="xwControls"></div>
+    <div class="mb-6 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 md:p-5"><div id="xwChartWrap" class="relative" style="height:420px"><canvas id="xwChart" aria-label="Actual and expected wins by team"></canvas></div></div>
+    <div class="table-wrap overflow-x-auto" id="xwTable"></div>
   </div>
 </div>
 
@@ -288,7 +331,7 @@ select:focus, input[type="text"]:focus {
 <div class="page" id="page-championships">
   <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8">
     <h2 class="mb-6 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Championship History</h2>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" id="champStats"></div>
+    <div class="mb-8 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4" id="champStats"></div>
     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4" id="allChamps"></div>
   </div>
 </div>
@@ -326,6 +369,31 @@ select:focus, input[type="text"]:focus {
     <h2 class="mb-6 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Head to Head Records</h2>
     <div class="controls flex flex-wrap gap-3" id="h2hControls"></div>
     <div id="h2hContent"></div>
+  </div>
+</div>
+
+<!-- Last Place Page -->
+<div class="page" id="page-lastplace">
+  <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8">
+    <h2 class="mb-6 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Last Place</h2>
+    <div class="mb-8 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4" id="lastStats"></div>
+    <h3 class="mb-4 font-[Oswald] text-xl font-bold text-white">The 2015 Unveiling</h3>
+    <div class="mb-10 grid gap-4 sm:grid-cols-3">
+      <div><div class="drive-video"><iframe src="https://drive.google.com/file/d/1Bm5v3_eNoBjF1b2mAA-zwH8Izx1EyJlO/preview" title="2015 unveiling, part 1" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div><div class="mt-2 text-center text-sm text-[var(--text-muted)]">Part 1</div></div>
+      <div><div class="drive-video"><iframe src="https://drive.google.com/file/d/1V6NG6b617_8ZbI5tfsC9VSqq2aF8HtAc/preview" title="2015 unveiling, part 2" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div><div class="mt-2 text-center text-sm text-[var(--text-muted)]">Part 2</div></div>
+      <div><div class="drive-video"><iframe src="https://drive.google.com/file/d/1w34g1KY9ijEJJmUXShi25tXHGhAy09p2/preview" title="2015 unveiling, part 3" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div><div class="mt-2 text-center text-sm text-[var(--text-muted)]">Part 3</div></div>
+    </div>
+    <h3 class="mb-4 font-[Oswald] text-xl font-bold text-white">Hall of Shame</h3>
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4" id="lastPlaceGrid"></div>
+  </div>
+</div>
+
+<!-- League Roles Page -->
+<div class="page" id="page-roles">
+  <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8">
+    <h2 class="mb-2 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">League Roles</h2>
+    <p class="mb-6 ml-5 text-sm text-[var(--text-muted)]">The official cabinet of the Greenville Natives.</p>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" id="rolesGrid"></div>
   </div>
 </div>
 
@@ -1008,6 +1076,8 @@ function renderAllPages() {
   renderPlayoffDropdown();
   renderH2HDropdown();
   renderTeamsPage();
+  renderLastPlace();
+  renderExpectedWins();
 }
 
 function renderHome() {
@@ -1022,6 +1092,12 @@ function renderHome() {
   if (totalSeasons > 0) {
     document.getElementById('seasonsBadge').textContent =
       totalSeasons + ' Seasons of Competition';
+  }
+
+  if (currentChamp) {
+    document.getElementById('heroChamp').innerHTML =
+      '<img src="trophy.png" class="trophy-glow h-7 w-7" alt="">' +
+      '<span>' + escapeHtml(currentChamp.year) + ' Champion</span>' + renderTeamBadge(currentChamp.first);
   }
 
   document.getElementById('homeStats').innerHTML = 
@@ -1041,7 +1117,7 @@ function renderHome() {
     const pct = p.totalWins + p.totalLosses > 0 ? (p.totalWins / (p.totalWins + p.totalLosses) * 100).toFixed(1) : '0.0';
     html += '<tr><td>' + (i+1) + '</td><td>' + renderTeamBadge(p.name) + '</td>';
     html += '<td>' + p.seasons.length + '</td><td class="win">' + p.totalWins + '</td><td class="loss">' + p.totalLosses + '</td>';
-    html += '<td>' + pct + '%</td><td style="color:var(--gold)">' + (p.titles > 0 ? '<img src="trophy.png" class="inline h-5 w-5 align-middle" alt="trophy">'.repeat(p.titles) : '-') + '</td>';
+    html += '<td>' + pct + '%</td><td style="color:var(--gold)">' + (p.titles > 0 ? '<img src="trophy.png" class="trophy-glow inline h-6 w-6 align-middle" alt="trophy">'.repeat(p.titles) : '-') + '</td>';
     html += '<td>' + Math.round(p.totalPF).toLocaleString() + '</td><td>' + ordinal(p.bestFinish) + '</td></tr>';
   });
   html += '</tbody></table>';
@@ -1049,19 +1125,190 @@ function renderHome() {
 }
 
 function statBox(value, label) {
-  return '<div class="rounded-xl border border-[var(--border)] bg-gradient-to-br from-[var(--card)] to-[var(--secondary)] p-5 text-center">' +
-    '<div class="font-[Oswald] text-4xl font-bold text-[var(--accent)]">' + value + '</div>' +
+  // Names are longer than numbers, so they get a smaller size to fit two
+  // cards side by side on a phone.
+  const size = String(value).length > 6 ? 'text-xl md:text-2xl leading-tight' : 'text-3xl md:text-4xl';
+  return '<div class="flex flex-col justify-center rounded-xl border border-[var(--border)] bg-gradient-to-br from-[var(--card)] to-[var(--secondary)] p-4 text-center md:p-5">' +
+    '<div class="break-words font-[Oswald] ' + size + ' font-bold text-[var(--accent)]">' + value + '</div>' +
     '<div class="mt-1 text-xs uppercase tracking-wider text-[var(--text-muted)]">' + label + '</div></div>';
 }
 
+// Champion team names and photos, carried over from the old league site.
+// The owner is kept so a name only shows if the sheet agrees on who won.
+const CHAMP_EXTRAS = {
+  2009: { owner: 'Mark Potter', team: 'Team Potter', photo: true },
+  2010: { owner: 'Trey Wilder', team: 'Team Andre Johnson', photo: true },
+  2011: { owner: 'Trey Wilder', team: 'Gronk Nation', photo: true },
+  2012: { owner: 'Taylor Hardee', team: 'The Year Of The Dinosaur', photo: true },
+  2013: { owner: 'Mark Potter', team: 'TWO TIME', photo: true },
+  2014: { owner: 'Mark Potter', team: '3 TIME', photo: true },
+  2015: { owner: 'Mark Potter', team: 'I am the liquor', photo: true },
+  2016: { owner: 'Cody Clodfelter', team: 'The Clodfather', photo: true },
+  2017: { owner: 'Ian Baro', team: 'Living on the edge', photo: true },
+  2018: { owner: 'T Wood', team: 'Ball So Hard University', photo: true },
+  2019: { owner: 'Taylor Hardee', team: 'Hold my CHUBB', photo: true },
+  2020: { owner: 'Ian Baro', team: 'Cobra Kai Stike first', photo: true },
+  2021: { owner: 'Ian Baro', team: 'Best rapper Dillon dillon', photo: true },
+  2022: { owner: 'Michael Waivers', team: 'Dirty Mike and the Boys', photo: true },
+  2023: { owner: 'Ian Baro', team: 'Anita B. Jainow' }
+};
+
+// Years from the old site's Last Place page that have a photo.
+const LAST_PLACE_PHOTOS = [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022];
+
+function champExtra(c) {
+  const ex = CHAMP_EXTRAS[parseInt(c.year, 10)];
+  if (!ex) return {};
+  const same = String(c.first || '').trim().toLowerCase() === ex.owner.toLowerCase();
+  return same ? ex : {};
+}
+
 function champCard(c) {
+  const ex = champExtra(c);
+  const photo = ex.photo
+    ? '<img class="champ-photo" src="img/champions/' + escapeHtml(c.year) + '.webp" loading="lazy" decoding="async" width="480" height="360" alt="' + escapeHtml(c.year) + ' champion ' + escapeHtml(c.first) + '">'
+    : '<div class="champ-photo champ-photo-none" role="img" aria-label="No photo yet"><img src="trophy.png" class="trophy-glow" width="96" height="96" alt=""></div>';
   return '<div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-gradient-to-br from-[var(--card)] to-[var(--secondary)] transition-transform duration-200 hover:-translate-y-1">' +
-    '<div class="flex items-center justify-between bg-gradient-to-br from-[var(--accent)] to-[var(--persimmon)] px-6 py-4 text-white">' +
-    '<span class="font-[Oswald] text-3xl">' + c.year + '</span><img src="trophy.png" class="h-10 w-10" alt="Trophy"></div>' +
-    '<div class="space-y-2 px-6 py-5"><div class="mb-3 font-[Oswald] text-xl font-bold text-[var(--gold)]">👑 ' + c.first + '</div>' +
+    '<div class="flex items-center justify-between border-b-2 border-[var(--gold)] bg-gradient-to-br from-[var(--primary)] to-[#00371a] px-6 py-3 text-white">' +
+    '<span class="font-[Oswald] text-3xl">' + c.year + '</span><img src="trophy.png" class="trophy-glow h-12 w-12" alt="Trophy"></div>' +
+    photo +
+    '<div class="space-y-2 px-6 py-5"><div class="font-[Oswald] text-xl font-bold text-[var(--gold)]">👑 ' + c.first + '</div>' +
+    (ex.team ? '<div class="-mt-1 mb-3 text-sm italic text-[var(--text-muted)]">&ldquo;' + escapeHtml(ex.team) + '&rdquo;</div>' : '<div class="mb-3"></div>') +
     '<div class="flex items-center justify-between border-b border-white/10 pb-1"><span style="color:var(--silver)">🥈 2nd</span><span>' + c.second + '</span></div>' +
     '<div class="flex items-center justify-between border-b border-white/10 pb-1"><span style="color:var(--bronze)">🥉 3rd</span><span>' + c.third + '</span></div>' +
     '<div class="flex items-center justify-between"><span style="color:var(--text-muted)">📉 Last</span><span>' + c.last + '</span></div></div></div>';
+}
+
+function renderLastPlace() {
+  const rows = DATA.champs.filter(c => c.last && String(c.last).trim()).slice().reverse();
+  const counts = {};
+  rows.forEach(c => { const k = String(c.last).trim(); counts[k] = (counts[k] || 0) + 1; });
+  const most = Math.max(0, ...Object.values(counts));
+  const leaders = Object.keys(counts).filter(k => counts[k] === most);
+  const top = most ? [leaders.join(' & '), most] : null;
+  const latest = rows[0];
+  document.getElementById('lastStats').innerHTML =
+    statBox(rows.length, 'Last Place Finishes') +
+    statBox(top ? top[0] : '-', leaders.length > 1 ? 'Tied for Most' : 'Most Last Places') +
+    statBox(top ? top[1] : '-', 'Times in Last') +
+    statBox(latest ? latest.last : '-', 'Latest (' + (latest ? latest.year : '-') + ')');
+
+  document.getElementById('lastPlaceGrid').innerHTML = rows.map(c => {
+    const y = parseInt(c.year, 10);
+    const img = LAST_PLACE_PHOTOS.includes(y)
+      ? '<img class="champ-photo" style="aspect-ratio:1/1" src="img/last-place/' + y + '.webp" loading="lazy" decoding="async" width="480" height="480" alt="' + y + ' last place, ' + escapeHtml(c.last) + '">'
+      : '<div class="champ-photo champ-photo-empty" style="aspect-ratio:1/1">📉</div>';
+    return '<div class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">' + img +
+      '<div class="px-3 py-3 text-center"><div class="font-[Oswald] text-2xl text-white">' + c.year + '</div>' +
+      '<div class="mt-1">' + renderTeamBadge(String(c.last).trim()) + '</div></div></div>';
+  }).join('');
+}
+
+// ===== League roles, carried over from the old league site =====
+const LEAGUE_ROLES = [
+  { name: 'Trey Wilder', roles: ['President', 'Commissioner', 'Content Creation', 'Editor-In-Chief', 'CFO', 'COO', 'CEO', 'Web Development Project Manager', 'Back-end developer', 'Front-end developer', 'Secretary of the Treasury', 'Department of Human Resources', 'Anything I missed'] },
+  { name: 'Michael Waivers', roles: ['Assistant to the Commissioner', 'Secretary of Early Flights', 'Colombia Ambassador', 'Japan Ambassador'] },
+  { name: 'Mark Potter', roles: ['Speaker of the League House', 'Germany Ambassador'] },
+  { name: 'Taylor Hardee', roles: ['Secretary of the Department of Education', 'Mexico Ambassador'] },
+  { name: 'Shain Collins', roles: ['Secretary of State'] },
+  { name: 'TJ Clay', roles: ['Secretary of the Department of Ceremonies'] },
+  { name: 'Lee Galt', roles: ['Secretary of the Department of League Trophy', 'Director of Business in the Front', 'Director of Party in the back'] },
+  { name: 'Cody Clodfelter', roles: ['Director of the Office of League Drug Control Policy'] },
+  { name: 'Taylor Wood', color: 't wood', roles: ['Secretary of the Department of Electrical Supplies', 'Director of the Office of League Staring Policies'] },
+  { name: 'Ian Baro', roles: ['Bureau of Baro', 'Dutch Ambassador', 'Cuba Ambassador'] }
+];
+
+function renderRoles() {
+  document.getElementById('rolesGrid').innerHTML = LEAGUE_ROLES.map(m => {
+    const key = m.color || m.name;
+    const primary = getMemberColor(key);
+    const secondary = getMemberSecondaryColor(key);
+    return '<div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]" style="border-top:6px solid ' + primary + '">' +
+      '<div class="flex items-center justify-between gap-3 px-5 pt-4">' +
+      '<span class="team-badge" style="background:' + primary + ';color:' + contrastColor(primary) + ';border-color:' + secondary + '">' + escapeHtml(m.name) + '</span>' +
+      '<span class="text-xs uppercase tracking-wider text-[var(--text-muted)]">' + m.roles.length + (m.roles.length === 1 ? ' title' : ' titles') + '</span></div>' +
+      '<ul class="role-list px-5 pb-4 pt-2 text-sm">' + m.roles.map(r => '<li>' + escapeHtml(r) + '</li>').join('') + '</ul></div>';
+  }).join('');
+}
+
+// ===== Expected wins =====
+// Each week a team gets credit for the share of the league it outscored,
+// so beating 9 of 11 other teams is 9/11 of a win. The season total is
+// what a team "should" have won with a fair schedule.
+let _xwChart = null;
+
+function computeExpectedWins(year) {
+  const rows = DATA.regularSeason.filter(r => (year === 'all' || String(r.year) === String(year)) && /^(W|L|T|TIE)$/i.test(r.wl));
+  const weeks = {};
+  rows.forEach(r => { (weeks[r.year + '|' + r.week] = weeks[r.year + '|' + r.week] || []).push(r); });
+  const teams = {};
+  Object.values(weeks).forEach(group => {
+    const n = group.length;
+    if (n < 2) return;
+    group.forEach(r => {
+      let beat = 0;
+      group.forEach(o => { if (o !== r) { if (r.pointsFor > o.pointsFor) beat += 1; else if (r.pointsFor === o.pointsFor) beat += 0.5; } });
+      const t = teams[r.team] || (teams[r.team] = { team: r.team, games: 0, wins: 0, xw: 0, pf: 0 });
+      t.games += 1;
+      t.xw += beat / (n - 1);
+      t.wins += /^W$/i.test(r.wl) ? 1 : (/^(T|TIE)$/i.test(r.wl) ? 0.5 : 0);
+      t.pf += r.pointsFor || 0;
+    });
+  });
+  return Object.values(teams).map(t => Object.assign(t, { luck: t.wins - t.xw }));
+}
+
+function renderExpectedWins() {
+  const ctl = document.getElementById('xwControls');
+  const years = [...new Set(DATA.regularSeason.filter(r => /^(W|L|T|TIE)$/i.test(r.wl)).map(r => r.year))].sort((a, b) => b - a);
+  if (!years.length) { document.getElementById('xwChartWrap').parentElement.style.display = 'none'; return; }
+  if (!document.getElementById('xwYear')) {
+    ctl.innerHTML = '<select class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-4 py-2 text-white outline-none focus:border-[var(--accent)]" id="xwYear" onchange="drawExpectedWins()">' +
+      years.map(y => '<option value="' + y + '">' + y + '</option>').join('') + '<option value="all">All time (regular season)</option></select>';
+  }
+  drawExpectedWins();
+}
+
+function drawExpectedWins() {
+  const year = document.getElementById('xwYear').value;
+  const minGames = year === 'all' ? 40 : 1;
+  const data = computeExpectedWins(year).filter(t => t.games >= minGames).sort((a, b) => b.luck - a.luck);
+  const fmt = v => (Math.round(v * 10) / 10).toFixed(1);
+
+  let html = '<table><thead><tr><th>Team</th><th>Games</th><th>Wins</th><th>Expected</th><th>Luck</th><th>PF</th></tr></thead><tbody>';
+  data.forEach(t => {
+    const cls = t.luck > 0.05 ? 'luck-up' : (t.luck < -0.05 ? 'luck-down' : '');
+    html += '<tr><td>' + renderTeamBadge(t.team) + '</td><td>' + t.games + '</td><td>' + fmt(t.wins).replace('.0', '') + '</td><td>' + fmt(t.xw) + '</td>' +
+      '<td class="' + cls + '">' + (t.luck > 0 ? '+' : '') + fmt(t.luck) + '</td><td>' + Math.round(t.pf).toLocaleString() + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('xwTable').innerHTML = html;
+
+  const wrap = document.getElementById('xwChartWrap');
+  wrap.style.height = Math.max(260, data.length * 38 + 70) + 'px';
+  if (typeof Chart === 'undefined') return;
+  if (_xwChart) { _xwChart.destroy(); _xwChart = null; }
+  _xwChart = new Chart(document.getElementById('xwChart'), {
+    type: 'bar',
+    data: {
+      labels: data.map(t => t.team),
+      datasets: [
+        { label: 'Actual wins', data: data.map(t => t.wins), backgroundColor: data.map(t => getMemberColor(t.team)), borderColor: 'rgba(255,255,255,0.6)', borderWidth: 1, borderRadius: 4 },
+        { label: 'Expected wins', data: data.map(t => Math.round(t.xw * 10) / 10), backgroundColor: 'rgba(242,193,78,0.75)', borderColor: '#F2C14E', borderWidth: 1, borderRadius: 4 }
+      ]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#EDEDEE' } },
+        tooltip: { callbacks: { afterBody: items => { const t = data[items[0].dataIndex]; return 'Luck: ' + (t.luck > 0 ? '+' : '') + fmt(t.luck); } } }
+      },
+      scales: {
+        x: { beginAtZero: true, ticks: { color: '#EDEDEE' }, grid: { color: 'rgba(255,255,255,0.08)' } },
+        y: { ticks: { color: '#EDEDEE' }, grid: { display: false } }
+      }
+    }
+  });
 }
 
 function renderStandingsDropdown() {
@@ -2069,6 +2316,9 @@ function showPage(page) {
 
   // Destroy any existing charts to prevent memory leaks
   Chart.helpers?.each(Chart.instances, (instance) => {});
+  // The expected wins chart is drawn while its page is hidden, so size it
+  // once the page is on screen.
+  if (page === 'standings' && _xwChart) requestAnimationFrame(() => _xwChart && _xwChart.resize());
 }
 
 function toggleMenu() {
@@ -2767,7 +3017,7 @@ function renderTeamDraft(name) {
 // Every page has its own address (#standings, #standings/2024,
 // #results/playoffs, #team/trey-wilder ...) so pages can be shared or
 // bookmarked and the Back button moves between pages instead of leaving.
-const PAGE_NAMES = ['home', 'standings', 'results', 'draft', 'championships', 'members', 'records', 'h2h', 'teams'];
+const PAGE_NAMES = ['home', 'standings', 'results', 'draft', 'championships', 'members', 'records', 'h2h', 'teams', 'lastplace', 'roles'];
 let _applyingRoute = false;
 let _lastRouteAt = 0;
 // Until the first applyRoute() after loading, the address is the one the
@@ -2883,6 +3133,7 @@ function watchTableWraps() {
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
   watchTableWraps();
+  renderRoles();
   applyRouteEarly();
   loadAllData();
 });
