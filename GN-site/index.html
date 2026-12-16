@@ -217,6 +217,11 @@ select:focus, input[type="text"]:focus {
 .luck-up { color: var(--success); font-weight: 600; }
 .luck-down { color: var(--danger); font-weight: 600; }
 
+/* Records tabs: one row that scrolls sideways instead of wrapping to several rows. */
+#recordTabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+#recordTabs::-webkit-scrollbar { display: none; }
+#recordTabs .record-tab { flex: 0 0 auto; white-space: nowrap; }
+
 /* Swipe through champion cards on phones instead of one long stack. */
 @media (max-width: 767px) {
   #recentChamps.swipe-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 1rem; padding-bottom: 0.75rem; -webkit-overflow-scrolling: touch; }
@@ -275,7 +280,8 @@ select:focus, input[type="text"]:focus {
   </div>
   <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8">
     <div class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4" id="homeStats"><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div></div>
-    <h2 class="mb-6 mt-2 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Recent Champions</h2>
+    <section id="homeSeason" class="mb-10 mt-8 hidden" aria-label="This season"></section>
+    <h2 class="mb-6 mt-8 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Recent Champions</h2>
     <div class="swipe-row grid gap-6 md:grid-cols-2 xl:grid-cols-4" id="recentChamps"><div class="skeleton h-56"></div><div class="skeleton h-56"></div><div class="skeleton h-56"></div><div class="skeleton h-56"></div></div>
     <h2 class="mb-6 mt-8 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">All-Time Leaderboard</h2>
     <div class="table-wrap sticky-2 overflow-x-auto" id="leaderboardTable"><div class="skeleton h-96 rounded-none"></div></div>
@@ -357,7 +363,7 @@ select:focus, input[type="text"]:focus {
 <div class="page" id="page-records">
   <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8">
     <h2 class="mb-6 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">League Records</h2>
-    <div class="mb-6 flex flex-wrap border-b border-[var(--border)]" id="recordTabs"></div>
+    <div class="mb-6 flex border-b border-[var(--border)]" id="recordTabs"></div>
     <div id="recordContent"></div>
   </div>
 </div>
@@ -735,15 +741,24 @@ function getRowValue(row, candidates) {
 function parseDraftRows(rows) {
   return rows.map(r => {
     const year = toInt(getRowValue(r, ['Year']));
-    const player = String(getRowValue(r, ['Player'])).trim();
+    // Some sheet rows hold "Cam Little JAX, K" in the Player column; keep just the name.
+    let player = String(getRowValue(r, ['Player'])).replace(/\u00a0/g, ' ').trim();
+    let suffixTeam = '';
+    const suffix = player.match(/^(.*\S)\s+([A-Za-z]{2,3}),\s*[A-Za-z\/]{1,4}$/);
+    if (suffix) { player = suffix[1]; suffixTeam = suffix[2].toUpperCase(); }
     const team = String(getRowValue(r, ['TEAM', 'Team', 'Manager'])).trim();
+    const round = toInt(getRowValue(r, ['Round']));
+    const pick = toInt(getRowValue(r, ['Pick']));
+    // The sheet stores picks like 1.10 as numbers, which arrive as "1.1"; rebuild the label.
+    const rawRoundPick = String(getRowValue(r, ['Round_Pick', 'Round Pick'])).trim();
+    const roundPick = (rawRoundPick && round && pick) ? round + '.' + String(pick).padStart(2, '0') : rawRoundPick;
     return {
       year,
-      roundPick: String(getRowValue(r, ['Round_Pick', 'Round Pick'])).trim(),
-      round: toInt(getRowValue(r, ['Round'])),
-      pick: toInt(getRowValue(r, ['Pick'])),
+      roundPick,
+      round,
+      pick,
       position: String(getRowValue(r, ['Position', 'Postion'])).trim(),
-      nflTeam: String(getRowValue(r, ['', 'Tm', 'NFL Team'])).trim(),
+      nflTeam: String(getRowValue(r, ['', 'Tm', 'NFL Team'])).trim() || suffixTeam,
       team,
       player,
       fantasyPoints: toNumber(getRowValue(r, ['Fantasy Points', 'FantPt'])),
@@ -1067,6 +1082,7 @@ function buildMemberProfiles() {
 
 function renderAllPages() {
   renderHome();
+  renderHomeSeason();
   renderStandingsDropdown();
   renderRegularSeasonFilters();
   renderDraft();
@@ -1122,6 +1138,123 @@ function renderHome() {
   });
   html += '</tbody></table>';
   document.getElementById('leaderboardTable').innerHTML = html;
+}
+
+// ===== HOME: THIS SEASON =====
+// Shows where the newest season stands: top of the standings, the latest
+// week's scores, and the newest write-up. Hidden if there is no season data.
+function renderHomeSeason() {
+  const el = document.getElementById('homeSeason');
+  if (!el || !DATA.regularSeason || !DATA.regularSeason.length) return;
+  const year = Math.max(...DATA.regularSeason.map(r => r.year).filter(Boolean));
+  const yearRows = DATA.regularSeason.filter(r => r.year === year);
+  if (!yearRows.length) return;
+  const week = Math.max(...yearRows.map(r => r.week).filter(Boolean));
+
+  // Standings: use the season sheet when it has this year, otherwise add up the games
+  let standings = DATA.yby.filter(r => parseInt(r.year) === year)
+    .map(r => ({ team: r.team, wins: toInt(r.wins) || 0, losses: toInt(r.losses) || 0, pf: toNumber(r.pf) || 0, rank: toInt(r.rank) || 99 }));
+  if (!standings.length) {
+    const tally = {};
+    yearRows.forEach(r => {
+      const t = tally[r.team] || (tally[r.team] = { team: r.team, wins: 0, losses: 0, pf: 0 });
+      if (r.wl === 'W') t.wins++; else if (r.wl === 'L') t.losses++;
+      t.pf += Number(r.pointsFor) || 0;
+    });
+    standings = Object.values(tally);
+  }
+  standings.sort((a, b) => (a.rank || 99) - (b.rank || 99) || b.wins - a.wins || b.pf - a.pf);
+
+  // Latest week's games, one row per matchup
+  const seen = new Set();
+  const games = [];
+  yearRows.filter(r => r.week === week && r.opponent).forEach(r => {
+    const key = [r.team, r.opponent].sort().join('|||');
+    if (seen.has(key)) return;
+    seen.add(key);
+    games.push({ t1: r.team, s1: Number(r.pointsFor) || 0, t2: r.opponent, s2: Number(r.pa) || 0 });
+  });
+  const topScore = Math.max(0, ...games.map(g => Math.max(g.s1, g.s2)));
+  const fmt = n => (Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, '');
+
+  let html = '<div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">';
+  html += '<h2 class="border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">' + year + ' Season</h2>';
+  html += '<span class="text-sm uppercase tracking-wider text-[var(--text-muted)]">Through Week ' + week + '</span>';
+  html += '</div>';
+  html += '<div class="grid gap-4 md:grid-cols-2">';
+
+  // Standings card
+  html += '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">';
+  html += '<h3 class="mb-3 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Top of the Standings</h3>';
+  html += '<ol class="space-y-2">';
+  standings.slice(0, 4).forEach((t, i) => {
+    html += '<li class="flex items-center gap-3">' +
+      '<span class="w-6 text-right font-[Oswald] text-lg font-bold text-[var(--gold)]">' + (i + 1) + '</span>' +
+      '<span class="min-w-0 flex-1 truncate">' + renderTeamBadge(t.team) + '</span>' +
+      '<span class="font-[Oswald] text-lg font-bold text-white">' + t.wins + '-' + t.losses + '</span>' +
+    '</li>';
+  });
+  html += '</ol>';
+  html += '<a href="#standings" data-page="standings" onclick="showPage(\'standings\');return false;" class="mt-4 inline-block text-sm font-semibold text-[var(--accent)] hover:underline">Full standings &rarr;</a>';
+  html += '</div>';
+
+  // Latest scores card
+  html += '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">';
+  html += '<h3 class="mb-3 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Week ' + week + ' Scores</h3>';
+  html += '<div class="divide-y divide-[var(--border)]">';
+  games.forEach(g => {
+    const side = (team, score, won) => '<div class="flex items-center justify-between gap-3 ' + (won ? 'font-semibold text-white' : 'text-[var(--text-muted)]') + '">' +
+      '<span class="truncate">' + escapeHtml(team) + (score === topScore && topScore > 0 ? ' <span class="ml-1 rounded bg-[var(--gold)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-black">Top score</span>' : '') + '</span>' +
+      '<span class="font-[Oswald] tabular-nums">' + fmt(score) + '</span></div>';
+    html += '<div class="space-y-0.5 py-2 text-sm">' + side(g.t1, g.s1, g.s1 > g.s2) + side(g.t2, g.s2, g.s2 > g.s1) + '</div>';
+  });
+  html += '</div>';
+  html += '<a href="#results" onclick="openResultsWeek(' + year + ',' + week + ');return false;" class="mt-3 inline-block text-sm font-semibold text-[var(--accent)] hover:underline">All Week ' + week + ' results &rarr;</a>';
+  html += '</div>';
+
+  // Newest write-up fills in once the archive page loads
+  html += '<a id="homeLatestWriteup" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 transition-colors hover:border-[var(--accent)] md:col-span-2"></a>';
+  html += '</div>';
+
+  el.innerHTML = html;
+  el.classList.remove('hidden');
+  loadLatestWriteup();
+}
+
+async function loadLatestWriteup() {
+  try {
+    const res = await fetch('/writeups/');
+    if (!res.ok) return;
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+    const card = doc.querySelector('a.issue-card');
+    const target = document.getElementById('homeLatestWriteup');
+    if (!card || !target) return;
+    const href = card.getAttribute('href') || '';
+    if (!/^[\w.\-]+$/.test(href)) return;
+    const text = sel => (card.querySelector(sel)?.textContent || '').trim();
+    target.href = '/writeups/' + href;
+    target.innerHTML =
+      '<div class="mb-1 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Latest Write-up &middot; ' + escapeHtml(text('.issue-meta')) + '</div>' +
+      '<div class="mb-1 font-[Oswald] text-xl font-bold text-white">' + escapeHtml(text('.issue-title')) + '</div>' +
+      (text('.issue-blurb') ? '<p class="text-sm text-[var(--text-muted)]">' + escapeHtml(text('.issue-blurb')) + '</p>' : '') +
+      '<div class="mt-3 text-sm font-semibold text-[var(--accent)]">Read it &rarr;</div>';
+    target.classList.remove('hidden');
+    target.classList.add('block');
+  } catch (e) { /* leave the write-up out if the archive can't load */ }
+}
+
+// Open Results on one week of one season
+function openResultsWeek(year, week) {
+  showPage('regular-season');
+  const yearEl = document.getElementById('regularSeasonYear');
+  const weekEl = document.getElementById('regularSeasonWeek');
+  const teamEl = document.getElementById('regularSeasonTeam');
+  if (!yearEl || !weekEl) return;
+  yearEl.value = String(year);
+  updateRegularSeasonFilterOptions();
+  weekEl.value = String(week);
+  if (teamEl) teamEl.value = 'all';
+  renderRegularSeasonScoreboard();
 }
 
 function statBox(value, label) {
@@ -1669,7 +1802,8 @@ function renderDraftBoardView(yearPicks) {
       const posColor = POS_COLORS[pos] || '#4b5563';
       const photo = getDraftPlayerPhoto(pick.playerNorm);
       const nameParts = (pick.player || '').trim().split(/\s+/);
-      const shortName = nameParts.length > 1
+      const isDefense = /\b(DST|D\/ST)$/i.test(pick.player || '');
+      const shortName = (nameParts.length > 1 && !isDefense)
         ? nameParts[0][0] + '. ' + nameParts.slice(1).join(' ')
         : (pick.player || '');
       const fp = (pick.fantasyPoints !== null && pick.fantasyPoints !== undefined)
@@ -1754,7 +1888,7 @@ function renderMemberGrid() {
       '<div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full text-3xl font-bold" style="background:' + primary + ';color:' + avatarText + ';border:2px solid ' + cardText + '33">' + initials + '</div>' +
       '<h3 class="text-lg font-bold" style="color:' + cardText + '">' + escapeHtml(p.name) + '</h3>' +
       '<div class="mt-2 text-sm" style="color:' + cardText + ';opacity:0.8">' + p.totalWins + '-' + p.totalLosses + ' (' + pct + '%)</div>' +
-      '<div class="text-sm" style="color:' + cardText + ';opacity:0.7">' + p.seasons.length + ' seasons</div>' +
+      '<div class="text-sm" style="color:' + cardText + ';opacity:0.7">' + p.seasons.length + (p.seasons.length === 1 ? ' season' : ' seasons') + '</div>' +
       (p.titles > 0 ? '<div class="mt-2 text-sm font-bold flex items-center justify-center gap-1" style="color:' + cardText + '"><img src="trophy.png" class="inline h-5 w-5" alt="trophy"> ' + p.titles + ' Title' + (p.titles > 1 ? 's' : '') + '</div>' : '') +
     '</div>';
   }).join('');
@@ -1830,13 +1964,34 @@ function closeModal(e) {
   document.getElementById('memberModal').classList.remove('open');
 }
 
+// Tidy labels typed into the sheet: drop trailing colons, add missing spaces.
+function cleanRecordLabel(label) {
+  return String(label || '')
+    .replace(/:\s*$/, '')
+    .replace(/:/g, '')
+    .replace(/,(\S)/g, ', $1')
+    .replace(/(\S)\(/g, '$1 (')
+    .replace(/\(([^)]*)\)/g, (m, inner) => '(' + inner.replace(/\b[a-z]/g, c => c.toUpperCase()) + ')')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+// Sort the long win/loss list into smaller groups.
+function recordGroup(label) {
+  const l = label.toLowerCase();
+  if (l.includes('championship')) return 'Titles';
+  if (l.includes('playoff')) return 'Playoffs';
+  if (/losing|losses|worst/.test(l)) return 'Losing';
+  return 'Winning';
+}
+
 function renderRecords() {
   // Group records by category section
   const categories = {};
   let currentCat = 'General';
   DATA.records.forEach(r => {
     if (r.category && !r.record && !r.team) {
-      currentCat = r.category.replace(/:/g, '');
+      currentCat = cleanRecordLabel(r.category);
     } else if (r.category) {
       if (!categories[currentCat]) categories[currentCat] = [];
       categories[currentCat].push(r);
@@ -1885,8 +2040,17 @@ function switchRecordTab(el, idx) {
   }
   
   const records = cats[keys[idx]] || [];
-  let html = '<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">';
-  records.forEach(r => {
+  // The win/loss tab holds 30+ records, so split it into labelled groups.
+  const groupOrder = ['Winning', 'Losing', 'Playoffs', 'Titles'];
+  const useGroups = /win|loss/i.test(keys[idx]) && records.length > 8;
+  const sections = useGroups
+    ? groupOrder.map(g => ({ title: g, rows: records.filter(r => recordGroup(r.category) === g) })).filter(sec => sec.rows.length)
+    : [{ title: '', rows: records }];
+  let html = '';
+  sections.forEach(sec => {
+  if (sec.title) html += '<h3 class="mb-3 mt-6 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)] first:mt-0">' + sec.title + '</h3>';
+  html += '<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">';
+  sec.rows.forEach(r => {
     let val = r.record;
     const isPercent = r.category && (r.category.toLowerCase().includes('%') || r.category.toLowerCase().includes('percent') || r.category.toLowerCase().includes('pct'));
     if (typeof val === 'number') {
@@ -1898,13 +2062,16 @@ function switchRecordTab(el, idx) {
       if (!isNaN(num) && num > 0 && num <= 1) val = (num * 100).toFixed(1) + '%';
     }
     html += '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">' +
-      '<div class="mb-2 text-xs uppercase tracking-wider text-[var(--text-muted)]">' + r.category + '</div>' +
+      '<div class="mb-2 text-xs uppercase tracking-wider text-[var(--text-muted)]">' + escapeHtml(cleanRecordLabel(r.category)) + '</div>' +
       '<div class="text-2xl font-bold text-[var(--accent)]">' + val + '</div>' +
       '<div class="mt-2 text-sm text-[var(--gold)]">' + r.team + (r.year ? ' (' + r.year + ')' : '') + '</div>' +
     '</div>';
   });
   html += '</div>';
+  });
   document.getElementById('recordContent').innerHTML = html;
+  // Keep the chosen tab in view on narrow screens
+  if (active && active.scrollIntoView && el) active.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
 }
 
 function showResultsTab(tab) {
@@ -2437,7 +2604,7 @@ function renderTeamSelector() {
         '<div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-xl font-bold" style="background:rgba(255,255,255,0.2);color:' + avatarText + '">' + initials + '</div>' +
         '<div class="min-w-0 flex-1">' +
           '<div class="font-[Oswald] text-base font-bold leading-tight truncate" style="color:' + avatarText + '">' + escapeHtml(p.name) + '</div>' +
-          '<div class="text-xs" style="color:' + avatarText + ';opacity:0.8">' + p.seasons.length + ' seasons' + (p.isCurrent ? ' \u2022 Active' : '') + '</div>' +
+          '<div class="text-xs" style="color:' + avatarText + ';opacity:0.8">' + p.seasons.length + (p.seasons.length === 1 ? ' season' : ' seasons') + (p.isCurrent ? ' \u2022 Active' : '') + '</div>' +
         '</div>' +
         (p.titles > 0 ? '<img src="trophy.png" class="h-6 w-6 flex-shrink-0" alt="champion">' : '') +
       '</div>' +
@@ -2544,6 +2711,12 @@ function renderTeamTabContent(tab, name) {
   }
 }
 
+// True once a season's playoff results are in the sheet (any playoff row or a champion for that year)
+function playoffYearEntered(year) {
+  const y = parseInt(year);
+  return DATA.playoffs.some(r => parseInt(r.year) === y) || DATA.champs.some(c => parseInt(c.year) === y && c.first);
+}
+
 function renderTeamHeroHeader(name) {
   const p = memberProfiles[name];
   if (!p) return;
@@ -2556,21 +2729,25 @@ function renderTeamHeroHeader(name) {
   const avgPF = p.seasons.length > 0 ? (p.totalPF / p.seasons.length) : 0;
 
   let html = '<div style="background:linear-gradient(135deg,' + primary + ' 0%,' + secondary + ' 100%)">';
-  html += '<div class="flex flex-wrap items-center gap-6 px-8 py-8">';
-  html += '<div class="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-full text-4xl font-bold shadow-2xl" style="background:rgba(255,255,255,0.18);border:3px solid rgba(255,255,255,0.35);color:' + primaryText + '">' + initials + '</div>';
-  html += '<div class="flex-1 min-w-0">';
-  html += '<h2 class="mb-1 font-[Oswald] text-3xl font-bold md:text-4xl" style="color:' + primaryText + '">' + escapeHtml(name) + '</h2>';
-  html += '<div class="flex flex-wrap items-center gap-3 text-sm" style="color:' + primaryText + ';opacity:0.85">';
-  html += '<span>' + p.seasons.length + ' Seasons</span><span>\u2022</span>';
-  html += '<span>' + p.totalWins + '-' + p.totalLosses + ' All-Time</span>';
-  if (p.titles > 0) { html += '<span>\u2022</span><span>' + p.titles + ' Championship' + (p.titles > 1 ? 's' : '') + '</span>'; }
-  if (p.runnerUp > 0) { html += '<span>\u2022</span><span>' + p.runnerUp + ' Runner-Up</span>'; }
-  if (latestSeason && latestSeason.year) { html += '<span>\u2022</span><span>' + latestSeason.year + ': ' + (latestSeason.wins || 0) + '-' + (latestSeason.losses || 0) + '</span>'; }
+  html += '<div class="flex flex-wrap items-center gap-4 px-5 py-6 sm:gap-6 sm:px-8 sm:py-8">';
+  html += '<div class="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full text-2xl font-bold shadow-2xl sm:h-24 sm:w-24 sm:text-4xl" style="background:rgba(255,255,255,0.18);border:3px solid rgba(255,255,255,0.35);color:' + primaryText + '">' + initials + '</div>';
+  html += '<div class="min-w-0 flex-1">';
+  html += '<h2 class="mb-2 font-[Oswald] text-2xl font-bold sm:text-3xl md:text-4xl" style="color:' + primaryText + '">' + escapeHtml(name) + '</h2>';
+  // Facts as small pills, so they wrap cleanly on a phone instead of leaving stray bullets
+  const metaItems = [
+    p.seasons.length + (p.seasons.length === 1 ? ' Season' : ' Seasons'),
+    p.totalWins + '-' + p.totalLosses + ' All-Time'
+  ];
+  if (p.titles > 0) metaItems.push(p.titles + ' Championship' + (p.titles > 1 ? 's' : ''));
+  if (p.runnerUp > 0) metaItems.push(p.runnerUp + ' Runner-Up');
+  if (latestSeason && latestSeason.year) metaItems.push(latestSeason.year + ': ' + (latestSeason.wins || 0) + '-' + (latestSeason.losses || 0));
+  html += '<div class="flex flex-wrap gap-2 text-xs sm:text-sm" style="color:' + primaryText + '">';
+  metaItems.forEach(t => { html += '<span class="whitespace-nowrap rounded-full px-3 py-1" style="background:rgba(0,0,0,0.22);border:1px solid rgba(255,255,255,0.18)">' + escapeHtml(t) + '</span>'; });
   html += '</div>';
   html += '</div>';
   if (p.titles > 0) {
-    html += '<div class="flex items-center gap-1 flex-shrink-0">';
-    for (let i = 0; i < Math.min(p.titles, 5); i++) { html += '<img src="trophy.png" class="h-10 w-10" alt="trophy">'; }
+    html += '<div class="flex w-full flex-shrink-0 items-center gap-1 sm:w-auto">';
+    for (let i = 0; i < Math.min(p.titles, 5); i++) { html += '<img src="trophy.png" class="h-8 w-8 sm:h-10 sm:w-10" alt="trophy">'; }
     html += '</div>';
   }
   html += '</div>';
@@ -2655,6 +2832,7 @@ function renderTeamOverview(name) {
       ? '<span class="text-xs font-bold text-yellow-400">Champion</span>'
       : wasRunnerUp ? '<span class="text-xs text-[var(--text-muted)]">Runner-Up</span>'
       : wasPlayoff ? '<span class="text-xs text-[var(--success)]">Playoffs</span>'
+      : !playoffYearEntered(s.year) ? '<span class="text-xs text-[var(--text-muted)]">TBD</span>'
       : '<span class="text-xs text-[var(--danger)]">Missed</span>';
     html += '<tr>';
     html += '<td class="font-semibold">' + s.year + '</td>';
