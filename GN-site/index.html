@@ -207,6 +207,8 @@ select:focus, input[type="text"]:focus {
 .hero-trophy .hero-inner { position: relative; z-index: 1; text-shadow: 0 2px 12px rgba(0,0,0,0.7); }
 .trophy-glow { filter: drop-shadow(0 0 6px rgba(242,193,78,0.65)) drop-shadow(0 2px 3px rgba(0,0,0,0.6)); }
 .champ-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #00371a; }
+.champ-photo-none { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 50%, rgba(242,193,78,0.22), transparent 62%), #00371a; }
+.champ-photo-none img { width: 38%; height: auto; opacity: 0.9; }
 .champ-photo-empty { display: flex; align-items: center; justify-content: center; font-size: 3rem; opacity: 0.5; }
 .drive-video { position: relative; aspect-ratio: 9 / 16; max-height: 70vh; background: #000; border-radius: 0.75rem; overflow: hidden; border: 1px solid var(--border); }
 .drive-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -221,7 +223,14 @@ select:focus, input[type="text"]:focus {
   #recentChamps.swipe-row > * { flex: 0 0 82%; scroll-snap-align: start; }
 }
 
-@media (max-width: 768px) {
+/* Twelve nav items: keep each on one line, tighten them on mid-size
+   screens, and fold them into the menu button below 1200px. */
+.nav-links li a, .nav-brand { white-space: nowrap; }
+@media (min-width: 1200px) and (max-width: 1599px) {
+  .nav-links li a { padding: 1rem 0.55rem; font-size: 0.78rem; letter-spacing: 0.5px; }
+  .navbar .nav-brand { font-size: 1.25rem; }
+}
+@media (max-width: 1199px) {
   .nav-links { display: none !important; }
   .hamburger { display: block; color: #fff; cursor: pointer; font-size: 1.4rem; }
 }
@@ -231,7 +240,7 @@ select:focus, input[type="text"]:focus {
 <body class="antialiased bg-[var(--bg)] text-[var(--text)]">
 <!-- Navigation -->
 <nav class="navbar sticky top-0 z-50 px-4 md:px-8 flex items-center justify-between">
-  <a href="#home" class="py-4 text-xl font-bold tracking-wide text-white hover:no-underline md:text-2xl">GREENVILLE <span class="text-[var(--accent)]">NATIVES</span></a>
+  <a href="#home" class="nav-brand py-4 text-xl font-bold tracking-wide text-white hover:no-underline md:text-2xl">GREENVILLE <span class="text-[var(--accent)]">NATIVES</span></a>
   <div class="hamburger" onclick="toggleMenu()">&#9776;</div>
   <ul class="nav-links hidden items-center md:flex" id="navLinks">
     <li><a href="#home" class="active" data-page="home">Home</a></li>
@@ -1158,7 +1167,7 @@ function champCard(c) {
   const ex = champExtra(c);
   const photo = ex.photo
     ? '<img class="champ-photo" src="img/champions/' + escapeHtml(c.year) + '.webp" loading="lazy" decoding="async" width="480" height="360" alt="' + escapeHtml(c.year) + ' champion ' + escapeHtml(c.first) + '">'
-    : '';
+    : '<div class="champ-photo champ-photo-none" role="img" aria-label="No photo yet"><img src="trophy.png" class="trophy-glow" width="96" height="96" alt=""></div>';
   return '<div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-gradient-to-br from-[var(--card)] to-[var(--secondary)] transition-transform duration-200 hover:-translate-y-1">' +
     '<div class="flex items-center justify-between border-b-2 border-[var(--gold)] bg-gradient-to-br from-[var(--primary)] to-[#00371a] px-6 py-3 text-white">' +
     '<span class="font-[Oswald] text-3xl">' + c.year + '</span><img src="trophy.png" class="trophy-glow h-12 w-12" alt="Trophy"></div>' +
@@ -1174,11 +1183,13 @@ function renderLastPlace() {
   const rows = DATA.champs.filter(c => c.last && String(c.last).trim()).slice().reverse();
   const counts = {};
   rows.forEach(c => { const k = String(c.last).trim(); counts[k] = (counts[k] || 0) + 1; });
-  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  const most = Math.max(0, ...Object.values(counts));
+  const leaders = Object.keys(counts).filter(k => counts[k] === most);
+  const top = most ? [leaders.join(' & '), most] : null;
   const latest = rows[0];
   document.getElementById('lastStats').innerHTML =
     statBox(rows.length, 'Last Place Finishes') +
-    statBox(top ? top[0] : '-', 'Most Last Places') +
+    statBox(top ? top[0] : '-', leaders.length > 1 ? 'Tied for Most' : 'Most Last Places') +
     statBox(top ? top[1] : '-', 'Times in Last') +
     statBox(latest ? latest.last : '-', 'Latest (' + (latest ? latest.year : '-') + ')');
 
@@ -1283,7 +1294,7 @@ function drawExpectedWins() {
       labels: data.map(t => t.team),
       datasets: [
         { label: 'Actual wins', data: data.map(t => t.wins), backgroundColor: data.map(t => getMemberColor(t.team)), borderColor: 'rgba(255,255,255,0.6)', borderWidth: 1, borderRadius: 4 },
-        { label: 'Expected wins', data: data.map(t => Math.round(t.xw * 10) / 10), backgroundColor: 'rgba(242,193,78,0.35)', borderColor: '#F2C14E', borderWidth: 1, borderRadius: 4 }
+        { label: 'Expected wins', data: data.map(t => Math.round(t.xw * 10) / 10), backgroundColor: 'rgba(242,193,78,0.75)', borderColor: '#F2C14E', borderWidth: 1, borderRadius: 4 }
       ]
     },
     options: {
