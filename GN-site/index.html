@@ -1229,7 +1229,8 @@ async function loadLatestWriteup() {
     const card = doc.querySelector('a.issue-card');
     const target = document.getElementById('homeLatestWriteup');
     if (!card || !target) return;
-    const href = card.getAttribute('href') || '';
+    // Netlify rewrites these links to "/writeups/<name>", so accept either form
+    const href = (card.getAttribute('href') || '').replace(/^\/?writeups\//, '');
     if (!/^[\w.\-]+$/.test(href)) return;
     const text = sel => (card.querySelector(sel)?.textContent || '').trim();
     target.href = '/writeups/' + href;
