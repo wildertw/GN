@@ -1276,7 +1276,7 @@ function statBox(value, label) {
     '<div class="mt-1 text-xs uppercase tracking-wider text-[var(--text-muted)]">' + label + '</div></div>';
 }
 
-// Champion team names and photos, carried over from the old league site.
+// Champion team names and photos. Each photo has the winner's AI avatar in a corner.
 // The owner is kept so a name only shows if the sheet agrees on who won.
 const CHAMP_EXTRAS = {
   2009: { owner: 'Mark Potter', team: 'Team Potter', photo: true },
@@ -1293,11 +1293,20 @@ const CHAMP_EXTRAS = {
   2020: { owner: 'Ian Baro', team: 'Cobra Kai Stike first', photo: true },
   2021: { owner: 'Ian Baro', team: 'Best rapper Dillon dillon', photo: true },
   2022: { owner: 'Michael Waivers', team: 'Dirty Mike and the Boys', photo: true },
-  2023: { owner: 'Ian Baro', team: 'Anita B. Jainow' }
+  2023: { owner: 'Ian Baro', team: 'Anita B. Jainow' },
+  2024: { owner: 'Mark Potter', team: 'That painting was a gift Todd', photo: true },
+  2025: { owner: 'Cody Clodfelter', team: 'Sir Lord Jimmy Crystal', photo: true }
 };
 
-// Years from the old site's Last Place page that have a photo.
-const LAST_PLACE_PHOTOS = [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022];
+// AI avatars, used on the Last Place page.
+const MANAGER_AVATARS = {
+  'trey wilder': 'trey', 'cody clodfelter': 'cody', 'taylor hardee': 'taylor', 't wood': 'twood',
+  'shain collins': 'shain', 'michael waivers': 'waivers', 'mark potter': 'potter',
+  'josh hudson': 'hudson', 'lee galt': 'galt', 'ian baro': 'ian'
+};
+function managerAvatar(name) {
+  return MANAGER_AVATARS[String(name || '').trim().toLowerCase()] || null;
+}
 
 function champExtra(c) {
   const ex = CHAMP_EXTRAS[parseInt(c.year, 10)];
@@ -1338,8 +1347,9 @@ function renderLastPlace() {
 
   document.getElementById('lastPlaceGrid').innerHTML = rows.map(c => {
     const y = parseInt(c.year, 10);
-    const img = LAST_PLACE_PHOTOS.includes(y)
-      ? '<img class="champ-photo" style="aspect-ratio:1/1" src="img/last-place/' + y + '.webp" loading="lazy" decoding="async" width="480" height="480" alt="' + y + ' last place, ' + escapeHtml(c.last) + '">'
+    const av = managerAvatar(c.last);
+    const img = av
+      ? '<img class="champ-photo" style="aspect-ratio:1/1" src="img/avatars/' + av + '.webp" loading="lazy" decoding="async" width="480" height="480" alt="' + y + ' last place, ' + escapeHtml(c.last) + '">'
       : '<div class="champ-photo champ-photo-empty" style="aspect-ratio:1/1">📉</div>';
     return '<div class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">' + img +
       '<div class="px-3 py-3 text-center"><div class="font-[Oswald] text-2xl text-white">' + c.year + '</div>' +
