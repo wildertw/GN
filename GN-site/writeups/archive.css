@@ -101,7 +101,23 @@ a:hover{text-decoration:underline;}
   text-transform:uppercase;color:var(--persimmon);
 }
 .issue-title{margin:.3rem 0 0;font-size:1.15rem;font-weight:700;color:#fff;font-family:'Oswald',sans-serif;letter-spacing:.02em;}
-.issue-blurb{margin:.5rem 0 0;color:var(--text-muted);font-size:.92rem;line-height:1.5;}
+.issue-blurb{
+  margin:.5rem 0 0;color:var(--text-muted);font-size:.92rem;line-height:1.5;
+  overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.year-jump{
+  position:sticky;top:var(--nav-h,4rem);z-index:5;display:flex;gap:.4rem;overflow-x:auto;
+  margin:0 -1.25rem;padding:.75rem 1.25rem;background:var(--bg);
+  border-bottom:1px solid var(--border);scrollbar-width:none;
+}
+.year-jump::-webkit-scrollbar{display:none;}
+.year-jump a{
+  flex:0 0 auto;font-family:'Oswald',sans-serif;font-size:.85rem;letter-spacing:.06em;
+  padding:.35rem .8rem;border-radius:999px;border:1px solid var(--border);color:var(--text-muted);
+  background:var(--card);text-decoration:none;transition:all .15s;
+}
+.year-jump a:hover,.year-jump a.on{border-color:var(--accent);color:#fff;}
+.season h2[id]{scroll-margin-top:7.5rem;}
 .featured{border-color:var(--accent);}
 .featured .issue-title{font-size:1.35rem;}
 

@@ -228,16 +228,39 @@ select:focus, input[type="text"]:focus {
   #recentChamps.swipe-row > * { flex: 0 0 82%; scroll-snap-align: start; }
 }
 
-/* Twelve nav items: keep each on one line, tighten them on mid-size
-   screens, and fold them into the menu button below 1200px. */
-.nav-links li a, .nav-brand { white-space: nowrap; }
-@media (min-width: 1200px) and (max-width: 1599px) {
-  .nav-links li a { padding: 1rem 0.55rem; font-size: 0.78rem; letter-spacing: 0.5px; }
+/* Keep each nav item on one line, tighten them on mid-size screens, and
+   fold them into the menu button below 1024px. Championships, Last Place
+   and Roles sit under a History menu. */
+.nav-links li a, .nav-brand, .nav-group-btn { white-space: nowrap; }
+.nav-group { position: relative; }
+.nav-group-btn {
+  color: var(--text); display: block; padding: 1rem 1rem; font-weight: 500;
+  font-size: 0.86rem; text-transform: uppercase; letter-spacing: 1px;
+  border-bottom: 3px solid transparent; transition: all 0.25s; background: none; cursor: pointer;
+}
+.nav-group-btn:hover, .nav-group.active > .nav-group-btn, .nav-group.open > .nav-group-btn {
+  color: var(--accent); border-bottom-color: var(--accent); background: rgba(237,237,238,0.1);
+}
+.nav-sub {
+  display: none; position: absolute; top: 100%; right: 0; min-width: 13rem; z-index: 60;
+  background: var(--primary); border: 1px solid var(--border); border-top: 3px solid var(--accent);
+  border-radius: 0 0 0.75rem 0.75rem; box-shadow: 0 12px 30px rgba(0,0,0,0.45); overflow: hidden;
+}
+.nav-group:hover > .nav-sub, .nav-group.open > .nav-sub { display: block; }
+.nav-sub li a { border-bottom: 0 !important; padding: 0.8rem 1.1rem !important; }
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .nav-links li a, .nav-group-btn { padding: 1rem 0.6rem; font-size: 0.8rem; letter-spacing: 0.5px; }
   .navbar .nav-brand { font-size: 1.25rem; }
 }
-@media (max-width: 1199px) {
+@media (max-width: 1023px) {
   .nav-links { display: none !important; }
   .hamburger { display: block; color: #fff; cursor: pointer; font-size: 1.4rem; }
+  .nav-links.open .nav-group-btn { pointer-events: none; font-size: 0.72rem; opacity: 0.65; padding-bottom: 0.25rem; border-bottom: 0; background: none; }
+  .nav-links.open .nav-group-btn span { display: none; }
+  .nav-links.open .nav-sub { display: block; position: static; border: 0; box-shadow: none; background: transparent; border-radius: 0; }
+  .nav-links.open .nav-group { text-align: center; }
+  .nav-links.open .nav-group-btn { width: 100%; justify-content: center; }
+  .nav-links.open .nav-sub li a { display: block; padding: 0.7rem 1rem !important; }
 }
 </style>
 <link rel="stylesheet" href="tailwind.css">
@@ -252,13 +275,17 @@ select:focus, input[type="text"]:focus {
     <li><a href="#standings" data-page="standings">Standings</a></li>
     <li><a href="#results" data-page="results">Results</a></li>
     <li><a href="#draft" data-page="draft">Draft</a></li>
-    <li><a href="#championships" data-page="championships">Championships</a></li>
-    <li><a href="#members" data-page="members">Members</a></li>
+    <li><a href="#teams" data-page="teams">Members</a></li>
     <li><a href="#records" data-page="records">Records</a></li>
     <li><a href="#h2h" data-page="h2h">H2H</a></li>
-    <li><a href="#teams" data-page="teams">Teams</a></li>
-    <li><a href="#lastplace" data-page="lastplace">Last Place</a></li>
-    <li><a href="#roles" data-page="roles">Roles</a></li>
+    <li class="nav-group">
+      <button type="button" class="nav-group-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleNavGroup(this)">History <span aria-hidden="true">&#9662;</span></button>
+      <ul class="nav-sub">
+        <li><a href="#championships" data-page="championships">Championships</a></li>
+        <li><a href="#lastplace" data-page="lastplace">Last Place</a></li>
+        <li><a href="#roles" data-page="roles">Roles</a></li>
+      </ul>
+    </li>
     <li><a href="/writeups/">Write-ups</a></li>
   </ul>
 </nav>
@@ -342,23 +369,6 @@ select:focus, input[type="text"]:focus {
   </div>
 </div>
 
-<!-- Members Page -->
-<div class="page" id="page-members">
-  <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8">
-    <h2 class="mb-6 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">League Members</h2>
-    <div class="controls mb-6 flex flex-wrap gap-3">
-      <input class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-4 py-2 text-white outline-none focus:border-[var(--accent)]" type="text" id="memberSearch" placeholder="Search members..." oninput="filterMembers()">
-      <select class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-4 py-2 text-white outline-none focus:border-[var(--accent)]" id="memberSort" onchange="renderMemberGrid()">
-        <option value="wins">Sort by Wins</option>
-        <option value="winpct">Sort by Win %</option>
-        <option value="titles">Sort by Titles</option>
-        <option value="alpha">Alphabetical</option>
-      </select>
-    </div>
-    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" id="memberGrid"></div>
-  </div>
-</div>
-
 <!-- Records Page -->
 <div class="page" id="page-records">
   <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8">
@@ -373,7 +383,7 @@ select:focus, input[type="text"]:focus {
 <div class="page" id="page-h2h">
   <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8">
     <h2 class="mb-6 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Head to Head Records</h2>
-    <div class="controls flex flex-wrap gap-3" id="h2hControls"></div>
+    <div class="controls mb-6 flex flex-wrap gap-3" id="h2hControls"></div>
     <div id="h2hContent"></div>
   </div>
 </div>
@@ -409,10 +419,10 @@ select:focus, input[type="text"]:focus {
 
     <!-- Selector View -->
     <div id="teamSelectorView">
-      <h2 class="mb-2 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Teams</h2>
-      <p class="mb-6 ml-5 text-sm text-[var(--text-muted)]">Select a team to view their full profile and statistics</p>
+      <h2 class="mb-2 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">League Members</h2>
+      <p class="mb-6 ml-5 text-sm text-[var(--text-muted)]">Pick a member to see their full profile and stats</p>
       <div class="mb-6 flex flex-wrap gap-3">
-        <input type="text" id="teamSearch" placeholder="Search teams..." oninput="renderTeamSelector()"
+        <input type="text" id="teamSearch" placeholder="Search members..." oninput="renderTeamSelector()"
                class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-4 py-2 text-white outline-none focus:border-[var(--accent)]">
         <select id="teamSortMetric" onchange="renderTeamSelector()"
                 class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-4 py-2 text-white outline-none focus:border-[var(--accent)]">
@@ -430,14 +440,14 @@ select:focus, input[type="text"]:focus {
           <option value="former">Former Members</option>
         </select>
       </div>
-      <div id="teamSelectorGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+      <div id="teamSelectorGrid"></div>
     </div>
 
     <!-- Profile View -->
     <div id="teamProfileView" class="hidden">
       <button onclick="clearTeamSelection()"
               class="mb-5 flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-2 text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">
-        &#8592; Back to Teams
+        &#8592; Back to Members
       </button>
 
       <div id="teamHeroHeader" class="mb-6 overflow-hidden rounded-2xl"></div>
@@ -1087,7 +1097,6 @@ function renderAllPages() {
   renderRegularSeasonFilters();
   renderDraft();
   renderChampionships();
-  renderMemberGrid();
   renderRecords();
   renderPlayoffDropdown();
   renderH2HDropdown();
@@ -1492,8 +1501,12 @@ function renderRegularSeasonFilters() {
   let controlsHtml = '<select id="regularSeasonYear" onchange="updateRegularSeasonFilterOptions();renderRegularSeasonScoreboard()">';
   years.forEach(y => { controlsHtml += '<option value="' + y + '">' + y + '</option>'; });
   controlsHtml += '</select>';
-  controlsHtml += '<select id="regularSeasonWeek" onchange="renderRegularSeasonScoreboard()"></select>';
-  controlsHtml += '<select id="regularSeasonTeam" onchange="renderRegularSeasonScoreboard()"></select>';
+  controlsHtml += '<div class="flex items-stretch gap-1">' +
+    '<button type="button" id="rsPrevWeek" onclick="stepResultsWeek(-1)" aria-label="Previous week" class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-white hover:border-[var(--accent)] disabled:opacity-30">&lsaquo;</button>' +
+    '<select id="regularSeasonWeek" onchange="renderRegularSeasonScoreboard()"></select>' +
+    '<button type="button" id="rsNextWeek" onclick="stepResultsWeek(1)" aria-label="Next week" class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-white hover:border-[var(--accent)] disabled:opacity-30">&rsaquo;</button>' +
+    '</div>';
+  controlsHtml += '<select id="regularSeasonTeam" onchange="if(this.value!==\'all\')document.getElementById(\'regularSeasonWeek\').value=\'all\';renderRegularSeasonScoreboard()"></select>';
   controlsEl.innerHTML = controlsHtml;
 
   updateRegularSeasonFilterOptions();
@@ -1514,7 +1527,9 @@ function updateRegularSeasonFilterOptions() {
   let weekHtml = '<option value=\"all\">All Weeks</option>';
   weeks.forEach(w => { weekHtml += '<option value=\"' + w + '\">Week ' + w + '</option>'; });
   weekEl.innerHTML = weekHtml;
-  if (weeks.some(w => String(w) === prevWeek)) weekEl.value = prevWeek;
+  // Open on the newest week; keep the viewer's choice when it still exists
+  if (prevWeek === 'all' || weeks.some(w => String(w) === prevWeek)) weekEl.value = prevWeek;
+  else if (weeks.length) weekEl.value = String(weeks[weeks.length - 1]);
 
   const prevTeam = teamEl.value;
   const teams = [...new Set(rows.map(r => r.team))].sort((a, b) => a.localeCompare(b));
@@ -1522,6 +1537,28 @@ function updateRegularSeasonFilterOptions() {
   teams.forEach(t => { teamHtml += '<option value=\"' + escapeHtml(t) + '\">' + escapeHtml(t) + '</option>'; });
   teamEl.innerHTML = teamHtml;
   if (teams.includes(prevTeam)) teamEl.value = prevTeam;
+}
+
+function stepResultsWeek(dir) {
+  const weekEl = document.getElementById('regularSeasonWeek');
+  if (!weekEl) return;
+  const weeks = [...weekEl.options].map(o => o.value).filter(v => v !== 'all');
+  if (!weeks.length) return;
+  const i = weeks.indexOf(weekEl.value);
+  const next = i < 0 ? weeks.length - 1 : Math.min(weeks.length - 1, Math.max(0, i + dir));
+  weekEl.value = weeks[next];
+  renderRegularSeasonScoreboard();
+}
+
+function updateResultsWeekButtons() {
+  const weekEl = document.getElementById('regularSeasonWeek');
+  const prev = document.getElementById('rsPrevWeek');
+  const next = document.getElementById('rsNextWeek');
+  if (!weekEl || !prev || !next) return;
+  const weeks = [...weekEl.options].map(o => o.value).filter(v => v !== 'all');
+  const i = weeks.indexOf(weekEl.value);
+  prev.disabled = i === 0;
+  next.disabled = i === weeks.length - 1 && i >= 0;
 }
 
 function renderRegularSeasonScoreboard() {
@@ -1542,6 +1579,7 @@ function renderRegularSeasonScoreboard() {
 
   if (!rows.length) {
     tableEl.innerHTML = '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">No games found for this filter.</div>';
+    updateResultsWeekButtons();
     return;
   }
 
@@ -1566,6 +1604,16 @@ function renderRegularSeasonScoreboard() {
     });
   });
 
+  // Highest score of each week, across every game that week
+  const topByWeek = {};
+  yearRows.forEach(r => {
+    if (r.pointsFor > 0 && !(topByWeek[r.week] >= r.pointsFor)) topByWeek[r.week] = r.pointsFor;
+  });
+  matchups.forEach(m => {
+    m.top1 = m.score1 != null && m.score1 === topByWeek[m.week];
+    m.top2 = m.score2 != null && m.score2 === topByWeek[m.week];
+  });
+
   // Group by week
   const byWeek = {};
   matchups.forEach(m => {
@@ -1583,6 +1631,7 @@ function renderRegularSeasonScoreboard() {
   });
 
   tableEl.innerHTML = html;
+  updateResultsWeekButtons();
 }
 
 function getDraftWeeklyAggregate(row, weekVal) {
@@ -1860,42 +1909,6 @@ function renderChampionships() {
     DATA.champs.slice().reverse().map(c => champCard(c)).join('');
 }
 
-function renderMemberGrid() {
-  const search = (document.getElementById('memberSearch').value || '').toLowerCase();
-  const sort = document.getElementById('memberSort').value;
-  
-  let profiles = Object.values(memberProfiles).filter(p => p.isCurrent);
-  if (search) profiles = profiles.filter(p => p.name.toLowerCase().includes(search));
-  
-  switch(sort) {
-    case 'wins': profiles.sort((a,b) => b.totalWins - a.totalWins); break;
-    case 'winpct': profiles.sort((a,b) => {
-      const aP = a.totalWins/(a.totalWins+a.totalLosses);
-      const bP = b.totalWins/(b.totalWins+b.totalLosses);
-      return bP - aP;
-    }); break;
-    case 'titles': profiles.sort((a,b) => b.titles - a.titles || b.totalWins - a.totalWins); break;
-    case 'alpha': profiles.sort((a,b) => a.name.localeCompare(b.name)); break;
-  }
-  
-  document.getElementById('memberGrid').innerHTML = profiles.map(p => {
-    const pct = (p.totalWins / (p.totalWins + p.totalLosses) * 100).toFixed(1);
-    const initials = p.name.split(' ').map(w => w[0].toUpperCase()).join('');
-    const primary = getMemberColor(p.name);
-    const secondary = getMemberSecondaryColor(p.name);
-    const cardText = contrastColor(secondary);
-    const avatarText = contrastColor(primary);
-    return '<div class="cursor-pointer rounded-2xl p-6 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl hover:scale-[1.02]" style="background:' + secondary + ';border:3px solid ' + primary + '" onclick="event.preventDefault();openMemberModal(\'' + p.name.replace(/'/g, "\\'") + '\')">' +
-      '<div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full text-3xl font-bold" style="background:' + primary + ';color:' + avatarText + ';border:2px solid ' + cardText + '33">' + initials + '</div>' +
-      '<h3 class="text-lg font-bold" style="color:' + cardText + '">' + escapeHtml(p.name) + '</h3>' +
-      '<div class="mt-2 text-sm" style="color:' + cardText + ';opacity:0.8">' + p.totalWins + '-' + p.totalLosses + ' (' + pct + '%)</div>' +
-      '<div class="text-sm" style="color:' + cardText + ';opacity:0.7">' + p.seasons.length + (p.seasons.length === 1 ? ' season' : ' seasons') + '</div>' +
-      (p.titles > 0 ? '<div class="mt-2 text-sm font-bold flex items-center justify-center gap-1" style="color:' + cardText + '"><img src="trophy.png" class="inline h-5 w-5" alt="trophy"> ' + p.titles + ' Title' + (p.titles > 1 ? 's' : '') + '</div>' : '') +
-    '</div>';
-  }).join('');
-}
-
-function filterMembers() { renderMemberGrid(); }
 
 function openMemberModal(name) {
   const p = memberProfiles[name];
@@ -2189,11 +2202,13 @@ function renderMatchupCard(m, year, isPlayoff) {
     "'" + esc(m.wl2) + "'," +
     isPlayoff + ')';
   const fmtScore = s => (s != null ? (typeof s === 'number' ? s.toFixed(1) : s) : '-');
-  const teamRow = (name, score, wl, color, isWin) =>
+  const topPill = '<span class="ml-2 flex-shrink-0 rounded bg-[var(--gold)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-black">Top score</span>';
+  const teamRow = (name, score, wl, color, isWin, isTop) =>
     '<div class="flex items-center justify-between py-2 px-4 ' + (isWin ? '' : 'opacity-60') + '">' +
     '<div class="flex items-center gap-2 flex-1 min-w-0">' +
     '<div class="w-1 h-6 rounded-full flex-shrink-0" style="background:' + color + '"></div>' +
     '<span class="truncate text-sm font-semibold">' + escapeHtml(name) + '</span>' +
+    (isTop ? topPill : '') +
     '</div>' +
     '<div class="flex items-center gap-2 ml-2 flex-shrink-0">' +
     '<span class="font-[Oswald] text-lg font-bold">' + fmtScore(score) + '</span>' +
@@ -2202,10 +2217,11 @@ function renderMatchupCard(m, year, isPlayoff) {
       : '<span class="text-xs text-[var(--danger)] w-4">L</span>') +
     '</div></div>';
   return '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden hover:border-[var(--accent)] transition-colors">' +
-    '<div class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border)] bg-black/20">' + escapeHtml(label) + '</div>' +
-    teamRow(m.team1, m.score1, m.wl1, t1Color, t1Win) +
+    // Regular-season cards sit under their week heading, so only playoff cards carry a label
+    (isPlayoff ? '<div class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border)] bg-black/20">' + escapeHtml(label) + '</div>' : '') +
+    teamRow(m.team1, m.score1, m.wl1, t1Color, t1Win, m.top1) +
     '<div class="border-t border-[var(--border)]/30 mx-4"></div>' +
-    teamRow(m.team2, m.score2, m.wl2, t2Color, t2Win) +
+    teamRow(m.team2, m.score2, m.wl2, t2Color, t2Win, m.top2) +
     '<div class="border-t border-[var(--border)] px-4 py-1.5">' +
     '<button onclick="' + btnClick + '" class="w-full text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors py-0.5">Box Score →</button>' +
     '</div></div>';
@@ -2321,30 +2337,273 @@ function closeBoxScoreModal(e) {
   if (modal) modal.classList.remove('open');
 }
 
-function renderH2HDropdown() {
-  const memberSet = new Set();
-  DATA.regularSeason.forEach(r => {
-    if (r.team) memberSet.add(r.team);
-    if (r.opponent) memberSet.add(r.opponent);
-  });
-  DATA.playoffs.forEach(r => {
-    if (r.team) memberSet.add(r.team);
-    if (r.opponent) memberSet.add(r.opponent);
-  });
-  const members = [...memberSet].sort((a, b) => a.localeCompare(b));
+function isCurrentName(name) {
+  const n = String(name || '').toLowerCase();
+  return CURRENT_MEMBERS.some(m => m.toLowerCase() === n);
+}
+
+// The score sheets spell some names more than one way ("t wood" and
+// "T Wood"), so head-to-head matches names without regard to case and shows
+// one spelling for each person: the one with the most capital letters.
+function h2hKey(name) {
+  return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function h2hNameMap() {
+  const map = {};
+  const capitals = n => (n.match(/[A-Z]/g) || []).length;
+  const add = n => {
+    const name = String(n || '').trim().replace(/\s+/g, ' ');
+    if (!name) return;
+    const k = h2hKey(name);
+    if (!map[k] || capitals(name) > capitals(map[k])) map[k] = name;
+  };
+  DATA.regularSeason.forEach(r => { add(r.team); add(r.opponent); });
+  DATA.playoffs.forEach(r => { add(r.team); add(r.opponent); });
+  return map;
+}
+
+function h2hDisplayName(name) {
+  return h2hNameMap()[h2hKey(name)] || name;
+}
+
+// Current members first, then former members, each alphabetical
+function h2hAllMembers() {
+  const members = Object.values(h2hNameMap()).sort((a, b) => a.localeCompare(b));
   if (!members.length) members.push(...CURRENT_MEMBERS.slice().sort((a, b) => a.localeCompare(b)));
-  let html = '<select id="h2hMember" onchange="updateH2HYearOptions();renderH2H()">';
-  members.forEach(m => { html += '<option value="' + m + '">' + m + '</option>'; });
-  html += '</select>';
-  html += '<select id="h2hType" onchange="updateH2HYearOptions();renderH2H()">';
-  html += '<option value="all">All Matchups</option>';
-  html += '<option value="regular">Regular Season</option>';
-  html += '<option value="playoffs">Playoffs</option>';
-  html += '</select>';
-  html += '<select id="h2hYear" onchange="renderH2H()"></select>';
+  return {
+    current: members.filter(isCurrentName),
+    former: members.filter(m => !isCurrentName(m))
+  };
+}
+
+function h2hOptions(groups, exclude, selected, allLabel) {
+  let html = allLabel ? '<option value="all">' + allLabel + '</option>' : '';
+  const group = (label, list) => {
+    const items = list.filter(m => m !== exclude);
+    if (!items.length) return;
+    html += '<optgroup label="' + label + '">';
+    items.forEach(m => {
+      html += '<option value="' + escapeHtml(m) + '"' + (m === selected ? ' selected' : '') + '>' + escapeHtml(m) + '</option>';
+    });
+    html += '</optgroup>';
+  };
+  group('Current members', groups.current);
+  group('Former members', groups.former);
+  return html;
+}
+
+function renderH2HDropdown() {
+  const groups = h2hAllMembers();
+  const first = groups.current[0] || groups.former[0] || '';
+  let html = '<label class="flex flex-col gap-1"><span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Manager</span>' +
+    '<select id="h2hMember" onchange="refreshH2HRival();updateH2HYearOptions();renderH2H()">' + h2hOptions(groups, null, first) + '</select></label>';
+  html += '<label class="flex flex-col gap-1"><span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Against</span>' +
+    '<select id="h2hRival" onchange="updateH2HYearOptions();renderH2H()">' + h2hOptions(groups, first, 'all', 'Everyone') + '</select></label>';
+  html += '<label class="flex flex-col gap-1"><span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Games</span>' +
+    '<select id="h2hType" onchange="updateH2HYearOptions();renderH2H()">' +
+    '<option value="all">All Matchups</option><option value="regular">Regular Season</option><option value="playoffs">Playoffs</option></select></label>';
+  html += '<label class="flex flex-col gap-1"><span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Season</span>' +
+    '<select id="h2hYear" onchange="renderH2H()"></select></label>';
   document.getElementById('h2hControls').innerHTML = html;
   updateH2HYearOptions();
   renderH2H();
+}
+
+// Rebuild the rival list so it never offers the chosen manager
+function refreshH2HRival() {
+  const memberEl = document.getElementById('h2hMember');
+  const rivalEl = document.getElementById('h2hRival');
+  if (!memberEl || !rivalEl) return;
+  const prev = rivalEl.value;
+  const selected = memberEl.value;
+  rivalEl.innerHTML = h2hOptions(h2hAllMembers(), selected, prev === selected ? 'all' : prev, 'Everyone');
+  if (prev === selected) rivalEl.value = 'all';
+}
+
+function pickH2HRival(name) {
+  const rivalEl = document.getElementById('h2hRival');
+  if (!rivalEl) return;
+  rivalEl.value = name;
+  renderH2H();
+  const top = document.getElementById('h2hContent');
+  if (top && top.scrollIntoView) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Every game between the chosen manager and others, oldest first
+function h2hGames(selected, typeVal, yearVal) {
+  const sel = h2hKey(selected);
+  const names = h2hNameMap();
+  const yearOk = g => yearVal === 'all' ? true : g.year === parseInt(yearVal, 10);
+  const regular = (typeVal === 'playoffs' ? [] : DATA.regularSeason)
+    .filter(g => h2hKey(g.team) === sel && (g.wl === 'W' || g.wl === 'L') && g.opponent)
+    .filter(yearOk)
+    .map(g => ({ opponent: names[h2hKey(g.opponent)] || g.opponent, wl: g.wl, source: 'regular', year: g.year, week: g.week, label: 'Week ' + g.week, pf: g.pointsFor, pa: g.pa }));
+  const playoffs = (typeVal === 'regular' ? [] : DATA.playoffs)
+    .filter(g => h2hKey(g.team) === sel && (g.wl === 'W' || g.wl === 'L') && g.opponent)
+    .filter(yearOk)
+    .map(g => ({ opponent: names[h2hKey(g.opponent)] || g.opponent, wl: g.wl, source: 'playoffs', year: g.year, week: g.week || 99, label: g.round || 'Playoffs', pf: toNum(g.score), pa: toNum(g.pa) }));
+  return regular.concat(playoffs).sort((a, b) => a.year - b.year || a.week - b.week);
+}
+
+function toNum(v) {
+  const n = parseFloat(v);
+  return isFinite(n) ? n : null;
+}
+
+function renderH2H() {
+  const selected = document.getElementById('h2hMember').value;
+  const rivalEl = document.getElementById('h2hRival');
+  const rival = rivalEl ? rivalEl.value : 'all';
+  const typeVal = document.getElementById('h2hType').value;
+  const yearVal = document.getElementById('h2hYear').value;
+  if (rival && rival !== 'all') return renderH2HPair(selected, rival, typeVal, yearVal);
+
+  const h2hData = {};
+  h2hGames(selected, typeVal, yearVal).forEach(game => {
+    if (!h2hData[game.opponent]) h2hData[game.opponent] = { w: 0, l: 0, regular: 0, playoffs: 0 };
+    if (game.wl === 'W') h2hData[game.opponent].w++;
+    if (game.wl === 'L') h2hData[game.opponent].l++;
+    h2hData[game.opponent][game.source]++;
+  });
+
+  const typeLabel = typeVal === 'regular' ? 'Regular season' : typeVal === 'playoffs' ? 'Playoff' : 'All';
+  const yearLabel = yearVal === 'all' ? 'all years' : yearVal;
+  let html = '<h3 class="mb-1 flex flex-wrap items-center gap-2 font-[Oswald] text-lg uppercase tracking-wide text-white">' + renderTeamBadge(selected) + ' against everyone</h3>';
+  html += '<p class="mb-4 text-sm text-[var(--text-muted)]">' + typeLabel + ' games, ' + yearLabel + '. Tap a rival to see every game between you.</p>';
+
+  const card = opp => {
+    const rec = h2hData[opp];
+    const cls = rec.w > rec.l ? 'positive' : rec.w < rec.l ? 'negative' : 'even';
+    const esc = String(opp).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    return '<button type="button" onclick="pickH2HRival(\'' + escapeHtml(esc) + '\')" class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-3 text-center transition-colors hover:border-[var(--accent)] ' + cls + '">' +
+      '<div class="mb-1 text-xs text-[var(--text-muted)]">' + renderTeamBadge(opp) + '</div>' +
+      '<div class="text-xl font-bold">' + rec.w + '-' + rec.l + '</div>' +
+      '<div class="mt-1 text-xs text-[var(--text-muted)]">Reg ' + rec.regular + ' &middot; Playoffs ' + rec.playoffs + '</div>' +
+    '</button>';
+  };
+  const opponents = Object.keys(h2hData).sort((a, b) => a.localeCompare(b));
+  const current = opponents.filter(isCurrentName);
+  const former = opponents.filter(o => !isCurrentName(o));
+  if (!opponents.length) {
+    html += '<p class="text-[var(--text-muted)]">No matchup data available for this filter.</p>';
+  } else {
+    if (current.length) {
+      html += '<h4 class="mb-3 mt-2 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Current members</h4>';
+      html += '<div class="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">' + current.map(card).join('') + '</div>';
+    }
+    if (former.length) {
+      html += '<h4 class="mb-3 mt-6 font-[Oswald] text-sm uppercase tracking-wider text-[var(--text-muted)]">Former members</h4>';
+      html += '<div class="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">' + former.map(card).join('') + '</div>';
+    }
+  }
+
+  html += '<h3 class="mb-4 mt-8 font-[Oswald] text-xl text-white">SEASON PERFORMANCE COMPARISON</h3>';
+  html += '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5"><canvas id="h2hChart"></canvas></div>';
+  document.getElementById('h2hContent').innerHTML = html;
+  drawH2HChart(selected, current.slice(0, 3));
+}
+
+function renderH2HPair(selected, rival, typeVal, yearVal) {
+  const games = h2hGames(selected, typeVal, yearVal).filter(g => h2hKey(g.opponent) === h2hKey(rival));
+  const w = games.filter(g => g.wl === 'W').length;
+  const l = games.filter(g => g.wl === 'L').length;
+  const reg = games.filter(g => g.source === 'regular');
+  const po = games.filter(g => g.source === 'playoffs');
+  const rec = list => list.filter(g => g.wl === 'W').length + '-' + list.filter(g => g.wl === 'L').length;
+  const scored = games.filter(g => g.pf != null && g.pa != null);
+  const avg = k => scored.length ? (scored.reduce((s, g) => s + g[k], 0) / scored.length).toFixed(1) : '-';
+  // Longest run of wins in a row for either side
+  let best = { n: 0, who: '' }, run = 0, last = '';
+  games.forEach(g => {
+    run = g.wl === last ? run + 1 : 1; last = g.wl;
+    if (run > best.n) best = { n: run, who: g.wl === 'W' ? selected : rival };
+  });
+  const fmt = s => s == null ? '-' : (Math.round(s * 10) / 10).toString();
+  const leader = w > l ? selected : l > w ? rival : '';
+
+  let html = '<button type="button" onclick="document.getElementById(\'h2hRival\').value=\'all\';renderH2H()" class="mb-4 text-sm font-semibold text-[var(--accent)] hover:underline">&larr; Back to everyone</button>';
+  html += '<div class="mb-6 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 md:p-6">';
+  html += '<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">';
+  html += '<div class="min-w-0">' + renderTeamBadge(selected) + '</div>';
+  html += '<div class="font-[Oswald] text-4xl font-bold text-white md:text-5xl">' + w + '<span class="mx-2 text-[var(--text-muted)]">-</span>' + l + '</div>';
+  html += '<div class="min-w-0">' + renderTeamBadge(rival) + '</div>';
+  html += '</div>';
+  html += '<p class="mt-3 text-center text-sm text-[var(--text-muted)]">' + (games.length ? (leader ? escapeHtml(leader) + ' leads the series' : 'The series is tied') : 'These two have not played in this range') + '</p>';
+  if (games.length) {
+    html += '<div class="mt-5 grid grid-cols-2 gap-3 text-center sm:grid-cols-4">';
+    const stat = (label, val) => '<div class="rounded-lg bg-black/20 p-3"><div class="font-[Oswald] text-xl font-bold text-white">' + val + '</div><div class="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">' + label + '</div></div>';
+    html += stat('Regular season', rec(reg));
+    html += stat('Playoffs', rec(po));
+    html += stat('Avg score', avg('pf') + ' - ' + avg('pa'));
+    html += stat('Longest streak', best.n ? best.n + ' &middot; ' + escapeHtml(best.who.split(' ')[0]) : '-');
+    html += '</div>';
+  }
+  html += '</div>';
+
+  if (games.length) {
+    html += '<h3 class="mb-3 font-[Oswald] text-lg uppercase tracking-wide text-white">Every game</h3>';
+    html += '<div class="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">';
+    games.slice().reverse().forEach(g => {
+      const won = g.wl === 'W';
+      html += '<div class="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">' +
+        '<div class="min-w-0"><span class="font-semibold text-white">' + g.year + '</span> <span class="text-[var(--text-muted)]">' + escapeHtml(g.label) + '</span></div>' +
+        '<div class="flex items-center gap-3 font-[Oswald] tabular-nums">' +
+          '<span class="' + (won ? 'font-bold text-white' : 'text-[var(--text-muted)]') + '">' + fmt(g.pf) + '</span>' +
+          '<span class="text-[var(--text-muted)]">-</span>' +
+          '<span class="' + (!won ? 'font-bold text-white' : 'text-[var(--text-muted)]') + '">' + fmt(g.pa) + '</span>' +
+          '<span class="w-4 text-xs font-bold ' + (won ? 'text-[var(--success)]' : 'text-[var(--danger)]') + '">' + g.wl + '</span>' +
+        '</div></div>';
+    });
+    html += '</div>';
+  }
+
+  html += '<h3 class="mb-4 mt-8 font-[Oswald] text-xl text-white">WINS PER SEASON</h3>';
+  html += '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5"><canvas id="h2hChart"></canvas></div>';
+  document.getElementById('h2hContent').innerHTML = html;
+  drawH2HChart(selected, [rival]);
+}
+
+function drawH2HChart(selected, rivals) {
+  setTimeout(() => {
+    const ctx = document.getElementById('h2hChart');
+    if (!ctx || typeof Chart === 'undefined') return;
+    const p = memberProfiles[selected] || { seasons: [] };
+    const seasons = (p.seasons || []).slice().sort((a, b) => a.year - b.year);
+    const years = seasons.map(s => s.year);
+    const datasets = [{
+      label: selected,
+      data: seasons.map(s => s.wins),
+      borderColor: getMemberColor(selected),
+      backgroundColor: getMemberColor(selected) + '33',
+      fill: false, tension: 0.3, pointRadius: 4
+    }];
+    rivals.forEach(rival => {
+      const rp = memberProfiles[rival];
+      if (!rp) return;
+      datasets.push({
+        label: rival,
+        data: years.map(y => {
+          const rs = rp.seasons.find(s => s.year === y);
+          return rs ? rs.wins : null;
+        }),
+        borderColor: getMemberColor(rival),
+        fill: false, tension: 0.3, pointRadius: 4, borderDash: [5, 5]
+      });
+    });
+    new Chart(ctx, {
+      type: 'line',
+      data: { labels: years, datasets },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#e0e0e0' } }, title: { display: true, text: 'Wins Per Season', color: '#e0e0e0' } },
+        scales: {
+          y: { ticks: { color: '#888' }, grid: { color: '#2a2a4a' }, title: { display: true, text: 'Wins', color: '#888' } },
+          x: { ticks: { color: '#888' }, grid: { color: '#2a2a4a' } }
+        }
+      }
+    });
+  }, 100);
 }
 
 function updateH2HYearOptions() {
@@ -2364,108 +2623,6 @@ function updateH2HYearOptions() {
   if (prev === 'all' || sorted.some(y => String(y) === prev)) yearEl.value = prev;
 }
 
-function renderH2H() {
-  const selected = document.getElementById('h2hMember').value;
-  const typeVal = document.getElementById('h2hType').value;
-  const yearVal = document.getElementById('h2hYear').value;
-  const p = memberProfiles[selected] || { seasons: [], name: selected };
-  
-  const h2hData = {};
-
-  const filteredRegular = (typeVal === 'playoffs' ? [] : DATA.regularSeason)
-    .filter(g => g.team === selected && (g.wl === 'W' || g.wl === 'L'))
-    .filter(g => yearVal === 'all' ? true : g.year === parseInt(yearVal, 10))
-    .map(g => ({ opponent: g.opponent, wl: g.wl, source: 'regular' }));
-
-  const filteredPlayoffs = (typeVal === 'regular' ? [] : DATA.playoffs)
-    .filter(g => g.team === selected && (g.wl === 'W' || g.wl === 'L'))
-    .filter(g => yearVal === 'all' ? true : g.year === parseInt(yearVal, 10))
-    .map(g => ({ opponent: g.opponent, wl: g.wl, source: 'playoffs' }));
-
-  const games = filteredRegular.concat(filteredPlayoffs);
-  games.forEach(game => {
-    if (!game.opponent) return;
-    if (!h2hData[game.opponent]) h2hData[game.opponent] = { w: 0, l: 0, regular: 0, playoffs: 0 };
-    if (game.wl === 'W') h2hData[game.opponent].w++;
-    if (game.wl === 'L') h2hData[game.opponent].l++;
-    if (game.source === 'regular') h2hData[game.opponent].regular++;
-    if (game.source === 'playoffs') h2hData[game.opponent].playoffs++;
-  });
-
-  const typeLabel = typeVal === 'regular' ? 'REGULAR SEASON' : typeVal === 'playoffs' ? 'PLAYOFF' : 'ALL';
-  const yearLabel = yearVal === 'all' ? 'ALL YEARS' : yearVal;
-  let html = '<h3 style="color:#fff;margin-bottom:1rem;font-family:Oswald,sans-serif">' + typeLabel + ' HEAD-TO-HEAD FOR ' + renderTeamBadge(selected) + ' (' + yearLabel + ')</h3>';
-  html += '<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">';
-  
-  const opponents = Object.keys(h2hData).sort();
-  if (opponents.length === 0) {
-    html += '<p style="color:var(--text-muted)">No matchup data available for this filter.</p>';
-  } else {
-    opponents.forEach(opp => {
-      const rec = h2hData[opp];
-      const cls = rec.w > rec.l ? 'positive' : rec.w < rec.l ? 'negative' : 'even';
-      html += '<div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-3 text-center ' + cls + '">' +
-        '<div class="mb-1 text-xs text-[var(--text-muted)]">' + renderTeamBadge(opp) + '</div>' +
-        '<div class="text-xl font-bold">' + rec.w + '-' + rec.l + '</div>' +
-        '<div class="mt-1 text-xs text-[var(--text-muted)]">RS: ' + rec.regular + ' | PO: ' + rec.playoffs + '</div>' +
-      '</div>';
-    });
-  }
-  html += '</div>';
-  
-  // Also show season-by-season comparison
-  html += '<h3 class="mb-4 mt-8 font-[Oswald] text-xl text-white">SEASON PERFORMANCE COMPARISON</h3>';
-  html += '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5"><canvas id="h2hChart"></canvas></div>';
-  
-  document.getElementById('h2hContent').innerHTML = html;
-  
-  // Render comparison chart
-  setTimeout(() => {
-    const ctx = document.getElementById('h2hChart');
-    if (!ctx) return;
-    const seasons = (p.seasons || []).slice().sort((a,b) => a.year - b.year);
-    const years = seasons.map(s => s.year);
-    
-    // Get top rivals (most playoff matchups)
-    const rivals = opponents.slice(0, 3);
-    const datasets = [{
-      label: selected,
-      data: seasons.map(s => s.wins),
-      borderColor: getMemberColor(selected),
-      backgroundColor: getMemberColor(selected) + '33',
-      fill: false, tension: 0.3, pointRadius: 4
-    }];
-    
-    rivals.forEach(rival => {
-      const rp = memberProfiles[rival];
-      if (rp) {
-        datasets.push({
-          label: rival,
-          data: years.map(y => {
-            const rs = rp.seasons.find(s => s.year === y);
-            return rs ? rs.wins : null;
-          }),
-          borderColor: getMemberColor(rival),
-          fill: false, tension: 0.3, pointRadius: 4, borderDash: [5, 5]
-        });
-      }
-    });
-    
-    new Chart(ctx, {
-      type: 'line',
-      data: { labels: years, datasets },
-      options: {
-        responsive: true,
-        plugins: { legend: { labels: { color: '#e0e0e0' } }, title: { display: true, text: 'Wins Per Season', color: '#e0e0e0' } },
-        scales: {
-          y: { ticks: { color: '#888' }, grid: { color: '#2a2a4a' }, title: { display: true, text: 'Wins', color: '#888' } },
-          x: { ticks: { color: '#888' }, grid: { color: '#2a2a4a' } }
-        }
-      }
-    });
-  }, 100);
-}
-
 function showPage(page) {
   if (page === 'regular-season' || page === 'playoffs') {
     showPage('results');
@@ -2478,6 +2635,12 @@ function showPage(page) {
   if (pageEl) pageEl.classList.add('active');
   const navEl = document.querySelector('[data-page="' + page + '"]');
   if (navEl) navEl.classList.add('active');
+  document.querySelectorAll('.nav-group').forEach(g => {
+    g.classList.remove('open');
+    g.classList.toggle('active', !!g.querySelector('[data-page="' + page + '"]'));
+    const btn = g.querySelector('.nav-group-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  });
   document.getElementById('navLinks').classList.remove('open');
   window.scrollTo(0, 0);
   setRoute(page);
@@ -2488,6 +2651,22 @@ function showPage(page) {
   // once the page is on screen.
   if (page === 'standings' && _xwChart) requestAnimationFrame(() => _xwChart && _xwChart.resize());
 }
+
+function toggleNavGroup(btn) {
+  const group = btn.closest('.nav-group');
+  const open = !group.classList.contains('open');
+  group.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+}
+document.addEventListener('click', e => {
+  document.querySelectorAll('.nav-group.open').forEach(g => {
+    if (!g.contains(e.target)) {
+      g.classList.remove('open');
+      const btn = g.querySelector('.nav-group-btn');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+});
 
 function toggleMenu() {
   document.getElementById('navLinks').classList.toggle('open');
@@ -2588,36 +2767,48 @@ function renderTeamSelector() {
   if (!grid) return;
 
   if (!profiles.length) {
-    grid.innerHTML = '<div class="col-span-full rounded-xl border border-[var(--border)] bg-[var(--card)] p-8 text-center text-[var(--text-muted)]">No teams found matching your search.</div>';
+    grid.innerHTML = '<div class="col-span-full rounded-xl border border-[var(--border)] bg-[var(--card)] p-8 text-center text-[var(--text-muted)]">No members found matching your search.</div>';
     return;
   }
 
-  grid.innerHTML = profiles.map(p => {
+  const card = p => {
     const pct = p.totalWins + p.totalLosses > 0 ? (p.totalWins / (p.totalWins + p.totalLosses) * 100).toFixed(1) : '0.0';
     const primary = getMemberColor(p.name);
     const secondary = getMemberSecondaryColor(p.name);
-    const cardText = contrastColor(secondary);
     const avatarText = contrastColor(primary);
     const initials = p.name.split(' ').map(w => w[0]?.toUpperCase() || '').join('');
     const safeN = p.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    return '<div class="cursor-pointer rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl hover:scale-[1.02]" style="border:3px solid ' + primary + ';background:' + secondary + '" onclick="selectTeam(\'' + safeN + '\')">' +
-      '<div class="px-5 py-4 flex items-center gap-4" style="background:' + primary + '">' +
-        '<div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-xl font-bold" style="background:rgba(255,255,255,0.2);color:' + avatarText + '">' + initials + '</div>' +
+    const stat = (val, label) => '<div><div class="font-[Oswald] text-base font-bold text-white sm:text-lg">' + val + '</div><div class="text-[10px] uppercase tracking-wide text-[var(--text-muted)] sm:text-xs">' + label + '</div></div>';
+    // Team colors stay on the header band and avatar; the body uses the
+    // site's dark card with only a light wash of the second color.
+    return '<button type="button" class="member-card group overflow-hidden rounded-2xl border text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl" style="border-color:' + primary + '66;background:linear-gradient(180deg,' + secondary + '1f,transparent 70%),var(--card)" onclick="selectTeam(\'' + safeN + '\')">' +
+      '<div class="flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-5 sm:py-4" style="background:linear-gradient(135deg,' + primary + ',' + primary + 'cc)">' +
+        '<div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold sm:h-12 sm:w-12 sm:text-xl" style="background:rgba(255,255,255,0.2);color:' + avatarText + '">' + initials + '</div>' +
         '<div class="min-w-0 flex-1">' +
-          '<div class="font-[Oswald] text-base font-bold leading-tight truncate" style="color:' + avatarText + '">' + escapeHtml(p.name) + '</div>' +
-          '<div class="text-xs" style="color:' + avatarText + ';opacity:0.8">' + p.seasons.length + (p.seasons.length === 1 ? ' season' : ' seasons') + (p.isCurrent ? ' \u2022 Active' : '') + '</div>' +
+          '<div class="truncate font-[Oswald] text-sm font-bold leading-tight sm:text-base" style="color:' + avatarText + '">' + escapeHtml(p.name) + '</div>' +
+          '<div class="text-[11px] sm:text-xs" style="color:' + avatarText + ';opacity:0.8">' + p.seasons.length + (p.seasons.length === 1 ? ' season' : ' seasons') + '</div>' +
         '</div>' +
-        (p.titles > 0 ? '<img src="trophy.png" class="h-6 w-6 flex-shrink-0" alt="champion">' : '') +
+        (p.titles > 0 ? '<img src="trophy.png" class="hidden h-6 w-6 flex-shrink-0 sm:block" alt="champion">' : '') +
       '</div>' +
-      '<div class="px-5 py-4">' +
-        '<div class="grid grid-cols-3 gap-2 text-center">' +
-          '<div><div class="font-[Oswald] text-lg font-bold" style="color:' + cardText + '">' + p.totalWins + '-' + p.totalLosses + '</div><div class="text-xs uppercase tracking-wide" style="color:' + cardText + ';opacity:0.6">Record</div></div>' +
-          '<div><div class="font-[Oswald] text-lg font-bold" style="color:' + cardText + '">' + pct + '%</div><div class="text-xs uppercase tracking-wide" style="color:' + cardText + ';opacity:0.6">Win %</div></div>' +
-          '<div><div class="font-[Oswald] text-lg font-bold" style="color:' + cardText + '">' + p.titles + '</div><div class="text-xs uppercase tracking-wide" style="color:' + cardText + ';opacity:0.6">Titles</div></div>' +
-        '</div>' +
+      '<div class="grid grid-cols-3 gap-1 px-2 py-3 text-center sm:gap-2 sm:px-5 sm:py-4">' +
+        stat(p.totalWins + '-' + p.totalLosses, 'Record') +
+        stat(pct + '%', 'Win %') +
+        stat(p.titles, p.titles === 1 ? 'Title' : 'Titles') +
       '</div>' +
-    '</div>';
-  }).join('');
+    '</button>';
+  };
+  const gridCls = 'grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4';
+  const current = profiles.filter(p => p.isCurrent);
+  const former = profiles.filter(p => !p.isCurrent);
+  if (filterStatus === 'all' && current.length && former.length) {
+    grid.innerHTML =
+      '<h3 class="mb-3 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Current members</h3>' +
+      '<div class="' + gridCls + '">' + current.map(card).join('') + '</div>' +
+      '<h3 class="mb-3 mt-8 font-[Oswald] text-sm uppercase tracking-wider text-[var(--text-muted)]">Former members</h3>' +
+      '<div class="' + gridCls + '">' + former.map(card).join('') + '</div>';
+  } else {
+    grid.innerHTML = '<div class="' + gridCls + '">' + profiles.map(card).join('') + '</div>';
+  }
 }
 
 function selectTeam(name) {
@@ -3196,7 +3387,7 @@ function renderTeamDraft(name) {
 // Every page has its own address (#standings, #standings/2024,
 // #results/playoffs, #team/trey-wilder ...) so pages can be shared or
 // bookmarked and the Back button moves between pages instead of leaving.
-const PAGE_NAMES = ['home', 'standings', 'results', 'draft', 'championships', 'members', 'records', 'h2h', 'teams', 'lastplace', 'roles'];
+const PAGE_NAMES = ['home', 'standings', 'results', 'draft', 'championships', 'records', 'h2h', 'teams', 'lastplace', 'roles'];
 let _applyingRoute = false;
 let _lastRouteAt = 0;
 // Until the first applyRoute() after loading, the address is the one the
@@ -3226,7 +3417,7 @@ function readRoute() {
 // once applyRoute() runs after loading.
 function applyRouteEarly() {
   const { page } = readRoute();
-  const target = page === 'team' ? 'teams' : page;
+  const target = page === 'team' || page === 'members' ? 'teams' : page;
   if (!PAGE_NAMES.includes(target) || target === 'home') return;
   _applyingRoute = true;
   try { showPage(target); } finally { _applyingRoute = false; }
@@ -3236,7 +3427,10 @@ function applyRoute() {
   const { page, arg } = readRoute();
   _applyingRoute = true;
   try {
-    if (page === 'team') {
+    if (page === 'members') {
+      showPage('teams');
+      if (_selectedTeam) clearTeamSelection();
+    } else if (page === 'team') {
       const name = Object.keys(memberProfiles).find(n => slugify(n) === arg);
       showPage('teams');
       if (name) selectTeam(name); else clearTeamSelection();
