@@ -727,6 +727,7 @@ function normalizePlayerName(name) {
     .replace(/\./g, '')
     .replace(/'/g, '')
     .replace(/-/g, ' ')
+    .replace(/\bd\/st\b/g, 'dst')
     .replace(/\bjr\b/g, '')
     .replace(/\biii\b/g, '')
     .replace(/\bii\b/g, '')
@@ -837,6 +838,7 @@ function parsePlayersListRows(rows) {
   return rows.map(r => ({
     player: String(getRowValue(r, ['Player'])),
     playerNorm: normalizePlayerName(getRowValue(r, ['Player'])),
+    team: String(getRowValue(r, ['Team'])).trim().toUpperCase(),
     pictureUrl: toProxiedPhoto(String(getRowValue(r, ['PictureURL', 'Picture Url', 'Picture URL', 'J'])))
   })).filter(r => r.playerNorm);
 }
@@ -861,8 +863,20 @@ function buildDraftLookups() {
     DRAFT_LOOKUPS.yearly[r.year + '|' + r.playerNorm] = r;
   });
 
+  // The list can hold several rows per player (one per team). Prefer the row
+  // for the team he was drafted from, then any row, and keep every other
+  // picture as a backup in case the first one fails to load.
+  DRAFT_LOOKUPS.photosByTeam = {};
+  DRAFT_LOOKUPS.photoAlts = {};
   DATA.playersList.forEach(r => {
-    if (!DRAFT_LOOKUPS.photos[r.playerNorm] && r.pictureUrl) DRAFT_LOOKUPS.photos[r.playerNorm] = r.pictureUrl;
+    if (!r.pictureUrl) return;
+    if (!DRAFT_LOOKUPS.photos[r.playerNorm]) DRAFT_LOOKUPS.photos[r.playerNorm] = r.pictureUrl;
+    if (r.team) {
+      const tk = r.playerNorm + '|' + r.team;
+      if (!DRAFT_LOOKUPS.photosByTeam[tk]) DRAFT_LOOKUPS.photosByTeam[tk] = r.pictureUrl;
+    }
+    const alts = DRAFT_LOOKUPS.photoAlts[r.playerNorm] || (DRAFT_LOOKUPS.photoAlts[r.playerNorm] = []);
+    if (!alts.includes(r.pictureUrl)) alts.push(r.pictureUrl);
   });
 
   DATA.weeklyPlayer.forEach(r => {
@@ -1674,6 +1688,21 @@ document.addEventListener('error', function (e) {
       if (orig) { img.dataset.direct = '1'; img.src = orig; return; }
     } catch (_) {}
   }
+  // Then any other picture the list holds for this player.
+  // Compare addresses by the original picture URL, so the proxied and direct
+  // forms of one picture count as the same attempt.
+  const canon = (u) => {
+    u = String(u || '');
+    if (u.indexOf('/api/img?u=') === 0) {
+      try { return new URLSearchParams(u.slice('/api/img?'.length)).get('u') || u; } catch (_) {}
+    }
+    return u;
+  };
+  const alts = (DRAFT_LOOKUPS.photoAlts && DRAFT_LOOKUPS.photoAlts[img.dataset.norm]) || [];
+  const tried = (img.dataset.tried || '').split('\n').filter(Boolean);
+  tried.push(canon(img.getAttribute('src')));
+  const next = alts.find(u => !tried.includes(canon(u)));
+  if (next) { img.dataset.tried = tried.join('\n'); delete img.dataset.direct; img.src = next; return; }
   const ph = document.createElement('div');
   if (img.dataset.pp === 'board') {
     // Drop the blurred backdrop fitDraftCardImg() may have added, too.
@@ -1708,8 +1737,10 @@ function fitDraftCardImg(img) {
   } catch (e) {}
 }
 
-function getDraftPlayerPhoto(playerNorm) {
-  return DRAFT_LOOKUPS.photos[playerNorm] || '';
+function getDraftPlayerPhoto(playerNorm, nflTeam) {
+  const team = String(nflTeam || '').trim().toUpperCase();
+  return (team && DRAFT_LOOKUPS.photosByTeam && DRAFT_LOOKUPS.photosByTeam[playerNorm + '|' + team]) ||
+    DRAFT_LOOKUPS.photos[playerNorm] || '';
 }
 
 function renderDraft() {
@@ -1794,12 +1825,12 @@ function renderDraft() {
     filtered.forEach(r => {
       const yearly = DRAFT_LOOKUPS.yearly[r.year + '|' + r.playerNorm];
       const agg = getDraftWeeklyAggregate(r, selectedWeek);
-      const photo = getDraftPlayerPhoto(r.playerNorm);
+      const photo = getDraftPlayerPhoto(r.playerNorm, r.nflTeam);
       html += '<tr>';
       html += '<td>' + (r.roundPick || '-') + '</td>';
       html += '<td>' + renderTeamBadge(r.team) + '</td>';
       html += '<td><div class="flex items-center gap-2">' +
-        (photo ? `<img src="${escapeHtml(photo)}" alt="${escapeHtml(r.player)}" class="h-8 w-8 rounded-full object-cover border border-white/20" loading="lazy" referrerpolicy="no-referrer" data-pp="chip">` : '<div class="h-8 w-8 rounded-full bg-white/10"></div>') +
+        (photo ? `<img src="${escapeHtml(photo)}" alt="${escapeHtml(r.player)}" class="h-8 w-8 rounded-full object-cover border border-white/20" loading="lazy" referrerpolicy="no-referrer" data-pp="chip" data-norm="${escapeHtml(r.playerNorm)}">` : '<div class="h-8 w-8 rounded-full bg-white/10"></div>') +
         '<span>' + escapeHtml(r.player) + '</span></div></td>';
       html += '<td>' + (r.position || '-') + '</td>';
       html += '<td>' + (r.fantasyPoints !== null ? r.fantasyPoints.toFixed(1) : '-') + '</td>';
@@ -1892,7 +1923,7 @@ function renderDraftBoardView(yearPicks) {
 
       const pos = (pick.position || '').toUpperCase().trim();
       const posColor = POS_COLORS[pos] || '#4b5563';
-      const photo = getDraftPlayerPhoto(pick.playerNorm);
+      const photo = getDraftPlayerPhoto(pick.playerNorm, pick.nflTeam);
       const nameParts = (pick.player || '').trim().split(/\s+/);
       const isDefense = /\b(DST|D\/ST)$/i.test(pick.player || '');
       const shortName = (nameParts.length > 1 && !isDefense)
@@ -1910,7 +1941,7 @@ function renderDraftBoardView(yearPicks) {
 
       html += `<div style="width:${CARD_W}px;flex-shrink:0;border-radius:4px;overflow:hidden;position:relative;height:${CARD_H}px;box-sizing:border-box;background:#111;">
         ${photo
-          ? `<img src="${escapeHtml(photo)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;" loading="lazy" referrerpolicy="no-referrer" data-pp="board" data-tint="${posColor}" onload="fitDraftCardImg(this)">`
+          ? `<img src="${escapeHtml(photo)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;" loading="lazy" referrerpolicy="no-referrer" data-pp="board" data-norm="${escapeHtml(pick.playerNorm)}" data-tint="${posColor}" onload="fitDraftCardImg(this)">`
           : `<div style="position:absolute;inset:0;background:${posColor};opacity:0.2;"></div>`
         }
         <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.97) 28%,rgba(0,0,0,0.45) 60%,rgba(0,0,0,0.08) 100%);"></div>
@@ -2333,12 +2364,12 @@ function renderBoxScoreTeam(teamName, score, wl, players) {
   }
 
   const playerRow = (p, dim) => {
-    const photo = getDraftPlayerPhoto(p.playerNorm);
+    const photo = getDraftPlayerPhoto(p.playerNorm, p.nflTeam);
     return '<tr class="' + (dim ? 'opacity-50' : '') + '">' +
       '<td class="py-1.5 px-3 text-xs font-bold text-[var(--text-muted)] whitespace-nowrap w-12">' + escapeHtml(p.slot || '-') + '</td>' +
       '<td class="py-1.5 px-3"><div class="flex items-center gap-2">' +
       (photo
-        ? '<img src="' + escapeHtml(photo) + '" class="h-7 w-7 rounded-full object-cover border border-white/20 flex-shrink-0" loading="lazy" referrerpolicy="no-referrer" data-pp="chip">'
+        ? '<img src="' + escapeHtml(photo) + '" class="h-7 w-7 rounded-full object-cover border border-white/20 flex-shrink-0" loading="lazy" referrerpolicy="no-referrer" data-pp="chip" data-norm="' + escapeHtml(p.playerNorm) + '">'
         : '<div class="h-7 w-7 rounded-full bg-white/10 flex-shrink-0"></div>') +
       '<div><div class="text-sm font-medium leading-tight whitespace-nowrap">' + escapeHtml(p.player || p.playerNorm) + '</div>' +
       (p.playerTeamPos ? '<div class="text-xs text-[var(--text-muted)]">' + escapeHtml(p.playerTeamPos) + '</div>' : '') +
@@ -3342,22 +3373,22 @@ function renderTeamDraft(name) {
   if (bestPick || worstPick) {
     html += '<div class="mb-6 grid gap-4 sm:grid-cols-2">';
     if (bestPick) {
-      const photo = getDraftPlayerPhoto(bestPick.playerNorm);
+      const photo = getDraftPlayerPhoto(bestPick.playerNorm, bestPick.nflTeam);
       html += '<div class="rounded-xl border border-[var(--success)]/40 bg-[var(--card)] p-5">';
       html += '<div class="mb-3 font-[Oswald] text-xs uppercase tracking-wider text-[var(--success)]">Best Draft Pick</div>';
       html += '<div class="flex items-center gap-3">';
-      html += (photo ? '<img src="' + escapeHtml(photo) + '" class="h-12 w-12 rounded-full object-cover border border-white/20 flex-shrink-0" referrerpolicy="no-referrer" data-pp="chip">' : '<div class="h-12 w-12 rounded-full bg-white/10 flex-shrink-0"></div>');
+      html += (photo ? '<img src="' + escapeHtml(photo) + '" class="h-12 w-12 rounded-full object-cover border border-white/20 flex-shrink-0" referrerpolicy="no-referrer" data-pp="chip" data-norm="' + escapeHtml(bestPick.playerNorm) + '">' : '<div class="h-12 w-12 rounded-full bg-white/10 flex-shrink-0"></div>');
       html += '<div><div class="font-semibold">' + escapeHtml(bestPick.player) + '</div>';
       html += '<div class="text-xs text-[var(--text-muted)]">' + bestPick.year + ' \u2022 Pick ' + (bestPick.roundPick || '-') + ' \u2022 ' + (bestPick.position || '-') + '</div>';
       html += '<div class="font-bold text-[var(--success)]">' + (bestPick.fantasyPoints !== null ? bestPick.fantasyPoints.toFixed(1) : '-') + ' FP</div>';
       html += '</div></div></div>';
     }
     if (worstPick) {
-      const photo = getDraftPlayerPhoto(worstPick.playerNorm);
+      const photo = getDraftPlayerPhoto(worstPick.playerNorm, worstPick.nflTeam);
       html += '<div class="rounded-xl border border-[var(--danger)]/40 bg-[var(--card)] p-5">';
       html += '<div class="mb-3 font-[Oswald] text-xs uppercase tracking-wider text-[var(--danger)]">Worst Draft Pick</div>';
       html += '<div class="flex items-center gap-3">';
-      html += (photo ? '<img src="' + escapeHtml(photo) + '" class="h-12 w-12 rounded-full object-cover border border-white/20 flex-shrink-0" referrerpolicy="no-referrer" data-pp="chip">' : '<div class="h-12 w-12 rounded-full bg-white/10 flex-shrink-0"></div>');
+      html += (photo ? '<img src="' + escapeHtml(photo) + '" class="h-12 w-12 rounded-full object-cover border border-white/20 flex-shrink-0" referrerpolicy="no-referrer" data-pp="chip" data-norm="' + escapeHtml(worstPick.playerNorm) + '">' : '<div class="h-12 w-12 rounded-full bg-white/10 flex-shrink-0"></div>');
       html += '<div><div class="font-semibold">' + escapeHtml(worstPick.player) + '</div>';
       html += '<div class="text-xs text-[var(--text-muted)]">' + worstPick.year + ' \u2022 Pick ' + (worstPick.roundPick || '-') + ' \u2022 ' + (worstPick.position || '-') + '</div>';
       html += '<div class="font-bold text-[var(--danger)]">' + (worstPick.fantasyPoints !== null ? worstPick.fantasyPoints.toFixed(1) : '-') + ' FP</div>';
@@ -3379,12 +3410,12 @@ function renderTeamDraft(name) {
   html += '<div class="table-wrap overflow-x-auto"><table><thead><tr><th>Year</th><th>Pick</th><th>Player</th><th>Pos</th><th>Draft FP</th><th>Yearly PPR</th><th>Final OvRank</th></tr></thead><tbody>';
   [...draftRows].sort((a, b) => b.year - a.year || (a.round || 999) - (b.round || 999) || (a.pick || 999) - (b.pick || 999)).forEach(r => {
     const yearly = DRAFT_LOOKUPS.yearly[r.year + '|' + r.playerNorm];
-    const photo = getDraftPlayerPhoto(r.playerNorm);
+    const photo = getDraftPlayerPhoto(r.playerNorm, r.nflTeam);
     html += '<tr>';
     html += '<td class="font-semibold">' + r.year + '</td>';
     html += '<td>' + (r.roundPick || '-') + '</td>';
     html += '<td><div class="flex items-center gap-2">' +
-      (photo ? '<img src="' + escapeHtml(photo) + '" class="h-7 w-7 rounded-full object-cover border border-white/20" loading="lazy" referrerpolicy="no-referrer" data-pp="chip">' : '<div class="h-7 w-7 rounded-full bg-white/10 flex-shrink-0"></div>') +
+      (photo ? '<img src="' + escapeHtml(photo) + '" class="h-7 w-7 rounded-full object-cover border border-white/20" loading="lazy" referrerpolicy="no-referrer" data-pp="chip" data-norm="' + escapeHtml(r.playerNorm) + '">' : '<div class="h-7 w-7 rounded-full bg-white/10 flex-shrink-0"></div>') +
       '<span>' + escapeHtml(r.player) + '</span></div></td>';
     html += '<td>' + (r.position || '-') + '</td>';
     html += '<td>' + (r.fantasyPoints !== null ? r.fantasyPoints.toFixed(1) : '-') + '</td>';
