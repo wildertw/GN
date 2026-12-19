@@ -813,8 +813,8 @@ function parseWeeklyPlayerRows(rows) {
 
 function toProxiedPhoto(url) {
   // statmuse stopped serving these to the browser cross-site. Route them
-  // through our own origin (see the /statmuse/* rewrite in netlify.toml);
-  // every other picture host is left alone.
+  // through our own origin (see the /statmuse/* rewrite in netlify.toml).
+  // Every other host is fetched by netlify/functions/img.mjs.
   if (!url) return '';
   try {
     var u = String(url).trim();
@@ -824,7 +824,12 @@ function toProxiedPhoto(url) {
       if (href) u = href;
     }
     var c = u.match(/^https?:\/\/cdn\.statmuse\.com\/(.+)$/i);
-    return c ? '/statmuse/' + c[1] : u;
+    if (c) return '/statmuse/' + c[1];
+    // Everything else (eBay, Google thumbnails, Amazon, card sites...) goes
+    // through /api/img, which fetches it server-side. If that endpoint is
+    // down the image error handler retries the original URL directly.
+    if (/^https?:\/\//i.test(u)) return '/api/img?u=' + encodeURIComponent(u);
+    return u;
   } catch (e) { return url; }
 }
 
@@ -1661,6 +1666,14 @@ function getDraftWeeklyAggregate(row, weekVal) {
 document.addEventListener('error', function (e) {
   const img = e.target;
   if (!img || img.tagName !== 'IMG' || !img.dataset || !img.dataset.pp) return;
+  // Came through our /api/img proxy and it failed: try the original address
+  // straight from the browser once before giving up on the picture.
+  if (!img.dataset.direct && img.getAttribute('src').indexOf('/api/img?u=') === 0) {
+    try {
+      const orig = new URLSearchParams(img.getAttribute('src').slice('/api/img?'.length)).get('u');
+      if (orig) { img.dataset.direct = '1'; img.src = orig; return; }
+    } catch (_) {}
+  }
   const ph = document.createElement('div');
   if (img.dataset.pp === 'board') {
     // Drop the blurred backdrop fitDraftCardImg() may have added, too.
