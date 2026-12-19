@@ -1654,6 +1654,26 @@ function getDraftWeeklyAggregate(row, weekVal) {
   return { games: rows.length, avgActual: actual / rows.length, avgProj: proj / rows.length };
 }
 
+// Player pictures come from many third-party hosts (some block hotlinking or
+// are simply dead). A failed image would leave a blank cell or the browser's
+// broken-image "?" box, so swap it for the same placeholder used when a player
+// has no picture at all. 'error' doesn't bubble, hence the capture phase.
+document.addEventListener('error', function (e) {
+  const img = e.target;
+  if (!img || img.tagName !== 'IMG' || !img.dataset || !img.dataset.pp) return;
+  const ph = document.createElement('div');
+  if (img.dataset.pp === 'board') {
+    // Drop the blurred backdrop fitDraftCardImg() may have added, too.
+    const prev = img.previousElementSibling;
+    if (prev && prev.tagName === 'DIV' && prev.style.filter) prev.remove();
+    ph.style.cssText = 'position:absolute;inset:0;background:' + (img.dataset.tint || '#4b5563') + ';opacity:0.2;';
+  } else {
+    const size = (img.className.match(/\b[hw]-\d+\b/g) || []).join(' ');
+    ph.className = size + ' rounded-full bg-white/10 flex-shrink-0';
+  }
+  img.replaceWith(ph);
+}, true);
+
 // Trading-card images (not headshots) are a different shape than the board
 // cell, so "cover" crops them. Show the whole card above the name strip and
 // fill the leftover space with a blurred copy of the same image.
@@ -1766,7 +1786,7 @@ function renderDraft() {
       html += '<td>' + (r.roundPick || '-') + '</td>';
       html += '<td>' + renderTeamBadge(r.team) + '</td>';
       html += '<td><div class="flex items-center gap-2">' +
-        (photo ? `<img src="${escapeHtml(photo)}" alt="${escapeHtml(r.player)}" class="h-8 w-8 rounded-full object-cover border border-white/20" loading="lazy">` : '<div class="h-8 w-8 rounded-full bg-white/10"></div>') +
+        (photo ? `<img src="${escapeHtml(photo)}" alt="${escapeHtml(r.player)}" class="h-8 w-8 rounded-full object-cover border border-white/20" loading="lazy" referrerpolicy="no-referrer" data-pp="chip">` : '<div class="h-8 w-8 rounded-full bg-white/10"></div>') +
         '<span>' + escapeHtml(r.player) + '</span></div></td>';
       html += '<td>' + (r.position || '-') + '</td>';
       html += '<td>' + (r.fantasyPoints !== null ? r.fantasyPoints.toFixed(1) : '-') + '</td>';
@@ -1877,7 +1897,7 @@ function renderDraftBoardView(yearPicks) {
 
       html += `<div style="width:${CARD_W}px;flex-shrink:0;border-radius:4px;overflow:hidden;position:relative;height:${CARD_H}px;box-sizing:border-box;background:#111;">
         ${photo
-          ? `<img src="${escapeHtml(photo)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;" loading="lazy" onload="fitDraftCardImg(this)">`
+          ? `<img src="${escapeHtml(photo)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;" loading="lazy" referrerpolicy="no-referrer" data-pp="board" data-tint="${posColor}" onload="fitDraftCardImg(this)">`
           : `<div style="position:absolute;inset:0;background:${posColor};opacity:0.2;"></div>`
         }
         <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.97) 28%,rgba(0,0,0,0.45) 60%,rgba(0,0,0,0.08) 100%);"></div>
@@ -2305,7 +2325,7 @@ function renderBoxScoreTeam(teamName, score, wl, players) {
       '<td class="py-1.5 px-3 text-xs font-bold text-[var(--text-muted)] whitespace-nowrap w-12">' + escapeHtml(p.slot || '-') + '</td>' +
       '<td class="py-1.5 px-3"><div class="flex items-center gap-2">' +
       (photo
-        ? '<img src="' + escapeHtml(photo) + '" class="h-7 w-7 rounded-full object-cover border border-white/20 flex-shrink-0" loading="lazy">'
+        ? '<img src="' + escapeHtml(photo) + '" class="h-7 w-7 rounded-full object-cover border border-white/20 flex-shrink-0" loading="lazy" referrerpolicy="no-referrer" data-pp="chip">'
         : '<div class="h-7 w-7 rounded-full bg-white/10 flex-shrink-0"></div>') +
       '<div><div class="text-sm font-medium leading-tight whitespace-nowrap">' + escapeHtml(p.player || p.playerNorm) + '</div>' +
       (p.playerTeamPos ? '<div class="text-xs text-[var(--text-muted)]">' + escapeHtml(p.playerTeamPos) + '</div>' : '') +
@@ -3313,7 +3333,7 @@ function renderTeamDraft(name) {
       html += '<div class="rounded-xl border border-[var(--success)]/40 bg-[var(--card)] p-5">';
       html += '<div class="mb-3 font-[Oswald] text-xs uppercase tracking-wider text-[var(--success)]">Best Draft Pick</div>';
       html += '<div class="flex items-center gap-3">';
-      html += (photo ? '<img src="' + escapeHtml(photo) + '" class="h-12 w-12 rounded-full object-cover border border-white/20 flex-shrink-0">' : '<div class="h-12 w-12 rounded-full bg-white/10 flex-shrink-0"></div>');
+      html += (photo ? '<img src="' + escapeHtml(photo) + '" class="h-12 w-12 rounded-full object-cover border border-white/20 flex-shrink-0" referrerpolicy="no-referrer" data-pp="chip">' : '<div class="h-12 w-12 rounded-full bg-white/10 flex-shrink-0"></div>');
       html += '<div><div class="font-semibold">' + escapeHtml(bestPick.player) + '</div>';
       html += '<div class="text-xs text-[var(--text-muted)]">' + bestPick.year + ' \u2022 Pick ' + (bestPick.roundPick || '-') + ' \u2022 ' + (bestPick.position || '-') + '</div>';
       html += '<div class="font-bold text-[var(--success)]">' + (bestPick.fantasyPoints !== null ? bestPick.fantasyPoints.toFixed(1) : '-') + ' FP</div>';
@@ -3324,7 +3344,7 @@ function renderTeamDraft(name) {
       html += '<div class="rounded-xl border border-[var(--danger)]/40 bg-[var(--card)] p-5">';
       html += '<div class="mb-3 font-[Oswald] text-xs uppercase tracking-wider text-[var(--danger)]">Worst Draft Pick</div>';
       html += '<div class="flex items-center gap-3">';
-      html += (photo ? '<img src="' + escapeHtml(photo) + '" class="h-12 w-12 rounded-full object-cover border border-white/20 flex-shrink-0">' : '<div class="h-12 w-12 rounded-full bg-white/10 flex-shrink-0"></div>');
+      html += (photo ? '<img src="' + escapeHtml(photo) + '" class="h-12 w-12 rounded-full object-cover border border-white/20 flex-shrink-0" referrerpolicy="no-referrer" data-pp="chip">' : '<div class="h-12 w-12 rounded-full bg-white/10 flex-shrink-0"></div>');
       html += '<div><div class="font-semibold">' + escapeHtml(worstPick.player) + '</div>';
       html += '<div class="text-xs text-[var(--text-muted)]">' + worstPick.year + ' \u2022 Pick ' + (worstPick.roundPick || '-') + ' \u2022 ' + (worstPick.position || '-') + '</div>';
       html += '<div class="font-bold text-[var(--danger)]">' + (worstPick.fantasyPoints !== null ? worstPick.fantasyPoints.toFixed(1) : '-') + ' FP</div>';
@@ -3351,7 +3371,7 @@ function renderTeamDraft(name) {
     html += '<td class="font-semibold">' + r.year + '</td>';
     html += '<td>' + (r.roundPick || '-') + '</td>';
     html += '<td><div class="flex items-center gap-2">' +
-      (photo ? '<img src="' + escapeHtml(photo) + '" class="h-7 w-7 rounded-full object-cover border border-white/20" loading="lazy">' : '<div class="h-7 w-7 rounded-full bg-white/10 flex-shrink-0"></div>') +
+      (photo ? '<img src="' + escapeHtml(photo) + '" class="h-7 w-7 rounded-full object-cover border border-white/20" loading="lazy" referrerpolicy="no-referrer" data-pp="chip">' : '<div class="h-7 w-7 rounded-full bg-white/10 flex-shrink-0"></div>') +
       '<span>' + escapeHtml(r.player) + '</span></div></td>';
     html += '<td>' + (r.position || '-') + '</td>';
     html += '<td>' + (r.fantasyPoints !== null ? r.fantasyPoints.toFixed(1) : '-') + '</td>';
