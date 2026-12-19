@@ -41,6 +41,11 @@ async function loadAllowed() {
     try {
       const table = await fetchTab(name);
       const urls = new Set();
+      // Without a header row, Google reads the first player's row as labels.
+      for (const c of table.cols || []) {
+        const v = typeof c.label === 'string' ? c.label.trim() : '';
+        if (/^https?:\/\//i.test(v)) urls.add(v);
+      }
       for (const r of table.rows || []) {
         for (const cell of r.c || []) {
           const v = cell && typeof cell.v === 'string' ? cell.v.trim() : '';

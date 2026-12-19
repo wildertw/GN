@@ -50,7 +50,12 @@ const TABS = {
   },
   players: {
     names: ['PlayersList', 'Players List', 'PLAYERSLIST'],
-    keep: ['Player', 'PictureURL', 'Picture Url', 'Picture URL', 'J'],
+    keep: ['Player', 'Team', 'PictureURL', 'Picture Url', 'Picture URL', 'J'],
+    // If the tab loses its header row (a sort that included row 1, say),
+    // Google treats the first player as the header and no column matches.
+    // Fall back to the tab's fixed layout: B is the player, D the NFL team,
+    // J the picture URL.
+    byPosition: { B: 'Player', D: 'Team', J: 'PictureURL' },
   },
 };
 
@@ -94,6 +99,21 @@ function compactTable(table, keep) {
   return { cols, rows };
 }
 
+// Used when a tab's header row is missing: name the columns by their letter
+// (gviz column ids are A, B, C...) and put the first row, which Google took
+// for the header, back in as data.
+function positionalTable(table, byPosition) {
+  const cols = table.cols || [];
+  const named = cols.map((c) => ({ ...c, label: byPosition[c.id] || '' }));
+  const firstRow = { c: cols.map((c) => (c.label ? { v: c.label } : null)) };
+  return { cols: named, rows: [firstRow, ...(table.rows || [])] };
+}
+
+function hasWantedColumn(table, keep) {
+  const wanted = new Set(keep.map(norm).filter(Boolean));
+  return (table.cols || []).some((c) => c.label && wanted.has(norm(c.label)) && norm(c.label) !== 'j');
+}
+
 async function loadTab(def) {
   if (def.gid) return fetchGviz('gid=' + def.gid);
   for (const name of def.names) {
@@ -114,7 +134,12 @@ export default async (req, context) => {
     return new Response('Unknown tab', { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
   try {
-    const data = compactTable(await loadTab(def), def.keep);
+    let table = await loadTab(def);
+    if (def.byPosition && !hasWantedColumn(table, def.keep)) {
+      console.warn('sheet ' + key + ': header row missing, reading columns by position');
+      table = positionalTable(table, def.byPosition);
+    }
+    const data = compactTable(table, def.keep);
     return new Response(JSON.stringify(data), {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
