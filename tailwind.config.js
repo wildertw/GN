@@ -3,7 +3,7 @@
 // classes added to index.html are picked up automatically. To rebuild by
 // hand: npm install && npm run build
 module.exports = {
-  content: ['./GN-site/index.html'],
+  content: ['./GN-site/index.html', './GN-site/js/**/*.js'],
   theme: {
     extend: {
       colors: {

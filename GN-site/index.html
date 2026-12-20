@@ -467,17 +467,19 @@ select:focus, input[type="text"]:focus {
       </div>
 
       <!-- Sub-tabs -->
-      <div class="mb-6 flex flex-wrap border-b border-[var(--border)]">
-        <button id="team-tab-btn-overview" onclick="showTeamTab('overview')" class="team-subtab border-b-2 border-[var(--accent)] px-6 py-3 text-sm font-semibold uppercase tracking-wide text-[var(--accent)] transition-colors">Overview</button>
-        <button id="team-tab-btn-stats" onclick="showTeamTab('stats')" class="team-subtab border-b-2 border-transparent px-6 py-3 text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)] transition-colors hover:text-white">Statistics</button>
-        <button id="team-tab-btn-h2h" onclick="showTeamTab('h2h')" class="team-subtab border-b-2 border-transparent px-6 py-3 text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)] transition-colors hover:text-white">Head-to-Head</button>
-        <button id="team-tab-btn-draft" onclick="showTeamTab('draft')" class="team-subtab border-b-2 border-transparent px-6 py-3 text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)] transition-colors hover:text-white">Draft</button>
+      <div class="mb-6 flex overflow-x-auto whitespace-nowrap border-b border-[var(--border)]">
+        <button id="team-tab-btn-overview" onclick="showTeamTab('overview')" class="team-subtab border-b-2 border-[var(--accent)] px-3 py-3 sm:px-6 text-sm font-semibold uppercase tracking-wide text-[var(--accent)] transition-colors">Overview</button>
+        <button id="team-tab-btn-stats" onclick="showTeamTab('stats')" class="team-subtab border-b-2 border-transparent px-3 py-3 sm:px-6 text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)] transition-colors hover:text-white">Statistics</button>
+        <button id="team-tab-btn-h2h" onclick="showTeamTab('h2h')" class="team-subtab border-b-2 border-transparent px-3 py-3 sm:px-6 text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)] transition-colors hover:text-white">Versus</button>
+        <button id="team-tab-btn-draft" onclick="showTeamTab('draft')" class="team-subtab border-b-2 border-transparent px-3 py-3 sm:px-6 text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)] transition-colors hover:text-white">Draft</button>
       </div>
 
       <div id="team-panel-overview"></div>
       <div id="team-panel-stats" class="hidden"></div>
       <div id="team-panel-h2h" class="hidden"></div>
       <div id="team-panel-draft" class="hidden"></div>
+
+      <div id="teamJumpPills" class="mt-8"></div>
     </div>
 
   </div>
@@ -506,6 +508,7 @@ select:focus, input[type="text"]:focus {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/profiles.js"></script>
 <script>
 const SHEET_ID = '1Ocy-T5q_4vBebcP7xmrymC1pEQ_D9O9vhzb-mntfpYw';
 const GIDS = {
@@ -2856,7 +2859,9 @@ function renderTeamSelector() {
     // site's dark card with only a light wash of the second color.
     return '<button type="button" class="member-card group overflow-hidden rounded-2xl border text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl" style="border-color:' + primary + '66;background:linear-gradient(180deg,' + secondary + '1f,transparent 70%),var(--card)" onclick="selectTeam(\'' + safeN + '\')">' +
       '<div class="flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-5 sm:py-4" style="background:linear-gradient(135deg,' + primary + ',' + primary + 'cc)">' +
-        '<div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold sm:h-12 sm:w-12 sm:text-xl" style="background:rgba(255,255,255,0.2);color:' + avatarText + '">' + initials + '</div>' +
+        (managerAvatar(p.name)
+          ? '<img src="img/avatars/' + managerAvatar(p.name) + '.webp" alt="" loading="lazy" decoding="async" class="h-9 w-9 flex-shrink-0 rounded-full object-cover sm:h-12 sm:w-12" style="background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.35)">'
+          : '<div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold sm:h-12 sm:w-12 sm:text-xl" style="background:rgba(255,255,255,0.2);color:' + avatarText + '">' + initials + '</div>') +
         '<div class="min-w-0 flex-1">' +
           '<div class="truncate font-[Oswald] text-sm font-bold leading-tight sm:text-base" style="color:' + avatarText + '">' + escapeHtml(p.name) + '</div>' +
           '<div class="text-[11px] sm:text-xs" style="color:' + avatarText + ';opacity:0.8">' + p.seasons.length + (p.seasons.length === 1 ? ' season' : ' seasons') + '</div>' +
@@ -2886,7 +2891,7 @@ function renderTeamSelector() {
 
 function selectTeam(name) {
   _selectedTeam = name;
-  setRoute('team/' + slugify(name));
+  setRoute('teams/' + (window.GNProfiles ? GNProfiles.slugFor(name) : slugify(name)));
   document.getElementById('teamSelectorView').classList.add('hidden');
   document.getElementById('teamProfileView').classList.remove('hidden');
 
@@ -2983,135 +2988,23 @@ function playoffYearEntered(year) {
 }
 
 function renderTeamHeroHeader(name) {
-  const p = memberProfiles[name];
-  if (!p) return;
-  const primary = getMemberColor(name);
-  const secondary = getMemberSecondaryColor(name);
-  const primaryText = contrastColor(primary);
-  const initials = name.split(' ').map(w => w[0]?.toUpperCase() || '').join('');
-  const pct = p.totalWins + p.totalLosses > 0 ? (p.totalWins / (p.totalWins + p.totalLosses) * 100).toFixed(1) : '0.0';
-  const latestSeason = p.seasons.reduce((a, b) => b.year > a.year ? b : a, p.seasons[0] || {});
-  const avgPF = p.seasons.length > 0 ? (p.totalPF / p.seasons.length) : 0;
-
-  let html = '<div style="background:linear-gradient(135deg,' + primary + ' 0%,' + secondary + ' 100%)">';
-  html += '<div class="flex flex-wrap items-center gap-4 px-5 py-6 sm:gap-6 sm:px-8 sm:py-8">';
-  html += '<div class="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full text-2xl font-bold shadow-2xl sm:h-24 sm:w-24 sm:text-4xl" style="background:rgba(255,255,255,0.18);border:3px solid rgba(255,255,255,0.35);color:' + primaryText + '">' + initials + '</div>';
-  html += '<div class="min-w-0 flex-1">';
-  html += '<h2 class="mb-2 font-[Oswald] text-2xl font-bold sm:text-3xl md:text-4xl" style="color:' + primaryText + '">' + escapeHtml(name) + '</h2>';
-  // Facts as small pills, so they wrap cleanly on a phone instead of leaving stray bullets
-  const metaItems = [
-    p.seasons.length + (p.seasons.length === 1 ? ' Season' : ' Seasons'),
-    p.totalWins + '-' + p.totalLosses + ' All-Time'
-  ];
-  if (p.titles > 0) metaItems.push(p.titles + ' Championship' + (p.titles > 1 ? 's' : ''));
-  if (p.runnerUp > 0) metaItems.push(p.runnerUp + ' Runner-Up');
-  if (latestSeason && latestSeason.year) metaItems.push(latestSeason.year + ': ' + (latestSeason.wins || 0) + '-' + (latestSeason.losses || 0));
-  html += '<div class="flex flex-wrap gap-2 text-xs sm:text-sm" style="color:' + primaryText + '">';
-  metaItems.forEach(t => { html += '<span class="whitespace-nowrap rounded-full px-3 py-1" style="background:rgba(0,0,0,0.22);border:1px solid rgba(255,255,255,0.18)">' + escapeHtml(t) + '</span>'; });
-  html += '</div>';
-  html += '</div>';
-  if (p.titles > 0) {
-    html += '<div class="flex w-full flex-shrink-0 items-center gap-1 sm:w-auto">';
-    for (let i = 0; i < Math.min(p.titles, 5); i++) { html += '<img src="trophy.png" class="h-8 w-8 sm:h-10 sm:w-10" alt="trophy">'; }
-    html += '</div>';
-  }
-  html += '</div>';
-  html += '<div class="grid grid-cols-2 gap-px sm:grid-cols-4" style="border-top:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25)">';
-  const qs = (val, lbl) => '<div style="background:rgba(0,0,0,0.2)" class="px-6 py-3 text-center"><div class="font-[Oswald] text-xl font-bold" style="color:' + primaryText + '">' + val + '</div><div class="text-xs uppercase tracking-wide" style="color:' + primaryText + ';opacity:0.65">' + lbl + '</div></div>';
-  html += qs(pct + '%', 'Win Rate');
-  html += qs(ordinal(p.bestFinish), 'Best Finish');
-  html += qs(Math.round(p.totalPF).toLocaleString(), 'Total PF');
-  html += qs(Math.round(avgPF).toLocaleString(), 'Avg PF / Season');
-  html += '</div></div>';
-  document.getElementById('teamHeroHeader').innerHTML = html;
+  // Header, quick stats and the jump-to-profile pills are drawn by js/profiles.js.
+  if (!memberProfiles[name] || !window.GNProfiles) return;
+  document.getElementById('teamHeroHeader').innerHTML = GNProfiles.renderHero(name);
+  const jump = document.getElementById('teamJumpPills');
+  if (jump) jump.innerHTML = GNProfiles.renderJump(name);
+  GNProfiles.syncTrophyButton();
 }
 
 function renderTeamOverview(name) {
   const p = memberProfiles[name];
-  if (!p) return;
+  if (!p || !window.GNProfiles) return;
   const { from, to } = getTeamYearRange();
   const primary = getMemberColor(name);
+  const filteredSeasons = p.seasons.filter(s => s.year >= from && s.year <= to);
 
-  const filteredSeasons = p.seasons.filter(s => s.year >= from && s.year <= to).sort((a, b) => b.year - a.year);
-  const filteredWins = filteredSeasons.reduce((s, r) => s + (r.wins || 0), 0);
-  const filteredLosses = filteredSeasons.reduce((s, r) => s + (r.losses || 0), 0);
-  const filteredPct = filteredWins + filteredLosses > 0 ? (filteredWins / (filteredWins + filteredLosses) * 100).toFixed(1) : '0.0';
-
-  const titlesInRange = DATA.champs.filter(c => parseInt(c.year) >= from && parseInt(c.year) <= to && c.first.toLowerCase() === name.toLowerCase()).length;
-  const playoffYearsSet = new Set();
-  DATA.playoffs.filter(r => r.team.toLowerCase() === name.toLowerCase() && parseInt(r.year) >= from && parseInt(r.year) <= to).forEach(r => playoffYearsSet.add(r.year));
-  DATA.champs.filter(c => parseInt(c.year) >= from && parseInt(c.year) <= to && (c.first.toLowerCase() === name.toLowerCase() || (c.second || '').toLowerCase() === name.toLowerCase())).forEach(c => playoffYearsSet.add(c.year));
-
-  let html = '';
-
-  // Summary stat boxes
-  html += '<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">';
-  html += statBox(filteredWins + '-' + filteredLosses, 'Record');
-  html += statBox(filteredPct + '%', 'Win Rate');
-  html += statBox(titlesInRange, 'Championships');
-  html += statBox(playoffYearsSet.size, 'Playoff Apps');
-  html += '</div>';
-
-  // Championship / runner-up badges
-  const champYears = DATA.champs.filter(c => parseInt(c.year) >= from && parseInt(c.year) <= to && c.first.toLowerCase() === name.toLowerCase());
-  const runnerUpYears = DATA.champs.filter(c => parseInt(c.year) >= from && parseInt(c.year) <= to && (c.second || '').toLowerCase() === name.toLowerCase());
-  if (champYears.length > 0 || runnerUpYears.length > 0) {
-    html += '<div class="mb-6 rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">';
-    html += '<h3 class="mb-4 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Championship History</h3>';
-    html += '<div class="flex flex-wrap gap-3">';
-    champYears.forEach(c => { html += '<div class="flex items-center gap-2 rounded-xl border border-yellow-500/40 bg-yellow-500/10 px-4 py-2"><img src="trophy.png" class="h-5 w-5" alt="trophy"><span class="font-[Oswald] font-bold text-yellow-400">' + c.year + ' Champion</span></div>'; });
-    runnerUpYears.forEach(c => { html += '<div class="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-4 py-2"><span>\uD83E\uDD48</span><span class="font-[Oswald] text-[var(--text-muted)]">' + c.year + ' Runner-Up</span></div>'; });
-    html += '</div></div>';
-  }
-
-  // Best / worst seasons
-  if (filteredSeasons.length > 0) {
-    const bestSeason = [...filteredSeasons].sort((a, b) => b.wins - a.wins || a.losses - b.losses)[0];
-    const worstSeason = [...filteredSeasons].sort((a, b) => a.wins - b.wins || b.losses - a.losses)[0];
-    html += '<div class="mb-6 grid gap-4 sm:grid-cols-2">';
-    html += '<div class="rounded-xl border border-[var(--success)]/40 bg-[var(--card)] p-5">';
-    html += '<div class="mb-2 font-[Oswald] text-xs uppercase tracking-wider text-[var(--success)]">Best Season</div>';
-    html += '<div class="text-3xl font-bold text-[var(--success)]">' + bestSeason.year + '</div>';
-    html += '<div class="mt-1 text-lg">' + bestSeason.wins + '-' + bestSeason.losses + ' \u2022 ' + (bestSeason.winPct * 100).toFixed(0) + '%</div>';
-    html += '<div class="text-sm text-[var(--text-muted)]">Finished ' + ordinal(bestSeason.rank) + '</div>';
-    html += '</div>';
-    html += '<div class="rounded-xl border border-[var(--danger)]/40 bg-[var(--card)] p-5">';
-    html += '<div class="mb-2 font-[Oswald] text-xs uppercase tracking-wider text-[var(--danger)]">Worst Season</div>';
-    html += '<div class="text-3xl font-bold text-[var(--danger)]">' + worstSeason.year + '</div>';
-    html += '<div class="mt-1 text-lg">' + worstSeason.wins + '-' + worstSeason.losses + ' \u2022 ' + (worstSeason.winPct * 100).toFixed(0) + '%</div>';
-    html += '<div class="text-sm text-[var(--text-muted)]">Finished ' + ordinal(worstSeason.rank) + '</div>';
-    html += '</div>';
-    html += '</div>';
-  }
-
-  // Season-by-season table
-  html += '<h3 class="mb-4 font-[Oswald] text-lg font-bold text-white">Season by Season</h3>';
-  html += '<div class="table-wrap overflow-x-auto mb-6"><table><thead><tr><th>Year</th><th>Finish</th><th>W</th><th>L</th><th>Win%</th><th>PF</th><th>PA</th><th>Diff</th><th>High</th><th>Low</th><th>Playoff</th></tr></thead><tbody>';
-  filteredSeasons.forEach(s => {
-    const rankClass = s.rank === 1 ? 'rank-1' : s.rank === 2 ? 'rank-2' : s.rank === 3 ? 'rank-3' : '';
-    const diffColor = s.diff > 0 ? 'var(--success)' : 'var(--danger)';
-    const wasChamp = DATA.champs.some(c => parseInt(c.year) === parseInt(s.year) && c.first.toLowerCase() === name.toLowerCase());
-    const wasRunnerUp = DATA.champs.some(c => parseInt(c.year) === parseInt(s.year) && (c.second || '').toLowerCase() === name.toLowerCase());
-    const wasPlayoff = DATA.playoffs.some(r => r.team.toLowerCase() === name.toLowerCase() && parseInt(r.year) === parseInt(s.year));
-    const playoffTag = wasChamp
-      ? '<span class="text-xs font-bold text-yellow-400">Champion</span>'
-      : wasRunnerUp ? '<span class="text-xs text-[var(--text-muted)]">Runner-Up</span>'
-      : wasPlayoff ? '<span class="text-xs text-[var(--success)]">Playoffs</span>'
-      : !playoffYearEntered(s.year) ? '<span class="text-xs text-[var(--text-muted)]">TBD</span>'
-      : '<span class="text-xs text-[var(--danger)]">Missed</span>';
-    html += '<tr>';
-    html += '<td class="font-semibold">' + s.year + '</td>';
-    html += '<td class="' + rankClass + '">' + ordinal(s.rank) + '</td>';
-    html += '<td class="win">' + (s.wins || 0) + '</td><td class="loss">' + (s.losses || 0) + '</td>';
-    html += '<td>' + (s.winPct ? (s.winPct * 100).toFixed(0) : 0) + '%</td>';
-    html += '<td>' + (s.pf ? s.pf.toFixed(1) : '-') + '</td>';
-    html += '<td>' + (s.pa ? s.pa.toFixed(1) : '-') + '</td>';
-    html += '<td style="color:' + diffColor + '">' + (s.diff > 0 ? '+' : '') + (s.diff ? s.diff.toFixed(1) : '-') + '</td>';
-    html += '<td>' + (s.high || '-') + '</td><td>' + (s.low || '-') + '</td>';
-    html += '<td>' + playoffTag + '</td>';
-    html += '</tr>';
-  });
-  html += '</tbody></table></div>';
+  // Career tiles, playoff medals, badges and season history: js/profiles.js
+  let html = GNProfiles.renderOverview(name, from, to);
 
   html += '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5"><canvas id="teamOverviewChart"></canvas></div>';
 
@@ -3255,89 +3148,10 @@ function renderTeamStats(name) {
 }
 
 function renderTeamH2H(name) {
+  // The Versus tab (opponent list + one-opponent detail) is drawn by js/profiles.js.
+  if (!window.GNProfiles) return;
   const { from, to } = getTeamYearRange();
-  const h2hData = {};
-
-  const regularGames = DATA.regularSeason.filter(g => g.team.toLowerCase() === name.toLowerCase() && (g.wl === 'W' || g.wl === 'L') && g.year >= from && g.year <= to);
-  const playoffGames = DATA.playoffs.filter(g => g.team.toLowerCase() === name.toLowerCase() && (g.wl === 'W' || g.wl === 'L') && parseInt(g.year) >= from && parseInt(g.year) <= to);
-
-  [...regularGames.map(g => ({ opponent: g.opponent, wl: g.wl, pf: g.pointsFor, pa: g.pa, source: 'regular' })),
-   ...playoffGames.map(g => ({ opponent: g.opponent, wl: g.wl, pf: toNumber(g.score), pa: toNumber(g.pa), source: 'playoffs' }))
-  ].forEach(g => {
-    if (!g.opponent) return;
-    if (!h2hData[g.opponent]) h2hData[g.opponent] = { w: 0, l: 0, regular: { w: 0, l: 0 }, playoffs: { w: 0, l: 0 } };
-    const d = h2hData[g.opponent];
-    if (g.wl === 'W') { d.w++; d[g.source].w++; }
-    if (g.wl === 'L') { d.l++; d[g.source].l++; }
-  });
-
-  const opponents = Object.keys(h2hData).sort((a, b) => {
-    const da = h2hData[a], db = h2hData[b];
-    return (db.w + db.l) - (da.w + da.l);
-  });
-
-  const totalW = opponents.reduce((s, o) => s + h2hData[o].w, 0);
-  const totalL = opponents.reduce((s, o) => s + h2hData[o].l, 0);
-  const overallPct = totalW + totalL > 0 ? (totalW / (totalW + totalL) * 100).toFixed(1) : '0.0';
-
-  let html = '';
-  html += '<div class="mb-6 grid gap-4 sm:grid-cols-3">';
-  html += statBox(totalW + '-' + totalL, 'Overall H2H Record');
-  html += statBox(overallPct + '%', 'H2H Win Rate');
-  html += statBox(opponents.length, 'Opponents Faced');
-  html += '</div>';
-
-  if (!opponents.length) {
-    html += '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-8 text-center text-[var(--text-muted)]">No matchup data found for this period.</div>';
-    document.getElementById('team-panel-h2h').innerHTML = html;
-    return;
-  }
-
-  const byWinRate = [...opponents].sort((a, b) => {
-    const ar = h2hData[a], br = h2hData[b];
-    return (br.w / (br.w + br.l) || 0) - (ar.w / (ar.w + ar.l) || 0) || br.w - ar.w;
-  });
-  const bestOpp = byWinRate[0];
-  const nemesisOpp = byWinRate[byWinRate.length - 1];
-
-  html += '<div class="mb-6 grid gap-4 sm:grid-cols-2">';
-  if (bestOpp && h2hData[bestOpp].w > 0) {
-    const br = h2hData[bestOpp];
-    html += '<div class="rounded-xl border border-[var(--success)]/40 bg-[var(--card)] p-5">';
-    html += '<div class="mb-2 font-[Oswald] text-xs uppercase tracking-wider text-[var(--success)]">Favorite Matchup</div>';
-    html += renderTeamBadge(bestOpp);
-    html += '<div class="mt-2 text-2xl font-bold text-[var(--success)]">' + br.w + '-' + br.l + '</div>';
-    html += '<div class="text-xs text-[var(--text-muted)]">RS: ' + br.regular.w + '-' + br.regular.l + ' | PO: ' + br.playoffs.w + '-' + br.playoffs.l + '</div>';
-    html += '</div>';
-  }
-  if (nemesisOpp && h2hData[nemesisOpp].l > 0) {
-    const nr = h2hData[nemesisOpp];
-    html += '<div class="rounded-xl border border-[var(--danger)]/40 bg-[var(--card)] p-5">';
-    html += '<div class="mb-2 font-[Oswald] text-xs uppercase tracking-wider text-[var(--danger)]">Nemesis</div>';
-    html += renderTeamBadge(nemesisOpp);
-    html += '<div class="mt-2 text-2xl font-bold text-[var(--danger)]">' + nr.w + '-' + nr.l + '</div>';
-    html += '<div class="text-xs text-[var(--text-muted)]">RS: ' + nr.regular.w + '-' + nr.regular.l + ' | PO: ' + nr.playoffs.w + '-' + nr.playoffs.l + '</div>';
-    html += '</div>';
-  }
-  html += '</div>';
-
-  html += '<h3 class="mb-4 font-[Oswald] text-lg font-bold text-white">All Head-to-Head Records</h3>';
-  html += '<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">';
-  opponents.forEach(opp => {
-    const rec = h2hData[opp];
-    const pct = rec.w + rec.l > 0 ? (rec.w / (rec.w + rec.l) * 100).toFixed(0) : '0';
-    const borderCls = rec.w > rec.l ? 'border-[var(--success)]/40' : rec.w < rec.l ? 'border-[var(--danger)]/40' : 'border-[var(--border)]';
-    const recColor = rec.w > rec.l ? 'var(--success)' : rec.w < rec.l ? 'var(--danger)' : 'var(--text)';
-    html += '<div class="rounded-xl border ' + borderCls + ' bg-[var(--card)] p-4">';
-    html += '<div class="mb-3">' + renderTeamBadge(opp) + '</div>';
-    html += '<div class="text-2xl font-bold" style="color:' + recColor + '">' + rec.w + '-' + rec.l + '</div>';
-    html += '<div class="mt-1 text-sm text-[var(--text-muted)]">' + pct + '% win rate</div>';
-    html += '<div class="mt-1 text-xs text-[var(--text-muted)]">RS: ' + rec.regular.w + '-' + rec.regular.l + ' \u2022 PO: ' + rec.playoffs.w + '-' + rec.playoffs.l + '</div>';
-    html += '</div>';
-  });
-  html += '</div>';
-
-  document.getElementById('team-panel-h2h').innerHTML = html;
+  document.getElementById('team-panel-h2h').innerHTML = GNProfiles.renderVersus(name, from, to);
 }
 
 function renderTeamDraft(name) {
@@ -3476,7 +3290,7 @@ function setRoute(route, replace) {
   if (route === 'home' && !location.hash) return;
   if (location.hash === '#' + route) return;
   // A page switch followed straight away by a team pick is one step, not two.
-  if (!replace && route.startsWith('team/') && location.hash === '#teams' && Date.now() - _lastRouteAt < 50) replace = true;
+  if (!replace && (route.startsWith('team/') || route.startsWith('teams/')) && location.hash === '#teams' && Date.now() - _lastRouteAt < 50) replace = true;
   history[replace ? 'replaceState' : 'pushState'](null, '', '#' + route);
   _lastRouteAt = Date.now();
 }
@@ -3503,10 +3317,12 @@ function applyRoute() {
     if (page === 'members') {
       showPage('teams');
       if (_selectedTeam) clearTeamSelection();
-    } else if (page === 'team') {
-      const name = Object.keys(memberProfiles).find(n => slugify(n) === arg);
+    } else if (page === 'team' || (page === 'teams' && arg)) {
+      // #teams/trey (avatar name) or #teams/trey-wilder; #team/... is the old form.
+      const name = (window.GNProfiles && GNProfiles.nameForSlug(arg)) || Object.keys(memberProfiles).find(n => slugify(n) === arg);
       showPage('teams');
-      if (name) selectTeam(name); else clearTeamSelection();
+      if (name) { if (name !== _selectedTeam || document.getElementById('teamProfileView').classList.contains('hidden')) selectTeam(name); }
+      else clearTeamSelection();
     } else if (page === 'standings') {
       showPage('standings');
       const sel = document.getElementById('standingsYear');
