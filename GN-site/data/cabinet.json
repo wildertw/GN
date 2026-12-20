@@ -1,5 +1,6 @@
 {
-  "_note": "Shelf positions on the cabinet art, in % of the cabinet. 'placeholder' is used until img/trophy-case/awards/cabinet.webp exists; then 'png' is used (the name is historical) and the aspect ratio is read from the image (1200x1500, 4:5; shelves measured from the art's pixels). Per shelf: 'top' = ceiling, 'base' = shelf surface the items stand on, 'lip' = bottom edge of the shelf's front lip (hanging items hang from it). Line these up with the art. 'overlap' lets automatic trophies tuck under each other, 'minScale' is how far a full row shrinks before spilling to the next shelf, 'backScale'/'backRaise' size and lift the back row, 'hangDrop' is how far a hanging item may reach into the shelf below. 'plates' places the year on an award's blank plate, in % of the award image: one entry per award id, or 'default'.",
+  "inchesToW": 1.1,
+  "_note": "Shelf positions on the cabinet art, in % of the cabinet. 'placeholder' is used until img/trophy-case/awards/cabinet.webp exists; then 'png' is used (the name is historical) and the aspect ratio is read from the image (1200x1500, 4:5; shelves measured from the art's pixels). Per shelf: 'top' = ceiling, 'base' = shelf surface the items stand on, 'lip' = bottom edge of the shelf's front lip (hanging items hang from it). Line these up with the art. 'overlap' lets automatic trophies tuck under each other, 'minScale' is how far a full row shrinks before spilling to the next shelf, 'backScale'/'backRaise' size and lift the back row, 'hangDrop' is how far a hanging item may reach into the shelf below. 'inchesToW' (top level) is the one scale for real-world items: % of the cabinet width per inch, used for lockers.json items that give \"inches\" (their real width as drawn) instead of \"w\". 'plates' places the year on an award's blank plate, in % of the award image: one entry per award id, or 'default'.",
   "placeholder": {
     "aspect": 0.8,
     "inner": {
@@ -106,10 +107,11 @@
         "height": 11
       },
       "champion": {
-        "left": 21,
-        "width": 58,
-        "bottom": 8.5,
-        "height": 11
+        "left": 20,
+        "width": 60,
+        "bottom": 2.2,
+        "height": 6.5,
+        "color": "#F2D98A"
       },
       "runner-up": {
         "left": 21,

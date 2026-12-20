@@ -37,6 +37,7 @@
     backScale: 0.85,                   // back-row items: size, and how far up the shelf they sit
     backRaise: 3,
     hangDrop: 0.75,                    // a hanging item may use this share of the space below the lip
+    inchesToW: 1.2,                    // one scale for real-world items: % of cabinet width per inch
     shelves: [                         // % of height: top = ceiling, base = shelf surface,
       { top: 8.0, base: 23.0, lip: 25.2 },   // lip = bottom edge of the shelf's front lip
       { top: 25.2, base: 40.2, lip: 42.4 },
@@ -362,8 +363,9 @@
     ['inner', 'namePlate'].forEach(function (k) { if (over[k]) L[k] = Object.assign({}, L[k], over[k]); });
     if (over.namePlate === null) L.namePlate = null;   // the art has no name plaque
     if (Array.isArray(over.shelves) && over.shelves.length) L.shelves = over.shelves;
-    ['gap', 'overlap', 'minScale', 'backScale', 'backRaise', 'hangDrop'].forEach(function (k) {
+    ['gap', 'overlap', 'minScale', 'backScale', 'backRaise', 'hangDrop', 'inchesToW'].forEach(function (k) {
       if (typeof over[k] === 'number') L[k] = over[k];
+      else if (typeof cfg[k] === 'number') L[k] = cfg[k];     // top-level value applies to both cabinets
     });
     if (over.plates) L.plates = Object.assign({}, L.plates, over.plates);
     L.aspect = cabinetImg.real ? cabinetImg.aspect : (over.aspect || L.aspect);
@@ -559,13 +561,12 @@
     var id = 'gnj' + uid;
     return '<svg class="gntc-svg" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
       '<defs><clipPath id="' + id + 'c"><path d="' + T.body + '"/></clipPath>' +
-      '<linearGradient id="' + id + 's" x1="0" x2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>' +
-      '<linearGradient id="' + id + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + shade(p, -0.35) + '"/><stop offset="1" stop-color="' + shade(p, -0.6) + '"/></linearGradient></defs>' +
-      // shadow-box frame and backing in the team's main color
+      '<linearGradient id="' + id + 's" x1="0" x2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>' +
+      // shadow-box frame with a white backing
       '<rect x="4" y="4" width="292" height="392" rx="10" fill="#2a1a0e" stroke="#1b1208" stroke-width="8"/>' +
       '<rect x="16" y="16" width="268" height="368" fill="#4a2c17" stroke="#1b1208" stroke-width="3"/>' +
-      '<rect x="26" y="26" width="248" height="348" fill="url(#' + id + 'b)"/>' +
-      '<rect x="26" y="26" width="248" height="348" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="10"/>' +
+      '<rect x="26" y="26" width="248" height="348" fill="#fff"/>' +
+      '<rect x="26" y="26" width="248" height="348" fill="none" stroke="#1b1208" stroke-opacity=".28" stroke-width="10"/>' +
       '<g transform="translate(30 44)">' +
         '<path d="' + T.body + '" fill="#000" opacity=".3" transform="translate(5 7)"/>' +
         '<path d="' + T.body + '" fill="' + p + '"/>' +
@@ -993,9 +994,10 @@
         jersey: isJersey ? it : null,
         anim: anim, params: it.params || null, frames: it.frames, fps: it.fps,
         screen: it.screen || null,
-        meta: isJersey ? [it.team, it.sport ? titleCase(String(it.sport)) + ' jersey' : 'Jersey'].filter(Boolean) : null,
+        meta: isJersey ? [it.team, it.sport ? titleCase(String(it.sport)) + ' jersey' : 'Jersey'].filter(Boolean) : (Array.isArray(it.meta) ? it.meta : null),
         key: 'l' + i,
         awardId: award ? award.id : null,
+        auto: autoType || null,               // an unpositioned award entry is laid out with its group
         img: it.custom || it.img || (award && award.img) || '',
         name: it.label || jName || (award && award.name) || 'Keepsake',
         year: year,
@@ -1006,6 +1008,8 @@
         place: rows === 2 ? 'front' : place, rows: rows,
         stack: Math.max(1, Math.min(12, parseInt(it.stack, 10) || 1)),
         shelf: it.shelf, x: it.x, w: it.w || (award && award.defaultWidth) || (isJersey ? 28 : A ? A.w : 12), z: it.z,
+        inches: num(it.inches) > 0 && !it.w ? num(it.inches) : null,   // real width as drawn; w = inches * L.inchesToW
+        raise: Math.max(0, num(it.raise) || 0),                         // % of cabinet height lifted off the shelf (wall-hung pieces)
         handPlaced: typeof it.shelf === 'number' && typeof it.x === 'number',
         placed: false
       });
@@ -1027,7 +1031,7 @@
         year: a.year, count: a.count || null,
         story: a.story, link: '',
         plate: !!(award && award.plate && a.year),
-        place: 'front', rows: 1, stack: 1,
+        place: 'front', rows: award && award.rows === 2 ? 2 : 1, stack: 1,
         w: (award && award.defaultWidth) || 12,
         placed: false
       });
@@ -1053,7 +1057,7 @@
       }
       left -= count;
     }
-    return { aspect: W / H, copies: copies };
+    return { aspect: W / H, wUnits: W, copies: copies };
   }
 
   // Shelf geometry helpers, shared by the layout engine and the layout editor
@@ -1070,7 +1074,7 @@
     G.clearFor = function (it, s) {
       if (it.place === 'hang') return (s < nS - 1 ? SH[s + 1].base - G.lipOf(s) : 100 - G.lipOf(s)) * L.hangDrop;
       if (it.rows === 2 && s < nS - 1) return SH[s + 1].base - SH[s].top;
-      return SH[s].base - SH[s].top - (it.place === 'back' ? L.backRaise : 0);
+      return SH[s].base - SH[s].top - (it.place === 'back' ? L.backRaise : 0) - (it.raise || 0);
     };
     // Shrinks it.w to the room on shelf s and sets it.h.
     G.fit = function (it, s) {
@@ -1082,7 +1086,7 @@
     G.vertical = function (it) {
       if (it.place === 'hang') { it.top = G.lipOf(it.shelf); it.bottom = null; }
       else if (it.rows === 2) it.bottom = 100 - SH[Math.min(nS - 1, it.shelf + 1)].base;
-      else it.bottom = 100 - SH[it.shelf].base + (it.place === 'back' ? L.backRaise : 0);
+      else it.bottom = 100 - SH[it.shelf].base + (it.place === 'back' ? L.backRaise : 0) + (it.raise || 0);
     };
     return G;
   }
@@ -1097,6 +1101,7 @@
       var ar = (images[it.key] && images[it.key].aspect) || 1;
       if (it.stack > 1) { it.stackLayout = stackLayout(it.stack, ar); ar = it.stackLayout.aspect; }
       it.ar = ar;
+      if (it.inches) it.w = it.inches * L.inchesToW * (it.stackLayout ? it.stackLayout.wUnits : 1);
       it.reqW = it.w;                       // the width asked for (JSON "w"), before back-row scaling
       if (it.place === 'back') it.w *= L.backScale;
       it.baseW = it.w;
@@ -1235,6 +1240,8 @@
     for (var s3 = 0; s3 < nS; s3++) {
       var row = autoOnShelf[s3];
       if (!row.length || row.length !== occ.front[s3].length) continue;
+      // A two-shelf piece has already pushed things below it aside: leave it where it is.
+      if (row.some(function (it) { return it.rows === 2; })) continue;
       var minX = Math.min.apply(null, row.map(function (it) { return it.x; }));
       var maxX = Math.max.apply(null, row.map(function (it) { return it.x + it.w; }));
       var shift = (L.inner.left + L.inner.right) / 2 - (minX + maxX) / 2;
@@ -1248,7 +1255,8 @@
       if (it.z == null) {
         var k2 = it.place + it.shelf;
         order[k2] = (order[k2] || 0) + 1;
-        it.z = it.place === 'back' ? 10 + order[k2] : it.place === 'hang' ? 45 + order[k2] : 20 + Math.min(18, order[k2]);
+        // Framed two-shelf pieces sit in front of wall-hung pennants (30); medals hang over everything.
+        it.z = it.place === 'back' ? 10 + order[k2] : it.place === 'hang' ? 45 + order[k2] : it.rows === 2 ? 34 + Math.min(8, order[k2]) : 20 + Math.min(9, order[k2]);
       }
     });
     return items;
@@ -1363,7 +1371,7 @@
       }
       if (it.plate && it.year) {
         var p = L.plates[it.awardId] || L.plates['default'];
-        html += '<span class="gntc-plate" style="left:' + p.left + '%;width:' + p.width + '%;bottom:' + p.bottom + '%;height:' + p.height +
+        html += '<span class="gntc-plate" style="' + (p.color ? 'color:' + p.color + ';text-shadow:0 1px 1px rgba(0,0,0,.7);' : '') + 'left:' + p.left + '%;width:' + p.width + '%;bottom:' + p.bottom + '%;height:' + p.height +
           '%;font-size:' + (it.w * 0.15).toFixed(2) + 'cqw">' + it.year + '</span>';
       }
       if (it.count) {

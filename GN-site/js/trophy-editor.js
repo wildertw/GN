@@ -15,7 +15,8 @@
  * you see here is what visitors see.
  *
  * Keys, with a piece selected: arrows = nudge / change shelf (Shift = bigger
- * steps), + / - = size, [ / ] = layer, Ctrl+Z = undo, Esc = deselect / close.
+ * steps, Alt+Up/Down = raise off the shelf), + / - = size, [ / ] = layer,
+ * Ctrl+Z = undo, Esc = deselect / close.
  */
 (function () {
   'use strict';
@@ -84,8 +85,8 @@
   var history = [];             // snapshots of the open cabinet, newest last
 
   function r2(n) { return Math.round(n * 100) / 100; }
-  function snapOf(it) { return { shelf: it.shelf, x: it.x, reqW: it.reqW, z: it.z, place: it.place }; }
-  function applySnap(it, sn) { it.shelf = sn.shelf; it.x = sn.x; it.reqW = sn.reqW; it.z = sn.z; it.place = sn.place; }
+  function snapOf(it) { return { shelf: it.shelf, x: it.x, reqW: it.reqW, z: it.z, place: it.place, raise: it.raise || 0 }; }
+  function applySnap(it, sn) { it.shelf = sn.shelf; it.x = sn.x; it.reqW = sn.reqW; it.z = sn.z; it.place = sn.place; it.raise = sn.raise || 0; }
 
   function cabinetOf(slug) {
     if (cabinets[slug]) return Promise.resolve(cabinets[slug]);
@@ -93,7 +94,10 @@
       var L = model.layout, G = I.shelfGeom(L);
       model.items.forEach(function (it) {
         // Adopt the auto layout: from here every piece has an explicit spot.
-        it.reqW = it.w / (it.place === 'back' ? L.backScale : 1);
+        var sc = it.place === 'back' ? L.backScale : 1;
+        it.reqW = r2(it.w / sc);                // 2 decimals: exactly what the file will hold
+        it.x = r2(it.x);
+        it.w = it.reqW * sc;
         it.init = snapOf(it);
       });
       var cab = { slug: slug, model: model, L: L, G: G, touched: false };
@@ -105,6 +109,8 @@
   // Everything after a change to shelf / x / reqW / place.
   function recompute(it) {
     var cab = S.cab, L = cab.L;
+    it.reqW = r2(it.reqW);                    // what the file stores
+    it.x = r2(it.x);
     it.w = it.reqW * (it.place === 'back' ? L.backScale : 1);
     cab.G.clampShelf(it);
     cab.G.fit(it, it.shelf);
@@ -217,6 +223,7 @@
         '<label class="gnte-field">X %<input type="number" data-f="x" step="0.25"></label>' +
         '<label class="gnte-field">Width %<input type="number" data-f="reqW" min="2" step="0.5"></label>' +
         '<label class="gnte-field">Layer (z)<input type="number" data-f="z" step="1"></label>' +
+        '<label class="gnte-field" title="Lift off the shelf, % of cabinet height (wall-hung pieces)">Raise %<input type="number" data-f="raise" min="0" step="0.5"></label>' +
       '</div>' +
       '<div class="gnte-row"><label class="gnte-field">Position<select data-f="place">' +
         '<option value="front">Standing on shelf</option><option value="back">Back row (behind)</option><option value="hang">Hanging from shelf</option></select></label></div>' +
@@ -228,7 +235,7 @@
       '<div class="gnte-note" data-note></div>' +
       '<h3>All pieces on this cabinet</h3><div class="gnte-list" data-list></div>' +
       '<p class="gnte-help">Drag a piece to move it (it snaps to the nearest shelf). Drag the gold dot to resize. ' +
-        'Arrows nudge, <kbd>+</kbd>/<kbd>-</kbd> size, <kbd>[</kbd>/<kbd>]</kbd> layer, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo. ' +
+        'Arrows nudge (<kbd>Alt</kbd>+up/down raises), <kbd>+</kbd>/<kbd>-</kbd> size, <kbd>[</kbd>/<kbd>]</kbd> layer, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo. ' +
         'Pieces behind others: pick them from the list.</p>' +
       '<h3>Layout file</h3>' +
       '<label class="gnte-check"><input type="checkbox" data-o="pinAll"> Pin every piece (recommended)</label>' +
@@ -248,9 +255,9 @@
     nm.textContent = it ? labelOf(it) + ' \u00b7 ' + (it.auto ? 'auto award' : (it.jersey ? 'jersey' : 'locker item')) : 'Nothing selected. Click a piece.';
     p.querySelectorAll('[data-f]').forEach(function (inp) {
       var f = inp.getAttribute('data-f');
-      inp.disabled = !it || (f === 'place' && it.rows === 2);
+      inp.disabled = !it || (f === 'place' && it.rows === 2) || (f === 'raise' && it.place === 'hang');
       if (!it) { inp.value = ''; return; }
-      var v = f === 'shelf' ? it.shelf + 1 : f === 'x' ? r2(it.x) : f === 'reqW' ? r2(it.reqW) : f === 'z' ? it.z : it.place;
+      var v = f === 'shelf' ? it.shelf + 1 : f === 'x' ? r2(it.x) : f === 'reqW' ? r2(it.reqW) : f === 'z' ? it.z : f === 'raise' ? r2(it.raise || 0) : it.place;
       if (document.activeElement !== inp) inp.value = v;
     });
     p.querySelectorAll('[data-act="front"],[data-act="back"],[data-act="reset-item"]').forEach(function (b) { b.disabled = !it; });
@@ -361,6 +368,8 @@
     var big = e.shiftKey, k = e.key, handled = true;
     if (k === 'ArrowLeft') change(it, function (i) { i.x -= big ? 1 : 0.25; });
     else if (k === 'ArrowRight') change(it, function (i) { i.x += big ? 1 : 0.25; });
+    else if (k === 'ArrowUp' && e.altKey) change(it, function (i) { i.raise = (i.raise || 0) + (big ? 2 : 0.5); });
+    else if (k === 'ArrowDown' && e.altKey) change(it, function (i) { i.raise = Math.max(0, (i.raise || 0) - (big ? 2 : 0.5)); });
     else if (k === 'ArrowUp') change(it, function (i) { i.shelf -= 1; });
     else if (k === 'ArrowDown') change(it, function (i) { i.shelf += 1; });
     else if (k === '+' || k === '=') change(it, function (i) { i.reqW = Math.min(maxReqW(i), i.reqW + (big ? 2 : 0.5)); });
@@ -378,7 +387,7 @@
     change(it, function (i) {
       if (f === 'shelf') i.shelf = (parseInt(v, 10) || 1) - 1;
       else if (f === 'place') { i.place = v; }
-      else { var n = parseFloat(v); if (isFinite(n)) i[f] = f === 'reqW' ? Math.max(2, Math.min(maxReqW(i), n)) : n; }
+      else { var n = parseFloat(v); if (isFinite(n)) i[f] = f === 'reqW' ? Math.max(2, Math.min(maxReqW(i), n)) : f === 'raise' ? Math.max(0, n) : n; }
     });
     renderStage();
   }
@@ -426,6 +435,7 @@
           e.x = r2(it.x);
           e.w = r2(it.reqW);
           e.z = it.z;
+          if (it.raise) e.raise = r2(it.raise); else delete e.raise;
           var award = it.awardId && files.awards[it.awardId];
           var dflt = (award && award.place) || 'front';
           if (it.rows !== 2) {
@@ -438,7 +448,7 @@
       return JSON.stringify(out, null, 2) + '\n';
     });
   }
-  function sameAs(a, it) { return a && a.shelf === it.shelf && a.x === it.x && a.reqW === it.reqW && a.z === it.z && a.place === it.place; }
+  function sameAs(a, it) { return a && a.shelf === it.shelf && a.x === it.x && a.reqW === it.reqW && a.z === it.z && a.place === it.place && (a.raise || 0) === (it.raise || 0); }
 
   function download() {
     buildJson().then(function (json) {
