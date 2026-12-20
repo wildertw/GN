@@ -64,3 +64,34 @@ The default cabinet is a tall gray-wall case with short ledges alternating with 
 - Positions you pin belong to one cabinet. The default uses `data/lockers.json`; with
   `?cabinet=classic` the engine prefers `data/lockers.classic.json` (falls back to `lockers.json`),
   and the editor downloads under that name. `?edit=1&cabinet=classic` edits it.
+
+## Per-manager shelving (v2, work in progress: `?v2=1`)
+
+Add `?v2=1` to see a manager's own shelving; without it nothing changes. With `?edit=1&v2=1` the editor saves
+`data/layouts/<slug>.json` instead of `lockers.json`. A manager without a layout file looks exactly like the
+440 cabinet. `lockers.json` stays about WHAT a manager owns; the layout says WHERE it goes.
+
+Layout file fields (all % of the cabinet, 520 x 1120 frame):
+
+| Field | Meaning |
+|---|---|
+| `shelves` | `[{top, base, lip, left?, right?}]`: boards and ledges. Any count; the last one (base >= 95.5) is the floor. |
+| `hooks` | `[{x, y}]` wall hooks. A piece with `hook: n` hangs from hook n. |
+| `dividers` | `[{x, top, bottom}]` vertical boards. Pieces keep clear of them. |
+| `hang` | `{ "pointsLeader": {style: "ribbon"\|"medal", color, hooks: [0,1,2], w?} }`: those awards, oldest first, hang from the listed hooks as engine-drawn ribbons or medals with the year in the medallion. |
+| `autoShelves` | which shelf each automatic award type goes on (0-based). |
+| `items` | per piece, keyed as the editor lists them (`l<n>` = n-th entry in the manager's `lockers.json` list, `a-<type>-<year>` = automatic award): `shelf, x, w \| inches, z, place, rows, raise, rotate, lean ("left"\|"right"), hook, free, hide, pile`. |
+| `allowEmpty` | shelf indexes that may stand empty (otherwise an empty shelf is logged as a layout mistake). |
+
+Pieces: `rotate` tilts about the bottom centre (degrees, clockwise); `lean` is a tilt that rests against the wall,
+divider or shelf end on that side; `pile: [{custom, inches, rotate?, dx?}]` is a hand-stacked heap of different
+objects, bottom to top; `hide: true` drops a piece that a pile already contains; `free: true` ignores a position
+pinned in `lockers.json`. Piles are written in the JSON (the editor keeps them but does not edit them).
+
+Editor (v2): blue dot = move a shelf up or down, green dot = how far it reaches, grey = hook, orange = divider.
+Buttons add or remove shelves, hooks and dividers. A piece can be tilted (Tilt) and hung from a hook (Hook #).
+Dragging a hooked piece moves its hook. Everything is undoable.
+
+Asset tooling (`tools/trophy_assets.py`): `key` removes the magenta background and trims, `qa` checks size, alpha,
+margin, outline weight and shading against `docs/design-handoff/asset-manifest.csv`, `sheet` makes a contact sheet.
+Example pilot: `data/layouts/cody.json`.

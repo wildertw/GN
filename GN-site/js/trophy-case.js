@@ -1460,7 +1460,7 @@
         var images = {};
         items.forEach(function (it, i) { images[it.key] = imgs[i + 1]; if (it.pile) it.pile.forEach(function (c, j) { images[it.key + '#' + j] = pileImgs[it.key + '#' + j]; }); });
         placeItems(items, L, images, slug);
-        return { slug: slug, files: files, items: items, images: images, layout: L, cabinet: cab };
+        return { slug: slug, files: files, items: items, images: images, layout: L, cabinet: cab, lay: lay };
       });
     });
   }
@@ -1477,7 +1477,7 @@
         .sort(function (a, b) { return (a.year || 0) - (b.year || 0); })
         .forEach(function (it) {
           if (!hooks.length) return;
-          it.hookIdx = hooks.shift(); it.handPlaced = true; it.place = 'hang'; it.rows = 1;
+          it.hookIdx = hooks.shift(); it.autoHang = true; it.handPlaced = true; it.place = 'hang'; it.rows = 1;
           it.style = cfg.style === 'medal' ? 'medal' : 'ribbon';
           it.color = cfg.color || HANG_COLOR[type] || '#2f6fd6';
           it.plate = false; it.w = cfg.w || (it.style === 'medal' ? 7 : 5.5); it.wFixed = true;
@@ -1914,7 +1914,7 @@
     prepare: prepare, stageHtml: stageHtml, shelfGeom: shelfGeom, injectCss: injectCss, loadFiles: loadFiles,
     currentManagers: currentManagers, managerBySlug: managerBySlug, itemLabel: itemLabel, watchAnims: watchAnims,
     unwatchAnims: unwatchAnims, summary: summary, countsLine: countsLine, avatarHtml: avatarHtml, palette: palette, esc: esc,
-    lockersPath: lockersPath, classic: CLASSIC
+    lockersPath: lockersPath, classic: CLASSIC, v2: V2, kitSvg: kitSvg
   };
   if (EDIT_MODE) loadEditor().catch(function (e) { console.error('Trophy editor', e); });
   try { window.dispatchEvent(new Event('gn:trophycase-ready')); } catch (e) { /* old browsers */ }

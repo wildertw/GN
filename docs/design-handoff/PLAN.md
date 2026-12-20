@@ -81,7 +81,7 @@ Asset rules (used in every prompt below):
 - Longest side 1536 px, 8% empty margin, object fully inside the frame, no shadow on the ground, no cropping.
 - Outline: pure dark brown-black `#1b1208`. Thickness scales with real size so it looks the same weight in the
   cabinet: 0.35 inch of real-world thickness, which is about 6% of the longest side for a 6 inch item, 3% at 12 inches,
-  1.5% at 24 inches, 0.8% at 48 inches.
+  1.5% at 24 inches, 0.8% at 48 inches (never above 8% for tiny items).
 - Shading: two tones per color only (base plus one shadow tone on the lower right), one small highlight shape. No gradients, no texture, no noise.
 - Light from the upper left. Proportions slightly chunky and rounded, like a sticker.
 - No text, numbers, years or logos baked in, except where the manifest says the object has a printed word (for example a street sign). Years come from the engine.
