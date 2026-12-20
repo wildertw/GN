@@ -1435,6 +1435,7 @@
     return Promise.all([loadFiles(), whenDataReady(), V2 ? fetch('data/layouts/' + slug + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : null]).then(function (r) {
       var files = r[0], lay = r[2];
       var items = buildCabinet(slug, files);
+      applyArrangement(items, lay);
       applyHang(items, lay);
       var pileImgs = {};
       var pileJobs = [];
@@ -1481,6 +1482,35 @@
           it.color = cfg.color || HANG_COLOR[type] || '#2f6fd6';
           it.plate = false; it.w = cfg.w || (it.style === 'medal' ? 7 : 5.5); it.wFixed = true;
         });
+    });
+  }
+
+  // Per-manager arrangement (layout "items"): { "<item key>": { shelf, x, w | inches, rotate | lean, hook, place, rows, z, raise } }.
+  // Keys are the ones the editor shows: "l<n>" for the n-th entry of the manager's list in lockers.json,
+  // "a-<auto>-<year>" for an automatic award. This keeps lockers.json about WHAT a manager owns and the layout about WHERE it goes.
+  function applyArrangement(items, lay) {
+    if (!V2 || !lay || !lay.items) return;
+    for (var hi = items.length - 1; hi >= 0; hi--) if (lay.items[items[hi].key] && lay.items[items[hi].key].hide) items.splice(hi, 1);   // folded into a pile elsewhere
+    items.forEach(function (it) {
+      var o = lay.items[it.key];
+      if (!o) return;
+      if (Array.isArray(o.pile) && o.pile.length) {
+        it.pile = o.pile.map(function (c) { return { img: c.custom || c.img || '', inches: num(c.inches) || 8, rotate: c.rotate, dx: c.dx }; });
+        it.img = it.pile[0].img; it.inches = null; it.wFixed = false;
+      }
+      if (o.free) { it.shelf = undefined; it.x = undefined; }      // drop any position pinned in lockers.json
+      if (typeof o.shelf === 'number') it.shelf = o.shelf;
+      if (typeof o.x === 'number') it.x = o.x;
+      if (typeof o.w === 'number') { it.w = o.w; it.wFixed = true; it.inches = null; }
+      else if (typeof o.inches === 'number') { it.inches = o.inches; it.wFixed = false; }
+      if (o.place) it.place = normPlace(o.place);
+      if (o.rows) it.rows = o.rows === 2 ? 2 : 1;
+      if (typeof o.z === 'number') it.z = o.z;
+      if (typeof o.raise === 'number') it.raise = Math.max(0, o.raise);
+      if (o.rotate != null) it.rot = num(o.rotate);
+      if (o.lean === 'left' || o.lean === 'right') { if (o.rotate == null) it.rot = o.lean === 'right' ? 10 : -10; it.hug = o.lean; }
+      if (typeof o.hook === 'number') it.hookIdx = o.hook;
+      it.handPlaced = (typeof it.shelf === 'number' && typeof it.x === 'number') || it.hookIdx != null;
     });
   }
 
