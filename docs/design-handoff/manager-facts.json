@@ -1,0 +1,890 @@
+{
+  "potter": {
+    "name": "Mark Potter",
+    "autoAwards": {
+      "champion": {
+        "count": 5,
+        "years": [
+          2009,
+          2013,
+          2014,
+          2015,
+          2024
+        ]
+      },
+      "runnerUp": {
+        "count": 1,
+        "years": [
+          2011
+        ]
+      },
+      "third": {
+        "count": 3,
+        "years": [
+          2020,
+          2021,
+          2025
+        ]
+      },
+      "lastPlace": {
+        "count": 1,
+        "years": [
+          2022
+        ]
+      },
+      "regSeasonBest": {
+        "count": 1,
+        "years": [
+          2014
+        ]
+      },
+      "pointsLeader": {
+        "count": 2,
+        "years": [
+          2014,
+          2015
+        ]
+      },
+      "weeklyHigh": {
+        "count": 1,
+        "years": [],
+        "weeklyHighCount": 25
+      }
+    },
+    "personalItems": [
+      {
+        "label": "\"2013–2015 Three-Peat\" Championship Banner",
+        "inches": 18
+      },
+      {
+        "label": "Three-Time \"Ricky Bobby\" Silver Ribbon",
+        "inches": 3
+      },
+      {
+        "label": "Gold Pacifier (\"Po(u)tter's Pout Cup\")",
+        "inches": 5
+      },
+      {
+        "label": "George Strait poster",
+        "inches": 18
+      },
+      {
+        "label": "AirPods",
+        "inches": 3
+      },
+      {
+        "label": "DVD stack: Joe Dirt, Rounders, Zoolander, Get Rich or Die Tryin', Dodgeball",
+        "inches": 8
+      },
+      {
+        "label": "Four Loko cans (a couple)",
+        "inches": 2.6
+      },
+      {
+        "label": "MADDUX #31",
+        "inches": null
+      },
+      {
+        "label": "DVD player + TV",
+        "inches": null
+      }
+    ]
+  },
+  "trey": {
+    "name": "Trey Wilder",
+    "autoAwards": {
+      "champion": {
+        "count": 2,
+        "years": [
+          2010,
+          2011
+        ]
+      },
+      "third": {
+        "count": 4,
+        "years": [
+          2009,
+          2012,
+          2018,
+          2024
+        ]
+      },
+      "lastPlace": {
+        "count": 1,
+        "years": [
+          2016
+        ]
+      },
+      "runnerUp": {
+        "count": 2,
+        "years": [
+          2019,
+          2021
+        ]
+      },
+      "regSeasonBest": {
+        "count": 4,
+        "years": [
+          2009,
+          2010,
+          2011,
+          2024
+        ]
+      },
+      "pointsLeader": {
+        "count": 2,
+        "years": [
+          2009,
+          2010
+        ]
+      },
+      "weeklyHigh": {
+        "count": 1,
+        "years": [],
+        "weeklyHighCount": 32
+      }
+    },
+    "personalItems": [
+      {
+        "label": "Commissioner's Gavel & Laminated Rulebook",
+        "inches": 11
+      },
+      {
+        "label": "\"Papa John's Commissioner of the Week\" Ballot Box (1 Vote)",
+        "inches": 11
+      },
+      {
+        "label": "Framed Photo of Goat the Dog (Top-Rope Edition)",
+        "inches": 10
+      },
+      {
+        "label": "Boston Red Sox pennant",
+        "inches": 30
+      },
+      {
+        "label": "WINSTON #5",
+        "inches": null
+      },
+      {
+        "label": "BRYANT #24",
+        "inches": null
+      },
+      {
+        "label": "Laptop",
+        "inches": 14
+      }
+    ]
+  },
+  "taylor": {
+    "name": "Taylor Hardee",
+    "autoAwards": {
+      "runnerUp": {
+        "count": 2,
+        "years": [
+          2009,
+          2024
+        ]
+      },
+      "third": {
+        "count": 5,
+        "years": [
+          2010,
+          2013,
+          2016,
+          2017,
+          2022
+        ]
+      },
+      "champion": {
+        "count": 2,
+        "years": [
+          2012,
+          2019
+        ]
+      },
+      "lastPlace": {
+        "count": 1,
+        "years": [
+          2020
+        ]
+      },
+      "regSeasonBest": {
+        "count": 2,
+        "years": [
+          2013,
+          2019
+        ]
+      },
+      "pointsLeader": {
+        "count": 2,
+        "years": [
+          2013,
+          2019
+        ]
+      },
+      "weeklyHigh": {
+        "count": 1,
+        "years": [],
+        "weeklyHighCount": 23
+      }
+    },
+    "personalItems": [
+      {
+        "label": "Mini Bowflex Machine",
+        "inches": 12
+      },
+      {
+        "label": "Street Sign Reading \"REX'S STREET\" (Lewis St.)",
+        "inches": 12
+      },
+      {
+        "label": "T-Rex Figurine Holding a Championship Ring",
+        "inches": 4
+      },
+      {
+        "label": "Dumbbells",
+        "inches": 10
+      },
+      {
+        "label": "Whistle",
+        "inches": 4
+      },
+      {
+        "label": "Apple",
+        "inches": 3
+      },
+      {
+        "label": "Evan Williams Green Label bottle",
+        "inches": 4
+      },
+      {
+        "label": "Natural Light cans",
+        "inches": 2.6
+      },
+      {
+        "label": "Steve Smith Panthers bobblehead",
+        "inches": 4
+      },
+      {
+        "label": "Cactus",
+        "inches": 6
+      },
+      {
+        "label": "Protein powder tub",
+        "inches": 7
+      },
+      {
+        "label": "Pack of frozen tilapia",
+        "inches": 10
+      },
+      {
+        "label": "SMITH #5",
+        "inches": null
+      },
+      {
+        "label": "TV: workout infomercial",
+        "inches": 13
+      }
+    ]
+  },
+  "waivers": {
+    "name": "Michael Waivers",
+    "autoAwards": {
+      "third": {
+        "count": 2,
+        "years": [
+          2011,
+          2015
+        ]
+      },
+      "runnerUp": {
+        "count": 3,
+        "years": [
+          2012,
+          2013,
+          2020
+        ]
+      },
+      "champion": {
+        "count": 1,
+        "years": [
+          2022
+        ]
+      },
+      "pointsLeader": {
+        "count": 2,
+        "years": [
+          2011,
+          2022
+        ]
+      },
+      "regSeasonBest": {
+        "count": 3,
+        "years": [
+          2015,
+          2020,
+          2022
+        ]
+      },
+      "weeklyHigh": {
+        "count": 1,
+        "years": [],
+        "weeklyHighCount": 20
+      }
+    },
+    "personalItems": [
+      {
+        "label": "Boarding Pass (\"Secretary of Early Flights\")",
+        "inches": 8.5
+      },
+      {
+        "label": "Clipped \"Team Name Rankings\" Clipboard",
+        "inches": 9
+      },
+      {
+        "label": "Darth Waivers Helmet",
+        "inches": 10
+      },
+      {
+        "label": "Video game controllers",
+        "inches": 6
+      },
+      {
+        "label": "Miller Lite cans",
+        "inches": 2.6
+      },
+      {
+        "label": "Camel cigarettes pack",
+        "inches": 3
+      },
+      {
+        "label": "Books",
+        "inches": 9
+      },
+      {
+        "label": "BIC lighter",
+        "inches": 1.2
+      },
+      {
+        "label": "Carolina Panthers pennant",
+        "inches": 30
+      },
+      {
+        "label": "ECU sticker",
+        "inches": 5
+      },
+      {
+        "label": "ROSE #1",
+        "inches": null
+      },
+      {
+        "label": "Computer",
+        "inches": 15
+      }
+    ]
+  },
+  "twood": {
+    "name": "T Wood",
+    "autoAwards": {
+      "lastPlace": {
+        "count": 1,
+        "years": [
+          2009
+        ]
+      },
+      "runnerUp": {
+        "count": 2,
+        "years": [
+          2010,
+          2017
+        ]
+      },
+      "champion": {
+        "count": 1,
+        "years": [
+          2018
+        ]
+      },
+      "third": {
+        "count": 1,
+        "years": [
+          2019
+        ]
+      },
+      "regSeasonBest": {
+        "count": 1,
+        "years": [
+          2012
+        ]
+      },
+      "pointsLeader": {
+        "count": 3,
+        "years": [
+          2012,
+          2017,
+          2018
+        ]
+      },
+      "weeklyHigh": {
+        "count": 1,
+        "years": [],
+        "weeklyHighCount": 27
+      }
+    },
+    "personalItems": [
+      {
+        "label": "Cereal Bowl with Built-In Straw Spoon",
+        "inches": 7
+      },
+      {
+        "label": "NCAA Football 14 Controller (\"He's Leaving, Pot!\")",
+        "inches": 6
+      },
+      {
+        "label": "\"TAYLOR #1\" Gold Belt (169–57.6)",
+        "inches": 30
+      },
+      {
+        "label": "NCAA Football video game collection",
+        "inches": 7.5
+      },
+      {
+        "label": "Budweiser cans",
+        "inches": 2.6
+      },
+      {
+        "label": "Crown Royal bottle",
+        "inches": 5
+      },
+      {
+        "label": "Coloring books",
+        "inches": 11
+      },
+      {
+        "label": "Surge protector",
+        "inches": 10
+      },
+      {
+        "label": "ECU pennant",
+        "inches": 30
+      },
+      {
+        "label": "URLACHER #54",
+        "inches": null
+      },
+      {
+        "label": "Lava lamp",
+        "inches": 4.5
+      }
+    ]
+  },
+  "shain": {
+    "name": "Shain Collins",
+    "autoAwards": {
+      "lastPlace": {
+        "count": 3,
+        "years": [
+          2012,
+          2017,
+          2024
+        ]
+      },
+      "runnerUp": {
+        "count": 2,
+        "years": [
+          2015,
+          2016
+        ]
+      },
+      "third": {
+        "count": 1,
+        "years": [
+          2023
+        ]
+      },
+      "regSeasonBest": {
+        "count": 1,
+        "years": [
+          2023
+        ]
+      },
+      "pointsLeader": {
+        "count": 1,
+        "years": [
+          2023
+        ]
+      },
+      "weeklyHigh": {
+        "count": 1,
+        "years": [],
+        "weeklyHighCount": 25
+      }
+    },
+    "personalItems": [
+      {
+        "label": "Monogrammed \"S.Coll\" Fedora",
+        "inches": 13
+      },
+      {
+        "label": "Kermit the Frog Hand Puppet",
+        "inches": 10
+      },
+      {
+        "label": "Miniature Potty Putter & 2025 Caddy Bib",
+        "inches": 12
+      },
+      {
+        "label": "NC State pennant",
+        "inches": 30
+      },
+      {
+        "label": "Basketball",
+        "inches": 9.5
+      },
+      {
+        "label": "Craft beer bottles",
+        "inches": 2.7
+      },
+      {
+        "label": "NEWTON #1",
+        "inches": null
+      },
+      {
+        "label": "Lava lamp",
+        "inches": 4.5
+      }
+    ]
+  },
+  "hudson": {
+    "name": "Josh Hudson",
+    "autoAwards": {
+      "runnerUp": {
+        "count": 2,
+        "years": [
+          2014,
+          2025
+        ]
+      },
+      "lastPlace": {
+        "count": 3,
+        "years": [
+          2018,
+          2019,
+          2021
+        ]
+      },
+      "pointsLeader": {
+        "count": 1,
+        "years": [
+          2024
+        ]
+      },
+      "weeklyHigh": {
+        "count": 1,
+        "years": [],
+        "weeklyHighCount": 17
+      }
+    },
+    "personalItems": [
+      {
+        "label": "Ouija Board (\"The Séance Award — 10 Ruled-Out Starters\")",
+        "inches": 20
+      },
+      {
+        "label": "Four-Time Maddy \"Hall of Shame\" Picture Frame",
+        "inches": 10
+      },
+      {
+        "label": "Flint Tropics \"100 Wins\" Pennant",
+        "inches": 30
+      },
+      {
+        "label": "Curious George doll",
+        "inches": 10
+      },
+      {
+        "label": "Boston Red Sox pennant",
+        "inches": 30
+      },
+      {
+        "label": "Mini Redskins helmet",
+        "inches": 6
+      },
+      {
+        "label": "Books",
+        "inches": 9
+      },
+      {
+        "label": "Golf driver",
+        "inches": 8
+      },
+      {
+        "label": "Golf balls",
+        "inches": 1.7
+      },
+      {
+        "label": "Mini baseball bat",
+        "inches": 2.6
+      },
+      {
+        "label": "Baseball",
+        "inches": 2.9
+      },
+      {
+        "label": "PAIGE #5",
+        "inches": null
+      },
+      {
+        "label": "Hot dog neon sign",
+        "inches": 20
+      }
+    ]
+  },
+  "galt": {
+    "name": "Lee Galt",
+    "autoAwards": {
+      "third": {
+        "count": 1,
+        "years": [
+          2014
+        ]
+      },
+      "runnerUp": {
+        "count": 3,
+        "years": [
+          2018,
+          2022,
+          2023
+        ]
+      },
+      "lastPlace": {
+        "count": 1,
+        "years": [
+          2025
+        ]
+      },
+      "regSeasonBest": {
+        "count": 1,
+        "years": [
+          2018
+        ]
+      },
+      "pointsLeader": {
+        "count": 1,
+        "years": [
+          2021
+        ]
+      },
+      "weeklyHigh": {
+        "count": 1,
+        "years": [],
+        "weeklyHighCount": 22
+      }
+    },
+    "personalItems": [
+      {
+        "label": "Mullet Comb (\"Business / Party\")",
+        "inches": 9
+      },
+      {
+        "label": "Framed Harbaugh Brothers \"Wanted\" Poster",
+        "inches": 18
+      },
+      {
+        "label": "Acoustic Guitar & \"Griddy\" Sneakers",
+        "inches": 12
+      },
+      {
+        "label": "Golf putter",
+        "inches": 9
+      },
+      {
+        "label": "Golf tees",
+        "inches": 1.4
+      },
+      {
+        "label": "Bright green LeBron 14s",
+        "inches": 13
+      },
+      {
+        "label": "Plants",
+        "inches": 7
+      },
+      {
+        "label": "SELLERS #16",
+        "inches": null
+      },
+      {
+        "label": "Chainsaw",
+        "inches": 24
+      }
+    ]
+  },
+  "ian": {
+    "name": "Ian Baro",
+    "autoAwards": {
+      "lastPlace": {
+        "count": 1,
+        "years": [
+          2014
+        ]
+      },
+      "champion": {
+        "count": 4,
+        "years": [
+          2017,
+          2020,
+          2021,
+          2023
+        ]
+      },
+      "regSeasonBest": {
+        "count": 2,
+        "years": [
+          2017,
+          2021
+        ]
+      },
+      "weeklyHigh": {
+        "count": 1,
+        "years": [],
+        "weeklyHighCount": 11
+      }
+    },
+    "personalItems": [
+      {
+        "label": "Coach's Whistle & Clipboard (\"Baro Wild Wings\")",
+        "inches": 9
+      },
+      {
+        "label": "Miniature Toy Hammer (\"If I Had a Hammer\")",
+        "inches": 6
+      },
+      {
+        "label": "Fred Flintstone Club & Leopard Tunic",
+        "inches": 12
+      },
+      {
+        "label": "Hard hat",
+        "inches": 11
+      },
+      {
+        "label": "Tito's bottle",
+        "inches": 3.5
+      },
+      {
+        "label": "Natural Light cans",
+        "inches": 2.6
+      },
+      {
+        "label": "Cooking tongs",
+        "inches": 4
+      },
+      {
+        "label": "Chef apron",
+        "inches": 20
+      },
+      {
+        "label": "Plants",
+        "inches": 8
+      },
+      {
+        "label": "Whiskey bottle",
+        "inches": 4.5
+      },
+      {
+        "label": "REDICK #4",
+        "inches": null
+      },
+      {
+        "label": "Sizzling grill",
+        "inches": 16
+      }
+    ]
+  },
+  "cody": {
+    "name": "Cody Clodfelter",
+    "autoAwards": {
+      "lastPlace": {
+        "count": 2,
+        "years": [
+          2015,
+          2023
+        ]
+      },
+      "champion": {
+        "count": 2,
+        "years": [
+          2016,
+          2025
+        ]
+      },
+      "regSeasonBest": {
+        "count": 2,
+        "years": [
+          2016,
+          2025
+        ]
+      },
+      "pointsLeader": {
+        "count": 3,
+        "years": [
+          2016,
+          2020,
+          2025
+        ]
+      },
+      "weeklyHigh": {
+        "count": 1,
+        "years": [],
+        "weeklyHighCount": 13
+      }
+    },
+    "personalItems": [
+      {
+        "label": "Pocket Hair Comb & Wraparound Shades",
+        "inches": 6
+      },
+      {
+        "label": "2024 Inaugural Caddy Bib (\"Caddy #1\")",
+        "inches": 12
+      },
+      {
+        "label": "Shotgun",
+        "inches": 48
+      },
+      {
+        "label": "Shotgun shells",
+        "inches": 1.3
+      },
+      {
+        "label": "Pool cue",
+        "inches": 40
+      },
+      {
+        "label": "Pool balls",
+        "inches": 2.25
+      },
+      {
+        "label": "Atlanta Braves pennant",
+        "inches": 30
+      },
+      {
+        "label": "Brown-paper magazine stack (censored)",
+        "inches": 8
+      },
+      {
+        "label": "Cheerleader megaphone",
+        "inches": 10
+      },
+      {
+        "label": "HARDY #2",
+        "inches": null
+      },
+      {
+        "label": "Record player (beach music 45)",
+        "inches": 11
+      }
+    ]
+  }
+}
