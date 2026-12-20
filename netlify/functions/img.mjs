@@ -16,6 +16,7 @@ const SHEET_ID = '1Ocy-T5q_4vBebcP7xmrymC1pEQ_D9O9vhzb-mntfpYw';
 const TAB_NAMES = ['PlayersList', 'Players List', 'PLAYERSLIST'];
 
 const ALLOWLIST_TTL_MS = 5 * 60 * 1000;
+const RELOAD_MIN_MS = 20 * 1000;
 const FETCH_TIMEOUT_MS = 10000;
 const MAX_BYTES = 8 * 1024 * 1024;
 
@@ -60,8 +61,8 @@ async function loadAllowed() {
   throw new Error('Could not read the PlayersList tab');
 }
 
-async function getAllowed() {
-  if (allowed && Date.now() - allowedAt < ALLOWLIST_TTL_MS) return allowed;
+async function getAllowed(force) {
+  if (!force && allowed && Date.now() - allowedAt < ALLOWLIST_TTL_MS) return allowed;
   if (!allowedLoading) {
     allowedLoading = loadAllowed()
       .then((set) => { allowed = set; allowedAt = Date.now(); return set; })
@@ -115,6 +116,11 @@ export default async (req) => {
       status: 502,
       headers: { 'Cache-Control': 'no-store' },
     });
+  }
+  // A URL just pasted into the sheet won't be in a list read minutes ago:
+  // re-read the sheet once (at most every 20 seconds) before refusing it.
+  if (!list.has(target.trim()) && Date.now() - allowedAt > RELOAD_MIN_MS) {
+    try { list = await getAllowed(true); } catch (_) { /* keep the list we have */ }
   }
   if (!list.has(target.trim())) return fail(404, 'Not a known player picture');
 

@@ -56,6 +56,9 @@ const TABS = {
     // Fall back to the tab's fixed layout: B is the player, D the NFL team,
     // J the picture URL.
     byPosition: { B: 'Player', D: 'Team', J: 'PictureURL' },
+    // Picture edits should show up quickly, and this tab is small enough to
+    // fetch from Google on a visitor's clock now and then.
+    cdnCache: 'public, durable, s-maxage=60, stale-while-revalidate=120',
   },
 };
 
@@ -147,7 +150,8 @@ export default async (req, context) => {
         'Cache-Control': 'public, max-age=60',
         // Netlify's CDN keeps it fresh for 5 minutes, then keeps serving the
         // cached copy for up to a week while it refreshes in the background.
-        'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=300, stale-while-revalidate=604800',
+        // Tabs can ask for a shorter window with `cdnCache`.
+        'Netlify-CDN-Cache-Control': def.cdnCache || 'public, durable, s-maxage=300, stale-while-revalidate=604800',
       },
     });
   } catch (err) {
