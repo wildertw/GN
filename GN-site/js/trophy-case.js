@@ -30,14 +30,19 @@
   // cabinet.png exists, so shelves can be lined up with the real art there.
   var DEFAULT_LAYOUT = {
     aspect: 0.8,                       // width / height (PNG: read from the image)
-    inner: { left: 8, right: 92 },     // usable shelf span, % of width
-    gap: 1.5,                          // space between items, % of width
-    shelves: [                         // % of height: top = ceiling, base = shelf surface
-      { top: 8.0, base: 23.8 },
-      { top: 25.2, base: 41.0 },
-      { top: 42.4, base: 58.2 },
-      { top: 59.6, base: 75.4 },
-      { top: 76.8, base: 92.6 }
+    inner: { left: 6.5, right: 93.5 }, // usable shelf span, % of width
+    gap: 1.2,                          // space between hand-placed items, % of width
+    overlap: 0.15,                     // automatic trophies may tuck under each other this much
+    minScale: 0.7,                     // ...and shrink this far before spilling to another shelf
+    backScale: 0.85,                   // back-row items: size, and how far up the shelf they sit
+    backRaise: 3,
+    hangDrop: 0.75,                    // a hanging item may use this share of the space below the lip
+    shelves: [                         // % of height: top = ceiling, base = shelf surface,
+      { top: 8.0, base: 23.0, lip: 25.2 },   // lip = bottom edge of the shelf's front lip
+      { top: 25.2, base: 40.2, lip: 42.4 },
+      { top: 42.4, base: 57.4, lip: 59.6 },
+      { top: 59.6, base: 74.6, lip: 76.8 },
+      { top: 76.8, base: 91.8, lip: 94.0 }
     ],
     namePlate: { left: 37.5, top: 2.2, width: 25, height: 3.4 },
     // Where the blank year plate sits on an award, % of the award's own box.
@@ -87,17 +92,20 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">' +
       '<defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#5b3419"/><stop offset=".5" stop-color="#7a4823"/><stop offset="1" stop-color="#5b3419"/></linearGradient>' +
       '<radialGradient id="l" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#2f6b46"/><stop offset="1" stop-color="#0d2a1a"/></radialGradient>' +
+      '<linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07440"/><stop offset="1" stop-color="#7d4a22"/></linearGradient>' +
       '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
       '<rect x="5" y="5" width="790" height="990" rx="18" fill="url(#w)" stroke="#1b1208" stroke-width="10"/>' +
-      '<rect x="50" y="80" width="700" height="860" fill="#0d2a1a" stroke="#1b1208" stroke-width="6"/>' +
+      '<rect x="40" y="80" width="720" height="860" fill="#0d2a1a" stroke="#1b1208" stroke-width="6"/>' +
       [80, 252, 424, 596, 768].map(function (t) {
-        return '<rect x="53" y="' + t + '" width="694" height="158" fill="url(#l)"/>' +
-          '<rect x="44" y="' + (t + 158) + '" width="712" height="16" fill="#9a6535" stroke="#1b1208" stroke-width="5"/>' +
-          '<rect x="47" y="' + (t + 160) + '" width="706" height="4" fill="#c38a52"/>';
+        var b = t + 150;                         // shelf surface; front lip runs b .. b+22
+        return '<rect x="43" y="' + t + '" width="714" height="150" fill="url(#l)"/>' +
+          '<polygon points="43,' + (b - 8) + ' 757,' + (b - 8) + ' 766,' + b + ' 34,' + b + '" fill="#c38a52" stroke="#1b1208" stroke-width="3"/>' +
+          '<rect x="34" y="' + b + '" width="732" height="22" rx="2" fill="url(#p)" stroke="#1b1208" stroke-width="5"/>' +
+          '<rect x="38" y="' + (b + 3) + '" width="724" height="3" fill="#d9a06a" opacity=".8"/>';
       }).join('') +
       '<rect x="295" y="18" width="210" height="40" rx="6" fill="#c9a24a" stroke="#1b1208" stroke-width="5"/>' +
-      '<polygon points="60,85 230,85 60,520" fill="url(#g)"/><polygon points="560,85 740,85 740,700 690,700" fill="url(#g)" opacity=".6"/>' +
-      '<rect x="20" y="960" width="40" height="30" fill="#3d2311"/><rect x="740" y="960" width="40" height="30" fill="#3d2311"/>' +
+      '<polygon points="50,85 220,85 50,520" fill="url(#g)"/><polygon points="570,85 750,85 750,700 700,700" fill="url(#g)" opacity=".6"/>' +
+      '<rect x="20" y="962" width="40" height="28" fill="#3d2311"/><rect x="740" y="962" width="40" height="28" fill="#3d2311"/>' +
       '</svg>',
     champion: cupSvg('#F2C14E', '#C8932B'),
     'runner-up': cupSvg('#D3D8DF', '#8E96A3'),
@@ -166,6 +174,28 @@
       '<g transform="rotate(-28 110 60)"><rect x="96" y="54" width="96" height="14" rx="6" fill="#9a6535" ' + OL + '/>' +
       '<rect x="60" y="24" width="44" height="72" rx="8" fill="#7a4823" ' + OL + '/>' +
       '<rect x="56" y="34" width="52" height="10" fill="#c9a24a" stroke="#1b1208" stroke-width="3"/><rect x="56" y="76" width="52" height="10" fill="#c9a24a" stroke="#1b1208" stroke-width="3"/></g></svg>',
+    jersey:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 280">' +
+      '<rect x="6" y="6" width="168" height="268" rx="6" fill="#3d2311" ' + OL + '/>' +
+      '<rect x="20" y="20" width="140" height="240" fill="#e9edf1" stroke="#1b1208" stroke-width="4"/>' +
+      '<path d="M62 46 L40 58 L28 100 L48 108 L52 92 L52 232 L128 232 L128 92 L132 108 L152 100 L140 58 L118 46 C110 60 70 60 62 46 Z" fill="#005A2B" ' + OL + '/>' +
+      '<path d="M66 46 C74 56 106 56 114 46" fill="none" stroke="#EDEDEE" stroke-width="5"/>' +
+      '<text x="90" y="168" font-family="Oswald,Impact,sans-serif" font-size="64" font-weight="700" text-anchor="middle" fill="#EDEDEE" stroke="#1b1208" stroke-width="2">09</text></svg>',
+    banner:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 280">' +
+      '<rect x="6" y="6" width="128" height="12" rx="4" fill="#9a6535" stroke="#1b1208" stroke-width="5"/>' +
+      '<path d="M16 18 H124 V250 L70 222 L16 250 Z" fill="#005A2B" ' + OL + '/>' +
+      '<path d="M70 70 l9 19 21 2-16 14 5 21-19-11-19 11 5-21-16-14 21-2z" fill="#F2C14E" stroke="#1b1208" stroke-width="3"/>' +
+      '<rect x="34" y="150" width="72" height="10" fill="#EDEDEE"/><rect x="34" y="170" width="72" height="10" fill="#EDEDEE"/></svg>',
+    can:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 110">' +
+      '<rect x="6" y="8" width="48" height="96" rx="8" fill="#c0392b" stroke="#1b1208" stroke-width="5"/>' +
+      '<rect x="6" y="8" width="48" height="12" rx="5" fill="#d3d8df" stroke="#1b1208" stroke-width="4"/>' +
+      '<rect x="14" y="40" width="32" height="34" rx="3" fill="#EDEDEE"/><rect x="40" y="24" width="7" height="74" fill="#fff" opacity=".25"/></svg>',
+    book:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 150">' +
+      '<rect x="5" y="5" width="34" height="140" rx="3" fill="#0B6836" stroke="#1b1208" stroke-width="5"/>' +
+      '<rect x="5" y="24" width="34" height="6" fill="#F2C14E"/><rect x="5" y="118" width="34" height="6" fill="#F2C14E"/></svg>',
     generic:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200">' +
       '<rect x="26" y="20" width="108" height="130" rx="8" fill="#7a4823" ' + OL + '/>' +
@@ -198,6 +228,10 @@
     var keys = Object.keys(PLACEHOLDERS);
     for (var i = 0; i < keys.length; i++) {
       if (keys[i] !== 'cabinet' && stem.indexOf(keys[i]) !== -1) return PLACEHOLDERS[keys[i]];
+    }
+    var alias = { poster: 'frame', photo: 'frame', pennant: 'banner', beer: 'can', ribbon: 'medal-qb', medal: 'medal-qb' };
+    for (var a in alias) {
+      if (stem.indexOf(a) !== -1) return PLACEHOLDERS[alias[a]];
     }
     return PLACEHOLDERS.generic;
   }
@@ -261,11 +295,17 @@
       .then(function (r) { if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); })
       .catch(function (err) { console.warn('Trophy case: ' + path + ' not loaded.', err); return fallback; });
   }
+  // ?lockers=demo loads data/lockers.demo.json instead, to try layouts without
+  // touching the real file.
+  function lockersPath() {
+    var m = /[?&]lockers=([a-z0-9-]+)/.exec(location.search || '');
+    return m ? 'data/lockers.' + m[1] + '.json' : 'data/lockers.json';
+  }
   function loadFiles() {
     if (!filesPromise) {
       filesPromise = Promise.all([
         getJson('data/awards.json', []),
-        getJson('data/lockers.json', {}),
+        getJson(lockersPath(), {}),
         getJson('data/cabinet.json', {})
       ]).then(function (r) {
         var byId = {}, byAuto = {};
@@ -322,7 +362,9 @@
     ['inner', 'namePlate'].forEach(function (k) { if (over[k]) L[k] = Object.assign({}, L[k], over[k]); });
     if (over.namePlate === null) L.namePlate = null;   // the art has no name plaque
     if (Array.isArray(over.shelves) && over.shelves.length) L.shelves = over.shelves;
-    if (typeof over.gap === 'number') L.gap = over.gap;
+    ['gap', 'overlap', 'minScale', 'backScale', 'backRaise', 'hangDrop'].forEach(function (k) {
+      if (typeof over[k] === 'number') L[k] = over[k];
+    });
     if (over.plates) L.plates = Object.assign({}, L.plates, over.plates);
     L.aspect = cabinetImg.real ? cabinetImg.aspect : (over.aspect || L.aspect);
     return L;
@@ -451,6 +493,13 @@
   // ---------------------------------------------------------------------------
   // Building one cabinet: items, sizes, positions
   // ---------------------------------------------------------------------------
+  // Each item ends up with:
+  //   place  'front' (stands on the shelf), 'back' (second row, smaller, behind),
+  //          'hang' (hangs from the shelf's front lip over the shelf below)
+  //   rows   1, or 2 for jerseys/banners/posters that span two shelves
+  //   stack  n copies drawn as a tight cluster in one slot (books, cans, ribbons)
+  function normPlace(p) { return p === 'back' || p === 'hang' ? p : 'front'; }
+
   function buildCabinet(slug, files) {
     var autos = (computeAutoAwards()[slug] || []).slice();
     var locker = (files.lockers && files.lockers[slug] && files.lockers[slug].items) || [];
@@ -469,6 +518,8 @@
         claimed[ck] = true;
         earned = autos.filter(function (a) { return a.auto + '|' + (a.auto === 'weeklyHigh' ? '' : a.year) === ck; })[0] || null;
       }
+      var place = normPlace(it.place || (award && award.place));
+      var rows = (it.rows || (award && award.rows)) === 2 ? 2 : 1;
       items.push({
         key: 'l' + i,
         awardId: award ? award.id : null,
@@ -479,8 +530,11 @@
         story: it.story || (earned && earned.story) || '',
         link: it.link || '',
         plate: !!(award && award.plate && year),
+        place: rows === 2 ? 'front' : place, rows: rows,
+        stack: Math.max(1, Math.min(12, parseInt(it.stack, 10) || 1)),
         shelf: it.shelf, x: it.x, w: it.w || (award && award.defaultWidth) || 12, z: it.z,
-        placed: typeof it.shelf === 'number' && typeof it.x === 'number'
+        handPlaced: typeof it.shelf === 'number' && typeof it.x === 'number',
+        placed: false
       });
     });
 
@@ -497,6 +551,7 @@
         year: a.year, count: a.count || null,
         story: a.story, link: '',
         plate: !!(award && award.plate && a.year),
+        place: 'front', rows: 1, stack: 1,
         w: (award && award.defaultWidth) || 12,
         placed: false
       });
@@ -504,47 +559,132 @@
     return items;
   }
 
+  // Layout of n copies in one slot: rows of copies that overlap sideways,
+  // each row above offset by half a step, like a pile of cans.
+  // Returns the cluster's aspect ratio and each copy's box in % of the slot.
+  function stackLayout(n, ar) {
+    var rowsN = n <= 3 ? 1 : (n <= 8 ? 2 : 3);
+    var cols = Math.ceil(n / rowsN);
+    var step = 0.68, lift = 0.78, cw = 1, ch = 1 / ar;
+    var W = cw * (1 + (cols - 1) * step) + (rowsN > 1 ? cw * step / 2 : 0);
+    var H = ch * (1 + (rowsN - 1) * lift);
+    var copies = [], left = n;
+    for (var r = 0; r < rowsN && left > 0; r++) {
+      var count = Math.min(cols - (r > 0 && cols > 1 ? r % 2 : 0), left);
+      var off = (r % 2 ? cw * step / 2 : 0) + (cols - (r % 2 ? 1 : 0) - count) * cw * step / 2;
+      for (var c = 0; c < count; c++) {
+        copies.push({ left: (off + c * cw * step) / W * 100, bottom: (r * ch * lift) / H * 100, w: cw / W * 100, h: ch / H * 100 });
+      }
+      left -= count;
+    }
+    return { aspect: W / H, copies: copies };
+  }
+
   // Fits item sizes to the shelves and gives the unplaced ones a spot.
-  function placeItems(items, L, images) {
+  function placeItems(items, L, images, slug) {
     var nS = L.shelves.length;
-    var clear = function (s) { var sh = L.shelves[s]; return sh.base - sh.top; };
-    // Height in % of cabinet height for a width in % of cabinet width.
-    var hOf = function (w, ar) { return (w / ar) * L.aspect; };
+    var SH = L.shelves;
+    var lipOf = function (s) { return SH[s].lip != null ? SH[s].lip : (s < nS - 1 ? SH[s + 1].top : SH[s].base + 2); };
+    var clampShelf = function (it) {
+      var maxS = it.rows === 2 || it.place === 'hang' ? nS - 2 : nS - 1;
+      it.shelf = Math.max(0, Math.min(Math.max(0, maxS), it.shelf));
+    };
+    // Room above (or below, for hanging) an item, in % of cabinet height.
+    var clearFor = function (it, s) {
+      if (it.place === 'hang') return (s < nS - 1 ? SH[s + 1].base - lipOf(s) : 100 - lipOf(s)) * L.hangDrop;
+      if (it.rows === 2 && s < nS - 1) return SH[s + 1].base - SH[s].top;
+      return SH[s].base - SH[s].top - (it.place === 'back' ? L.backRaise : 0);
+    };
+    items.forEach(function (it) {
+      var ar = (images[it.key] && images[it.key].aspect) || 1;
+      if (it.stack > 1) { it.stackLayout = stackLayout(it.stack, ar); ar = it.stackLayout.aspect; }
+      it.ar = ar;
+      if (it.place === 'back') it.w *= L.backScale;
+      it.baseW = it.w;
+    });
     var fit = function (it, s) {
-      var ar = images[it.key].aspect || 1;
-      var maxW = clear(s) * 0.96 * ar / L.aspect;
+      var maxW = clearFor(it, s) * 0.97 * it.ar / L.aspect;
       if (it.w > maxW) it.w = maxW;
-      it.h = hOf(it.w, ar);
+      it.h = (it.w / it.ar) * L.aspect;
     };
 
-    var occupied = [];
-    for (var s = 0; s < nS; s++) occupied.push([]);
-    items.forEach(function (it) {
-      if (!it.placed) return;
-      it.shelf = Math.max(0, Math.min(nS - 1, it.shelf));
-      fit(it, it.shelf);
-      occupied[it.shelf].push([it.x, it.x + it.w]);
-    });
+    // Occupied spans per lane and shelf: [x0, x1, auto?]
+    var occ = { front: [], back: [], hang: [] };
+    for (var s = 0; s < nS; s++) { occ.front.push([]); occ.back.push([]); occ.hang.push([]); }
+    var occupy = function (it, fp, dense) {
+      var span = [it.x, it.x + (fp != null ? fp : it.w), !!dense, it.x + it.w];
+      occ[it.place][it.shelf].push(span);
+      if (it.rows === 2) occ.front[it.shelf + 1].push(span);
+    };
 
-    function freeSpot(s, w) {
-      var spans = occupied[s].slice().sort(function (a, b) { return a[0] - b[0]; });
+    // First x on shelf s (lane) with room for an item of footprint fp and full
+    // width w. Automatic trophies may tuck under each other by L.overlap.
+    function freeSpot(lane, s, fp, w, isAuto, rows) {
+      var spans = occ[lane][s].concat(rows === 2 && s + 1 < nS ? occ[lane][s + 1] : []);
+      spans.sort(function (a, b) { return a[0] - b[0]; });
       var cursor = L.inner.left;
       for (var i = 0; i <= spans.length; i++) {
-        var end = i < spans.length ? spans[i][0] - L.gap : L.inner.right;
-        if (end - cursor >= w - 0.01) return cursor;
-        if (i < spans.length) cursor = Math.max(cursor, spans[i][1] + L.gap);
+        var nextAuto = i < spans.length && spans[i][2];
+        var end = i < spans.length ? spans[i][0] - (isAuto && nextAuto ? 0 : L.gap) : L.inner.right;
+        var need = i < spans.length && isAuto && nextAuto ? fp : w;
+        if (end - cursor >= need - 0.01) return cursor;
+        if (i < spans.length) {
+          // Another automatic trophy may tuck under this one; anything else clears it fully.
+          var after = isAuto && spans[i][2] ? spans[i][1] : spans[i][3] + L.gap;
+          if (after > cursor) cursor = after;
+        }
       }
       return null;
+    }
+    function freeWidth(lane, s) {
+      return L.inner.right - L.inner.left - occ[lane][s].reduce(function (t, sp) { return t + (sp[1] - sp[0]) + L.gap; }, 0);
     }
     function shelfOrder(start, dir) {
       var order = [];
       for (var k = 0; k < nS; k++) order.push(((start + dir * k) % nS + nS) % nS);
       return order;
     }
+    function warn(msg) { console.warn('Trophy case (' + slug + '): ' + msg); }
+
+    // 1. Hand-placed items keep their spot.
+    items.forEach(function (it) {
+      if (!it.handPlaced) return;
+      clampShelf(it);
+      fit(it, it.shelf);
+      it.placed = true;
+      occupy(it);
+    });
+
+    // Places one item in the first free spot from shelf `start` onward.
+    // Returns the shelf used, or -1.
+    function placeOne(it, start, dir, ov) {
+      ov = ov || 0;
+      var dense = !!it.auto && ov > 0;
+      var order = shelfOrder(start, dir);
+      for (var tries = 0; tries < 3; tries++) {
+        for (var i = 0; i < order.length; i++) {
+          var sh = order[i];
+          if ((it.rows === 2 || it.place === 'hang') && sh > nS - 2) continue;
+          var w0 = it.w;
+          fit(it, sh);
+          var fp = dense ? it.w * (1 - ov) : it.w;
+          var x = freeSpot(it.place, sh, fp, it.w, dense, it.rows);
+          if (x != null) {
+            it.shelf = sh; it.x = x; it.placed = true;
+            occupy(it, dense ? fp : null, dense);
+            return sh;
+          }
+          it.w = w0;
+        }
+        it.w *= 0.85;
+      }
+      return -1;
+    }
 
     var autoOnShelf = [];
     for (var s2 = 0; s2 < nS; s2++) autoOnShelf.push([]);
 
+    // 2. Automatic awards, in groups, packed densely.
     AUTO_GROUPS.forEach(function (g) {
       var start = g.shelf < 0 ? nS - 1 : Math.min(g.shelf, nS - 1);
       var group = items.filter(function (it) { return !it.placed && it.auto && g.autos.indexOf(it.auto) !== -1; });
@@ -553,48 +693,72 @@
       });
       if (!group.length) return;
 
-      // Keep a group on its own shelf when shrinking it a little makes it fit.
+      // Spaced out when the row fits; otherwise the trophies tuck under each
+      // other (up to L.overlap), and if that is not enough they shrink (not
+      // below L.minScale) before anything spills to another shelf.
       group.forEach(function (it) { fit(it, start); });
-      var free = L.inner.right - L.inner.left - occupied[start].reduce(function (t, sp) { return t + (sp[1] - sp[0]) + L.gap; }, 0);
-      var need = group.reduce(function (t, it) { return t + it.w; }, 0) + L.gap * (group.length - 1);
-      var gaps = L.gap * (group.length - 1);
-      if (need > free && free > gaps && need * 0.72 <= free) {
-        var k = (free - gaps) / (need - gaps) * 0.995;
-        group.forEach(function (it) { it.w *= k; it.h *= k; });
+      var free = freeWidth('front', start);
+      var total = group.reduce(function (t, it) { return t + it.w; }, 0);
+      var tuckable = total - group[group.length - 1].w;
+      var ov = 0;
+      if (total + L.gap * (group.length - 1) > free && tuckable > 0) {
+        ov = Math.min(L.overlap, (total - free) / tuckable + 0.002);
+        var need = total - tuckable * ov;
+        if (need > free && free > 0) {
+          var k = Math.max(L.minScale, free / need * 0.995);
+          group.forEach(function (it) { it.w *= k; it.h *= k; });
+        }
       }
 
       group.forEach(function (it) {
-        var order = shelfOrder(start, g.dir);
-        for (var tries = 0; tries < 3 && !it.placed; tries++) {
-          for (var i = 0; i < order.length; i++) {
-            var sh = order[i];
-            fit(it, sh);
-            var x = freeSpot(sh, it.w);
-            if (x != null) {
-              it.shelf = sh; it.x = x; it.placed = true;
-              occupied[sh].push([x, x + it.w]);
-              autoOnShelf[sh].push(it);
-              break;
-            }
-          }
-          if (!it.placed) { it.w *= 0.8; }
-        }
-        if (!it.placed) {          // full cabinet: overlap at the front of the start shelf
-          it.shelf = start; it.x = L.inner.left; it.placed = true; it.z = 30;
+        var sh = placeOne(it, start, g.dir, ov);
+        if (sh === -1) {
+          it.shelf = start; it.x = L.inner.left; it.placed = true; it.z = 39;
           fit(it, start);
+          warn('cabinet overflowed; "' + itemLabel(it) + '" is overlapping on shelf ' + (start + 1) + '.');
+          return;
         }
+        if (sh !== start) warn('shelf ' + (start + 1) + ' is full; "' + itemLabel(it) + '" moved to shelf ' + (sh + 1) + '.');
+        autoOnShelf[sh].push(it);
       });
     });
 
-    // Center engine-placed rows on shelves that have no hand-placed items.
+    // 3. Personal items with no position: front items fill from shelf 4 down,
+    //    back-row items from the top, hanging items from shelf 2.
+    var startFor = { front: Math.min(3, nS - 1), back: 0, hang: Math.min(1, nS - 2) };
+    items.forEach(function (it) {
+      if (it.placed) return;
+      var start = it.rows === 2 ? Math.min(2, nS - 2) : startFor[it.place];
+      var sh = placeOne(it, Math.max(0, start), 1);
+      if (sh === -1) {
+        it.shelf = Math.max(0, start); it.x = L.inner.left; it.placed = true; it.z = 39;
+        fit(it, it.shelf);
+        warn('cabinet overflowed; "' + itemLabel(it) + '" is overlapping on shelf ' + (it.shelf + 1) + '.');
+      }
+    });
+
+    // Center engine-placed rows on shelves that have nothing else in front.
     for (var s3 = 0; s3 < nS; s3++) {
       var row = autoOnShelf[s3];
-      if (!row.length || row.length !== occupied[s3].length) continue;
+      if (!row.length || row.length !== occ.front[s3].length) continue;
       var minX = Math.min.apply(null, row.map(function (it) { return it.x; }));
       var maxX = Math.max.apply(null, row.map(function (it) { return it.x + it.w; }));
       var shift = (L.inner.left + L.inner.right) / 2 - (minX + maxX) / 2;
       row.forEach(function (it) { it.x += shift; });
     }
+
+    // Vertical position and stacking order.
+    var order = {};
+    items.slice().sort(function (a, b) { return a.x - b.x; }).forEach(function (it) {
+      if (it.place === 'hang') { it.top = lipOf(it.shelf); it.bottom = null; }
+      else if (it.rows === 2) it.bottom = 100 - SH[Math.min(nS - 1, it.shelf + 1)].base;
+      else it.bottom = 100 - SH[it.shelf].base + (it.place === 'back' ? L.backRaise : 0);
+      if (it.z == null) {
+        var k2 = it.place + it.shelf;
+        order[k2] = (order[k2] || 0) + 1;
+        it.z = it.place === 'back' ? 10 + order[k2] : it.place === 'hang' ? 45 + order[k2] : 20 + Math.min(18, order[k2]);
+      }
+    });
     return items;
   }
 
@@ -605,8 +769,12 @@
     '.gntc-stage{position:relative;width:100%;container-type:inline-size;user-select:none;-webkit-user-select:none}',
     '.gntc-stage>.gntc-bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}',
     '.gntc-item{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;border-radius:4px;transition:transform .15s ease,filter .15s ease;transform-origin:50% 100%}',
-    '.gntc-item>img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.45))}',
+    '.gntc-item img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.45))}',
+    '.gntc-item .gntc-copy{position:absolute;height:auto}',
+    '.gntc-hang{transform-origin:50% 0}.gntc-hang img{object-position:50% 0}',
+    '.gntc-back{filter:brightness(.8) saturate(.9)}',
     '.gntc-item:hover,.gntc-item.is-active{transform:translateY(-1.5%) scale(1.04);filter:brightness(1.08)}',
+    '.gntc-hang:hover,.gntc-hang.is-active{transform:rotate(-4deg) scale(1.05)}',
     '.gntc-item:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}',
     '.gntc-mini .gntc-item{cursor:inherit;pointer-events:none}',
     '.gntc-plate{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.04em;color:#2b1a08;line-height:1;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.35)}',
@@ -642,14 +810,14 @@
         var L = layoutFor(files, cab);
         var images = {};
         items.forEach(function (it, i) { images[it.key] = imgs[i + 1]; });
-        placeItems(items, L, images);
+        placeItems(items, L, images, slug);
         return { slug: slug, files: files, items: items, images: images, layout: L, cabinet: cab };
       });
     });
   }
 
   function itemLabel(it) {
-    return (it.year ? it.year + ' ' : '') + it.name + (it.count ? ' \u00d7' + it.count : '');
+    return (it.year ? it.year + ' ' : '') + it.name + (it.count ? ' \u00d7' + it.count : '') + (it.stack > 1 ? ' (' + it.stack + ')' : '');
   }
 
   function stageHtml(model, opts) {
@@ -660,15 +828,27 @@
       var np = L.namePlate;
       html += '<div class="gntc-name" aria-hidden="true" style="left:' + np.left + '%;top:' + np.top + '%;width:' + np.width + '%;height:' + np.height + '%">' + esc(m.name) + '</div>';
     }
-    model.items.slice().sort(function (a, b) { return a.shelf - b.shelf || a.x - b.x; }).forEach(function (it) {
-      var sh = L.shelves[it.shelf];
+    // Back row first, then each shelf top to bottom, left to right: keyboard order.
+    var rank = { back: 0, front: 1, hang: 2 };
+    model.items.slice().sort(function (a, b) {
+      return a.shelf - b.shelf || rank[a.place] - rank[b.place] || a.x - b.x;
+    }).forEach(function (it) {
       var img = model.images[it.key];
-      var style = 'left:' + it.x.toFixed(2) + '%;width:' + it.w.toFixed(2) + '%;bottom:' + (100 - sh.base).toFixed(2) +
-        '%;height:' + it.h.toFixed(2) + '%;z-index:' + (it.z != null ? it.z : 10 + it.shelf);
+      var style = 'left:' + it.x.toFixed(2) + '%;width:' + it.w.toFixed(2) + '%;' +
+        (it.place === 'hang' ? 'top:' + it.top.toFixed(2) + '%;' : 'bottom:' + it.bottom.toFixed(2) + '%;') +
+        'height:' + it.h.toFixed(2) + '%;z-index:' + it.z;
       var tag = opts.mini ? 'div' : 'button';
-      html += '<' + tag + ' class="gntc-item" data-key="' + esc(it.key) + '" style="' + style + '"' +
-        (opts.mini ? ' aria-hidden="true"' : ' type="button" aria-label="' + esc(itemLabel(it)) + '"') + '>' +
-        '<img src="' + esc(img.src) + '" alt="" draggable="false" loading="lazy" decoding="async">';
+      var cls = 'gntc-item' + (it.place !== 'front' ? ' gntc-' + it.place : '');
+      html += '<' + tag + ' class="' + cls + '" data-key="' + esc(it.key) + '" style="' + style + '"' +
+        (opts.mini ? ' aria-hidden="true"' : ' type="button" aria-label="' + esc(itemLabel(it)) + '"') + '>';
+      if (it.stackLayout) {
+        it.stackLayout.copies.forEach(function (c) {
+          html += '<img class="gntc-copy" src="' + esc(img.src) + '" alt="" draggable="false" loading="lazy" decoding="async" style="left:' +
+            c.left.toFixed(2) + '%;bottom:' + c.bottom.toFixed(2) + '%;width:' + c.w.toFixed(2) + '%;height:' + c.h.toFixed(2) + '%">';
+        });
+      } else {
+        html += '<img src="' + esc(img.src) + '" alt="" draggable="false" loading="lazy" decoding="async">';
+      }
       if (it.plate && it.year) {
         var p = L.plates[it.awardId] || L.plates['default'];
         html += '<span class="gntc-plate" style="left:' + p.left + '%;width:' + p.width + '%;bottom:' + p.bottom + '%;height:' + p.height +
@@ -907,5 +1087,9 @@
     });
   }
 
-  window.GNTrophyCase = { open: open, close: close, renderRoom: renderRoom };
+  // Profiles asks this before showing its Trophy Case button.
+  function has(slugOrName) { return !!managerBySlug(slugOrName); }
+
+  window.GNTrophyCase = { open: open, close: close, renderRoom: renderRoom, has: has };
+  try { window.dispatchEvent(new Event('gn:trophycase-ready')); } catch (e) { /* old browsers */ }
 })();

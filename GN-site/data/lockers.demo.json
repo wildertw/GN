@@ -1,0 +1,41 @@
+{
+  "_about": "Test layout, loaded only with ?lockers=demo in the URL (e.g. /?lockers=demo#trophyroom/potter). Not used by the live site.",
+  "potter": {
+    "items": [
+      {
+        "award": "medal-qb",
+        "label": "Demo: QB medal (hanging)",
+        "shelf": 2,
+        "x": 44,
+        "story": "Demo item: a position medal hung from the third shelf's lip, over the shelf below."
+      },
+      {
+        "award": "frame",
+        "label": "Demo: framed photo (back row)",
+        "place": "back",
+        "shelf": 2,
+        "x": 20,
+        "w": 24,
+        "story": "Demo item: a back-row piece, smaller and set behind the front row."
+      },
+      {
+        "custom": "img/trophy-case/decor/demo-jersey.png",
+        "label": "Demo: framed jersey (two shelves)",
+        "rows": 2,
+        "shelf": 3,
+        "x": 72,
+        "w": 17,
+        "story": "Demo item: spans the fourth and fifth shelves; the shelf board sits behind it."
+      },
+      {
+        "custom": "img/trophy-case/decor/demo-beer-can.png",
+        "label": "Demo: can pyramid",
+        "stack": 6,
+        "shelf": 3,
+        "x": 10,
+        "w": 15,
+        "story": "Demo item: six copies of one image drawn as a single cluster."
+      }
+    ]
+  }
+}
