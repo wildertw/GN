@@ -32,11 +32,13 @@
         "custom": "img/trophy-case/decor/trey-goat-photo-frame.png",
         "label": "Framed Photo of Goat the Dog (Top-Rope Edition)",
         "story": "Immortalizing the legendary Lewis Street Swanton Bomb off the couch onto Rex's folding table.",
+        "w": 18,
         "place": "back"
       },
       {
         "custom": "img/trophy-case/decor/trey-red-sox-pennant.png",
         "label": "Boston Red Sox pennant",
+        "w": 16,
         "place": "back"
       },
       {
@@ -63,6 +65,12 @@
       {
         "anim": "laptop",
         "label": "Laptop",
+        "screen": {
+          "left": 10.14,
+          "top": 5.02,
+          "width": 79.72,
+          "height": 63.55
+        },
         "img": "img/trophy-case/decor/trey-laptop.png"
       }
     ]
