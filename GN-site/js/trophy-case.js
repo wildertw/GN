@@ -1620,7 +1620,7 @@
     containerEl.innerHTML =
       '<h2 class="mb-2 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Trophy Room</h2>' +
       '<p class="mb-6 ml-5 text-sm text-[var(--text-muted)]">Every current manager\u2019s cabinet. Open one to read the story behind each piece.</p>' +
-      '<div class="gntc-room grid gap-6 md:grid-cols-2">' +
+      '<div class="gntc-room grid gap-6 md:grid-cols-2' + (VARIANT ? ' lg:grid-cols-3' : '') + '">' +
       managers.map(function () { return '<div class="skeleton aspect-[4/5] rounded-2xl"></div>'; }).join('') + '</div>';
 
     Promise.all(managers.map(function (m) { return prepare(m.slug); })).then(function (models) {
