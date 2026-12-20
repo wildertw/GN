@@ -698,6 +698,41 @@
         '<rect x="6" y="18" width="208" height="86" rx="12" fill="#12161c" ' + OL + '/></svg>',
       screen: { left: 6, top: 18, width: 88, height: 74 }
     },
+    laptop: {
+      w: 18,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150">' +
+        '<rect x="38" y="6" width="144" height="98" rx="8" fill="#3d4148" ' + OL + '/>' +
+        '<rect x="48" y="15" width="124" height="80" rx="3" fill="#0b1220"/>' +
+        '<path d="M30 104 H190 L216 140 H4 Z" fill="#8a8f98" ' + OL + '/>' +
+        '<path d="M48 114 H172 M42 122 H178" stroke="#5a5f67" stroke-width="4"/><rect x="90" y="128" width="40" height="6" rx="2" fill="#5a5f67"/></svg>',
+      screen: { left: 21.8, top: 10, width: 56.4, height: 53.3 }
+    },
+    'tv-infomercial': { w: 18, svg: tvSvg(200, 165), screen: { left: 14, top: 17, width: 56, height: 53.3 } },
+    chainsaw: {
+      w: 24,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 110">' +
+        '<rect x="108" y="40" width="148" height="30" rx="15" fill="#b0b6bf" ' + OL + '/>' +
+        '<path d="M44 30 Q44 6 72 6 H98 Q114 6 114 24" fill="none" stroke="#1b1208" stroke-width="14" stroke-linecap="round"/>' +
+        '<path d="M44 30 Q44 6 72 6 H98 Q114 6 114 24" fill="none" stroke="#2c2f35" stroke-width="7" stroke-linecap="round"/>' +
+        '<rect x="30" y="26" width="92" height="64" rx="14" fill="#e67e22" ' + OL + '/>' +
+        '<rect x="4" y="54" width="34" height="20" rx="6" fill="#2c2f35" ' + OL + '/>' +
+        '<rect x="54" y="40" width="40" height="10" rx="3" fill="#1b1208"/><rect x="54" y="58" width="40" height="6" rx="3" fill="#1b1208"/>' +
+        '<rect x="30" y="30" width="10" height="8" fill="#555b63" stroke="#1b1208" stroke-width="3"/></svg>',
+      // the bar; the chain runs around it and the exhaust puffs out of the body
+      screen: { left: 40.8, top: 34.5, width: 58.5, height: 31 }
+    },
+    grill: {
+      w: 12,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 200">' +
+        '<path d="M64 150 L42 196 M116 150 L138 196 M90 160 V196" stroke="#1b1208" stroke-width="7" stroke-linecap="round"/>' +
+        '<path d="M20 102 H160 Q160 162 90 164 Q20 162 20 102 Z" fill="#2c2f35" ' + OL + '/>' +
+        '<path d="M34 118 Q90 132 146 118" fill="none" stroke="#555b63" stroke-width="4"/>' +
+        '<rect x="56" y="88" width="30" height="12" rx="5" fill="#7a3f17" stroke="#1b1208" stroke-width="3"/>' +
+        '<rect x="96" y="88" width="30" height="12" rx="5" fill="#7a3f17" stroke="#1b1208" stroke-width="3"/>' +
+        '<path d="M14 101 H166" stroke="#1b1208" stroke-width="9" stroke-linecap="round"/><path d="M16 101 H164" stroke="#8a8f98" stroke-width="4"/></svg>',
+      // the air above the grate: smoke rises here, and the grate glows along its bottom edge
+      screen: { left: 8, top: 0, width: 84, height: 52 }
+    },
     custom: { w: 14, svg: null, screen: { left: 0, top: 0, width: 100, height: 100 } }
   };
 
@@ -718,8 +753,11 @@
         return '<div class="ga-dvd"><svg viewBox="0 0 100 56"><text x="50" y="30" text-anchor="middle" font-family="Oswald,Impact,sans-serif" font-weight="700" font-style="italic" font-size="30" fill="currentColor">' + t +
           '</text><ellipse cx="50" cy="44" rx="40" ry="8" fill="currentColor"/><text x="50" y="47" text-anchor="middle" font-family="Oswald,sans-serif" font-size="8" font-weight="700" fill="#05070a">VIDEO</text></svg></div>';
       case 'lava-lamp':
-        var blob = hexOk(P.blob, '#ff7a2f');
-        return '<div class="ga-lava" style="background:linear-gradient(180deg,' + shade(hexOk(P.glass, '#6b2fa0'), -0.2) + ',' + hexOk(P.glass, '#6b2fa0') + ')">' +
+        // params.colors: [liquid, blobs]; params.glass / params.blob still work
+        var lc = Array.isArray(P.colors) ? P.colors : [];
+        var liquid = hexOk(lc[0] || P.glass, '#6b2fa0');
+        var blob = hexOk(lc[1] || P.blob, '#ff7a2f');
+        return '<div class="ga-lava" style="background:linear-gradient(180deg,' + shade(liquid, -0.2) + ',' + liquid + ')">' +
           '<i class="ga-blob ga-b1" style="background:' + blob + '"></i><i class="ga-blob ga-b2" style="background:' + blob + '"></i><i class="ga-blob ga-b3" style="background:' + blob + '"></i></div>';
       case 'record-player':
         return '<div class="ga-vinyl"><i style="background:' + hexOk(P.color, '#c0392b') + '"></i></div>';
@@ -741,7 +779,29 @@
         return '<div class="ga-oven"><i class="ga-spit"></i><i class="ga-chicken"></i></div>';
       case 'arcade':
         return '<div class="ga-stars"></div><i class="ga-ship"></i><span class="ga-coin">INSERT COIN</span><i class="ga-scan"></i>';
+      case 'laptop':
+        var lines = '', widths = [62, 40, 78, 30, 55, 70, 24, 48, 66, 36];
+        for (i = 0; i < 20; i++) lines += '<i style="width:' + widths[i % 10] + '%;margin-left:' + (i % 3 === 1 ? 10 : i % 3 === 2 ? 20 : 0) + '%"></i>';
+        return '<div class="ga-code" style="color:' + hexOk(P.color, '#7CFC9A') + '">' + lines + '</div><i class="ga-cursor"></i>';
+      case 'tv-infomercial':
+        return '<div class="ga-gym"><svg class="ga-fig" viewBox="0 0 40 60"><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round">' +
+          '<circle cx="20" cy="9" r="5" fill="#fff"/><path d="M20 15 V36 M20 36 L12 56 M20 36 L28 56"/>' +
+          '<path class="ga-arm ga-arm-l" d="M20 20 L8 30"/><path class="ga-arm ga-arm-r" d="M20 20 L32 30"/></g></svg>' +
+          '<span class="ga-callnow">' + esc(String(P.text || 'CALL NOW!').slice(0, 14)) + '</span>' +
+          '<div class="ga-ticker"><span>' + esc(String(P.ticker || '1-800-GET-FIT · 3 EASY PAYMENTS · ORDER TODAY ·').slice(0, 60)) + '</span></div></div><i class="ga-scan"></i>';
+      case 'chainsaw':
+        return '<svg class="ga-chain" viewBox="0 0 100 30" preserveAspectRatio="none"><rect x="4" y="6" width="92" height="18" rx="9" fill="none" stroke="#3d4148" stroke-width="4.5" stroke-dasharray="3.5 2.5"/></svg>' +
+          '<i class="ga-puff"></i><i class="ga-puff ga-puff2"></i>';
+      case 'grill':
+        return '<i class="ga-smoke ga-s1"></i><i class="ga-smoke ga-s2"></i><i class="ga-smoke ga-s3"></i><i class="ga-sizzle"></i>';
       case 'neon-sign':
+        if (P.shape === 'hotdog') {
+          var bun = hexOk(P.color, '#ffb347'), dog = hexOk(P.color2, '#ff4f6d'), mus = hexOk(P.color3, '#ffe14f');
+          return '<svg class="ga-hotdog" viewBox="0 0 120 60" fill="none" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 1.2cqh ' + bun + ') drop-shadow(0 0 4cqh ' + dog + ')">' +
+            '<path d="M10 30 C8 50 112 50 110 30" stroke="' + bun + '" stroke-width="4"/>' +
+            '<path d="M14 27 C14 12 106 12 106 27 C106 38 14 38 14 27 Z" stroke="' + dog + '" stroke-width="4"/>' +
+            '<path class="ga-mustard" d="M26 25 q6 -7 12 0 t12 0 t12 0 t12 0 t12 0 t10 0" stroke="' + mus + '" stroke-width="3"/></svg>';
+        }
         var nc = hexOk(P.color, '#ff4fd8');
         return '<span class="ga-neon" style="color:' + nc + ';text-shadow:0 0 .6cqh ' + nc + ',0 0 3cqh ' + nc + ',0 0 7cqh ' + nc + '">' + esc(String(P.text || 'OPEN').slice(0, 14)) + '</span>';
       case 'custom':
@@ -824,6 +884,40 @@
     // neon-sign flicker
     '.ga-neon{inset:0;display:flex!important;align-items:center;justify-content:center;font:700 46cqh/1 \'Brush Script MT\',\'Segoe Script\',cursive;white-space:nowrap;animation:gaNeon 5s linear infinite}',
     '@keyframes gaNeon{0%,18%,22%,25%,53%,57%,100%{opacity:1}20%,24%,55%{opacity:.35}}',
+    // laptop: code scrolling up, blinking cursor
+    '.ga-laptop{background:#0b1220}',
+    '.ga-code{left:7%;right:7%;top:0;animation:gaCode 7s linear infinite}',
+    '.gntc-anim .ga-code i{position:relative;height:4.5cqh;margin:3.5cqh 0;border-radius:1cqh;background:currentColor;opacity:.75}',
+    '@keyframes gaCode{from{transform:translateY(0)}to{transform:translateY(-50%)}}',
+    '.ga-cursor{width:3.5%;height:9%;right:9%;bottom:7%;background:#fff;animation:gaBlink 1s steps(2) infinite}',
+    // tv-infomercial: a figure doing reps, a flashing CALL NOW and a ticker
+    '.ga-gym{inset:0;background:linear-gradient(#ff7ac8,#ffb86b 70%,#5a3a8a 70%)}',
+    '.ga-fig{position:absolute;left:38%;top:6%;width:24%;height:66%;overflow:visible;animation:gaReps .9s ease-in-out infinite alternate;transform-origin:50% 100%}',
+    '.ga-arm{transform-box:view-box;animation:gaArms .9s ease-in-out infinite alternate}.ga-arm-l{transform-origin:20px 20px}.ga-arm-r{transform-origin:20px 20px;animation-name:gaArmsR}',
+    '@keyframes gaReps{from{transform:translateY(0) scaleY(1)}to{transform:translateY(8%) scaleY(.86)}}',
+    '@keyframes gaArms{from{transform:rotate(0)}to{transform:rotate(80deg)}}@keyframes gaArmsR{from{transform:rotate(0)}to{transform:rotate(-80deg)}}',
+    '.ga-callnow{left:8%;top:6%;padding:0 3%;font:700 13cqh/1.3 Oswald,sans-serif;color:#fff;background:#e0182d;transform:rotate(-6deg);animation:gaCall .8s steps(2) infinite}',
+    '@keyframes gaCall{50%{background:#F2C14E;color:#1b1208}}',
+    '.ga-ticker{left:0;right:0;bottom:0;height:20%;background:#1b1208;overflow:hidden}',
+    '.gntc-anim .ga-ticker span{left:0;top:10%;white-space:nowrap;font:700 12cqh/1.2 Oswald,sans-serif;color:#F2C14E;animation:gaTicker 9s linear infinite}',
+    '@keyframes gaTicker{from{transform:translateX(100cqw)}to{transform:translateX(-100%)}}',
+    // chainsaw: chain teeth run around the bar, the bar judders, exhaust puffs
+    '.ga-chainsaw{overflow:visible}',
+    '.ga-chain{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:gaJudder .14s steps(2) infinite}',
+    '.ga-chain rect{animation:gaTeeth .35s linear infinite}',
+    '@keyframes gaTeeth{to{stroke-dashoffset:-12}}@keyframes gaJudder{50%{transform:translate(.4%,-1.5%)}}',
+    '.ga-puff{left:-48%;top:-12%;width:10%;aspect-ratio:1;border-radius:50%;background:rgba(200,200,200,.75);opacity:0;animation:gaPuff 3.2s ease-out infinite}',
+    '.ga-puff2{animation-delay:-1.6s;left:-46%}',
+    '@keyframes gaPuff{0%,70%{opacity:0;transform:translate(0,0) scale(.4)}76%{opacity:.8}100%{opacity:0;transform:translate(-60%,-160%) scale(1.8)}}',
+    // grill: smoke wisps rise and drift, the grate flickers
+    '.ga-smoke{bottom:6%;width:26%;height:30%;border-radius:50%;background:radial-gradient(ellipse,rgba(225,225,225,.55),rgba(225,225,225,0) 70%);filter:blur(.5cqw);animation:gaSmoke 4.5s ease-in infinite}',
+    '.ga-s1{left:18%}.ga-s2{left:42%;animation-delay:-1.5s}.ga-s3{left:62%;animation-delay:-3s}',
+    '@keyframes gaSmoke{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.9}50%{transform:translate(12%,-90%) scale(1)}100%{transform:translate(-10%,-200%) scale(1.5);opacity:0}}',
+    '.ga-sizzle{left:6%;right:6%;bottom:0;height:9%;background:linear-gradient(rgba(255,140,40,0),rgba(255,120,30,.75));animation:gaSizzle .7s steps(3) infinite}',
+    '@keyframes gaSizzle{0%{opacity:.45}33%{opacity:.9}66%{opacity:.6}}',
+    // neon hot dog: the sign flickers and the mustard flashes
+    '.ga-hotdog{position:absolute;left:6%;top:8%;width:88%;height:84%;animation:gaNeon 5s linear infinite}',
+    '.ga-mustard{animation:gaBlink 1.1s steps(2) infinite}',
     // custom sprite sheet
     '.ga-sprite{inset:0;background-repeat:no-repeat;animation-name:gaSprite;animation-iteration-count:infinite}',
     '@keyframes gaSprite{from{background-position:0 0}to{background-position:100% 0}}'
