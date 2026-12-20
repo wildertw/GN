@@ -552,6 +552,13 @@
       {
         "anim": "grill",
         "label": "Sizzling grill",
+        "w": 16,
+        "screen": {
+          "left": 3.98,
+          "top": 3.81,
+          "width": 92.25,
+          "height": 49
+        },
         "img": "img/trophy-case/decor/ian-grill.png"
       }
     ]
@@ -561,7 +568,8 @@
       {
         "custom": "img/trophy-case/decor/galt-mullet-comb.png",
         "label": "Mullet Comb (\"Business / Party\")",
-        "story": "Official emblem of the Director of Business in the Front and Director of Party in the Back."
+        "story": "Official emblem of the Director of Business in the Front and Director of Party in the Back.",
+        "w": 14
       },
       {
         "custom": "img/trophy-case/decor/galt-harbaugh-poster.png",
@@ -581,7 +589,8 @@
       {
         "custom": "img/trophy-case/decor/galt-golf-tee.png",
         "label": "Golf tees",
-        "stack": 4
+        "stack": 4,
+        "w": 5
       },
       {
         "custom": "img/trophy-case/decor/galt-lebron-14s.png",
@@ -604,6 +613,12 @@
       {
         "anim": "chainsaw",
         "label": "Chainsaw",
+        "screen": {
+          "left": 44.43,
+          "top": 53.22,
+          "width": 53.91,
+          "height": 31.19
+        },
         "img": "img/trophy-case/decor/galt-chainsaw.png"
       }
     ]
@@ -660,7 +675,8 @@
       },
       {
         "custom": "img/trophy-case/decor/hudson-baseball.png",
-        "label": "Baseball"
+        "label": "Baseball",
+        "w": 7
       },
       {
         "kind": "jersey",
@@ -676,6 +692,12 @@
         "label": "Hot dog neon sign",
         "params": {
           "shape": "hotdog"
+        },
+        "screen": {
+          "left": 4.1,
+          "top": 45.31,
+          "width": 91.8,
+          "height": 47.26
         },
         "img": "img/trophy-case/decor/hudson-neon-sign.png"
       }
