@@ -214,7 +214,7 @@
     return l.length > 38 ? l.slice(0, 36) + '\u2026' : l;
   }
 
-  function fileName() { return I.variant && I.lockersPath() === 'data/lockers.json' ? 'lockers.' + I.variant + '.json' : I.lockersPath().replace(/^data\//, ''); }
+  function fileName() { return I.classic && I.lockersPath() === 'data/lockers.json' ? 'lockers.classic.json' : I.lockersPath().replace(/^data\//, ''); }
   function panelHtml() {
     return '' +
       '<h3>Selected piece</h3>' +

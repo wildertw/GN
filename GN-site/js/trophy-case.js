@@ -24,9 +24,12 @@
   'use strict';
 
   var CABINET_PNG = 'img/trophy-case/awards/cabinet.webp';
-  // ?cabinet=440 previews the tall gray-wall layout (img/trophy-case/awards/cabinet-440.webp,
-  // "variants.440" in data/cabinet.json) without touching the live cabinet.
-  var VARIANT = (/[?&]cabinet=([a-z0-9]+)/.exec(location.search || '') || [])[1] || '';
+  // The default cabinet is the tall gray-wall "440" layout (img/trophy-case/awards/cabinet-440.webp,
+  // "variants.440" in data/cabinet.json). ?cabinet=classic shows the original wooden cabinet
+  // (cabinet.webp); the hand-placed layout for it is then data/lockers.classic.json if it exists.
+  var CABINET_NAME = (/[?&]cabinet=([a-z0-9]+)/.exec(location.search || '') || [])[1] || '440';
+  var CLASSIC = CABINET_NAME === 'classic';
+  var VARIANT = CLASSIC ? '' : CABINET_NAME;
   var CABINET_SRC = VARIANT ? 'img/trophy-case/awards/cabinet-' + VARIANT + '.webp' : CABINET_PNG;
 
   // Shelf geometry of the built-in placeholder cabinet (800 x 1000).
@@ -309,10 +312,10 @@
   }
   function loadFiles() {
     if (!filesPromise) {
-      // A cabinet variant may have its own hand-placed layout (data/lockers.<variant>.json),
+      // The classic cabinet may have its own hand-placed layout (data/lockers.classic.json),
       // since positions are only meaningful for one cabinet's shelves.
-      var lockP = lockersPath() === 'data/lockers.json' && VARIANT
-        ? getJson('data/lockers.' + VARIANT + '.json', null).then(function (r) { return r || getJson('data/lockers.json', {}); })
+      var lockP = lockersPath() === 'data/lockers.json' && CLASSIC
+        ? getJson('data/lockers.classic.json', null).then(function (r) { return r || getJson('data/lockers.json', {}); })
         : getJson(lockersPath(), {});
       filesPromise = Promise.all([
         getJson('data/awards.json', []),
@@ -1137,14 +1140,17 @@
     // width w. Automatic trophies may tuck under each other by L.overlap.
     // A shelf may be shorter than the cabinet ("left" / "right" on the shelf, as on a
     // short ledge); a two-shelf piece stands on the lower shelf, so it uses that one's extent.
-    function spanOf(s, rows) {
+    function spanOf(s, rows, wall) {
       var sh = SH[rows === 2 ? Math.min(nS - 1, s + 1) : s];
-      return [sh.left != null ? sh.left : L.inner.left, sh.right != null ? sh.right : L.inner.right];
+      var lo = sh.left != null ? sh.left : L.inner.left, hi = sh.right != null ? sh.right : L.inner.right;
+      // wall: start past the end of a short ledge above, where the wall is open
+      if (wall && rows === 2 && SH[s].right != null && SH[s].right > lo) lo = SH[s].right + L.gap;
+      return [lo, hi];
     }
-    function freeSpot(lane, s, fp, w, isAuto, rows) {
+    function freeSpot(lane, s, fp, w, isAuto, rows, wall) {
       var spans = occ[lane][s].concat(rows === 2 && s + 1 < nS ? occ[lane][s + 1] : []);
       spans.sort(function (a, b) { return a[0] - b[0]; });
-      var ext = spanOf(s, rows);
+      var ext = spanOf(s, rows, wall);
       var cursor = ext[0];
       for (var i = 0; i <= spans.length; i++) {
         var nextAuto = i < spans.length && spans[i][2];
@@ -1192,7 +1198,9 @@
           var w0 = it.w;
           fit(it, sh);
           var fp = dense ? it.w * (1 - ov) : it.w;
-          var x = freeSpot(it.place, sh, fp, it.w, dense, it.rows);
+          // a framed two-shelf piece prefers the open wall beside a short ledge
+          var x = it.rows === 2 && !it.auto ? freeSpot(it.place, sh, fp, it.w, dense, it.rows, true) : null;
+          if (x == null) x = freeSpot(it.place, sh, fp, it.w, dense, it.rows);
           if (x != null) {
             it.shelf = sh; it.x = x; it.placed = true;
             occupy(it, dense ? fp : null, dense);
@@ -1250,7 +1258,8 @@
     // 3. Personal items with no position: front items fill from shelf 4 down,
     //    back-row items from the top, hanging items from shelf 2.
     var startFor = { front: Math.min(3, nS - 1), back: 0, hang: Math.min(1, nS - 2) };
-    items.forEach(function (it) {
+    // Framed two-shelf pieces first: they need the most room.
+    items.slice().sort(function (a, b) { return (b.rows === 2) - (a.rows === 2); }).forEach(function (it) {
       if (it.placed) return;
       var start = it.rows === 2 ? Math.min(2, nS - 2) : startFor[it.place];
       var sh = placeOne(it, Math.max(0, start), 1);
@@ -1621,7 +1630,7 @@
       '<h2 class="mb-2 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Trophy Room</h2>' +
       '<p class="mb-6 ml-5 text-sm text-[var(--text-muted)]">Every current manager\u2019s cabinet. Open one to read the story behind each piece.</p>' +
       '<div class="gntc-room grid gap-6 md:grid-cols-2' + (VARIANT ? ' lg:grid-cols-3' : '') + '">' +
-      managers.map(function () { return '<div class="skeleton aspect-[4/5] rounded-2xl"></div>'; }).join('') + '</div>';
+      managers.map(function () { return '<div class="skeleton rounded-2xl" style="aspect-ratio:' + (VARIANT ? '1/1.9' : '4/5') + '"></div>'; }).join('') + '</div>';
 
     Promise.all(managers.map(function (m) { return prepare(m.slug); })).then(function (models) {
       if (token !== roomToken) return;
@@ -1664,7 +1673,7 @@
     prepare: prepare, stageHtml: stageHtml, shelfGeom: shelfGeom, injectCss: injectCss, loadFiles: loadFiles,
     currentManagers: currentManagers, managerBySlug: managerBySlug, itemLabel: itemLabel, watchAnims: watchAnims,
     unwatchAnims: unwatchAnims, summary: summary, countsLine: countsLine, avatarHtml: avatarHtml, palette: palette, esc: esc,
-    lockersPath: lockersPath, variant: VARIANT
+    lockersPath: lockersPath, classic: CLASSIC
   };
   if (EDIT_MODE) loadEditor().catch(function (e) { console.error('Trophy editor', e); });
   try { window.dispatchEvent(new Event('gn:trophycase-ready')); } catch (e) { /* old browsers */ }

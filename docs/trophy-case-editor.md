@@ -50,13 +50,13 @@ The cabinet is laid out by the live engine, so what you see is what visitors see
   An explicit `w` still wins. Pennants are 30 in.
 - On a phone a 5% trophy is about 16 px wide: its shape reads, its year plate does not. Tap it for the year.
 
-## 440-style cabinet (preview)
+## 440-style cabinet (default)
 
-`?cabinet=440` shows a tall gray-wall cabinet with short ledges alternating with full shelves
-(after 440 & Friends). It is opt-in; the live cabinet is unchanged.
+The default cabinet is a tall gray-wall case with short ledges alternating with full shelves
+(after 440 & Friends). `?cabinet=classic` shows the old wooden cabinet.
 
 - Art: `img/trophy-case/awards/cabinet-440.webp` (source: `docs/art/cabinet-440.svg`, 520 x 1120).
 - Geometry and scale: `variants.440` in `data/cabinet.json`. A shelf may have `left` / `right` limits.
-- Positions you pin are specific to one cabinet. With `?cabinet=440` the engine prefers
-  `data/lockers.440.json` (falls back to `lockers.json`), and the editor downloads under that name.
-  `?edit=1&cabinet=440` edits it.
+- Positions you pin belong to one cabinet. The default uses `data/lockers.json`; with
+  `?cabinet=classic` the engine prefers `data/lockers.classic.json` (falls back to `lockers.json`),
+  and the editor downloads under that name. `?edit=1&cabinet=classic` edits it.

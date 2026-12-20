@@ -507,7 +507,10 @@
       {
         "custom": "img/trophy-case/decor/cody-pool-cue.png",
         "label": "Pool cue",
-        "inches": 58
+        "inches": 40,
+        "place": "back",
+        "shelf": 3,
+        "x": 8
       },
       {
         "custom": "img/trophy-case/decor/cody-pool-ball.png",
@@ -527,12 +530,12 @@
         "custom": "img/trophy-case/decor/cody-wrapped-magazine-book.png",
         "label": "Brown-paper magazine stack (censored)",
         "stack": 3,
-        "inches": 11
+        "inches": 8
       },
       {
         "custom": "img/trophy-case/decor/cody-megaphone.png",
         "label": "Cheerleader megaphone",
-        "inches": 14
+        "inches": 10
       },
       {
         "kind": "jersey",
@@ -555,7 +558,7 @@
         },
         "img": "img/trophy-case/decor/cody-record-player.png",
         "story": "Loves beach music, always has and always will.",
-        "inches": 14
+        "inches": 11
       }
     ]
   },
