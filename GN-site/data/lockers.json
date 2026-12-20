@@ -47,7 +47,10 @@
         "number": 5,
         "primary": "#782F40",
         "secondary": "#CEB888",
-        "inches": 24
+        "shelf": 0,
+        "x": 65.2,
+        "w": 28,
+        "rows": 1
       },
       {
         "custom": "img/trophy-case/jerseys/bryant_24.webp",
@@ -56,9 +59,10 @@
           "Los Angeles Lakers",
           "Basketball jersey"
         ],
-        "rows": 1,
-        "place": "back",
-        "w": 15
+        "shelf": 2,
+        "x": 65.2,
+        "w": 28,
+        "rows": 1
       },
       {
         "anim": "laptop",
@@ -125,8 +129,10 @@
           "Atlanta Braves",
           "Baseball jersey"
         ],
-        "rows": 2,
-        "inches": 24
+        "shelf": 0,
+        "x": 65.2,
+        "w": 28,
+        "rows": 1
       },
       {
         "anim": "dvd-bounce",
@@ -218,10 +224,10 @@
           "Atlanta Hawks",
           "Basketball jersey"
         ],
-        "rows": 2,
-        "shelf": 3,
-        "x": 76,
-        "w": 17
+        "shelf": 0,
+        "x": 65.2,
+        "w": 28,
+        "rows": 1
       },
       {
         "anim": "tv-infomercial",
@@ -307,8 +313,10 @@
           "Chicago Bulls",
           "Basketball jersey"
         ],
-        "rows": 2,
-        "inches": 24
+        "shelf": 0,
+        "x": 65.2,
+        "w": 28,
+        "rows": 1
       },
       {
         "anim": "computer",
@@ -387,8 +395,10 @@
           "Chicago Bears",
           "Football jersey"
         ],
-        "rows": 2,
-        "inches": 24
+        "shelf": 0,
+        "x": 65.2,
+        "w": 28,
+        "rows": 1
       },
       {
         "anim": "lava-lamp",
@@ -457,7 +467,10 @@
         "number": 1,
         "primary": "#101820",
         "secondary": "#0085CA",
-        "inches": 24
+        "shelf": 0,
+        "x": 65.2,
+        "w": 28,
+        "rows": 1
       },
       {
         "anim": "lava-lamp",
@@ -545,7 +558,10 @@
         "number": 2,
         "primary": "#592A8A",
         "secondary": "#FDC82F",
-        "inches": 24
+        "shelf": 0,
+        "x": 65.2,
+        "w": 28,
+        "rows": 1
       },
       {
         "anim": "record-player",
@@ -628,7 +644,10 @@
         "number": 4,
         "primary": "#001A57",
         "secondary": "#FFFFFF",
-        "inches": 24
+        "shelf": 0,
+        "x": 65.2,
+        "w": 28,
+        "rows": 1
       },
       {
         "anim": "grill",
@@ -694,8 +713,10 @@
           "South Carolina Gamecocks",
           "Football jersey"
         ],
-        "rows": 2,
-        "inches": 24
+        "shelf": 0,
+        "x": 65.2,
+        "w": 28,
+        "rows": 1
       },
       {
         "anim": "chainsaw",
@@ -788,7 +809,10 @@
         "number": 5,
         "primary": "#7BAFD4",
         "secondary": "#FFFFFF",
-        "inches": 24
+        "shelf": 0,
+        "x": 65.2,
+        "w": 28,
+        "rows": 1
       },
       {
         "anim": "neon-sign",

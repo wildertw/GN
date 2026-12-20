@@ -30,9 +30,9 @@
 <!-- shelves: A short, B full, C short, D full, floor -->
 <g id="boards">
   <!-- A: y 280, x 28..350 -->
-  <rect x="28" y="294" width="322" height="46" fill="url(#below)"/>
-  <rect x="28" y="280" width="322" height="14" fill="url(#board)" stroke="#121314" stroke-width="4"/>
-  <rect x="30" y="282" width="318" height="3" fill="#8b9094" opacity=".7"/>
+  <rect x="28" y="294" width="272" height="46" fill="url(#below)"/>
+  <rect x="28" y="280" width="272" height="14" fill="url(#board)" stroke="#121314" stroke-width="4"/>
+  <rect x="30" y="282" width="268" height="3" fill="#8b9094" opacity=".7"/>
   <!-- B: y 500 full -->
   <rect x="28" y="514" width="464" height="46" fill="url(#below)"/>
   <rect x="28" y="500" width="464" height="14" fill="url(#board)" stroke="#121314" stroke-width="4"/>

@@ -42,9 +42,13 @@ The cabinet is laid out by the live engine, so what you see is what visitors see
 
 ## Sizes
 
-- `awards.json` `defaultWidth` is **% of the cabinet width**: champion 20, runner-up 10, third 5
-  (halving each step). Caddy bowl, toilet bowl, crown and golden football match third.
-  Champions are `rows: 2`, so they stand two shelves tall.
+- `awards.json` `defaultWidth` is **% of the cabinet width**: champion 20, runner-up 13.33 (2/3 of
+  champion), third 10 (1/2 of champion). Caddy bowl, toilet bowl, crown and golden football match third.
+  On the classic cabinet champions are `rows: 2` (two shelves tall); the 440 cabinet sets `awardRows: 1`
+  because its bays are tall enough for one shelf. The 440 cabinet's `autoShelves` picks the shelf for each
+  automatic award, and it never shrinks awards (`minScale: 1`, `overlap: 0`): a row that is full spills
+  to the next shelf, so the tier ratio stays true.
+- Framed jerseys sit in the top-right corner of the 440 cabinet (pinned `shelf`, `x`, `w`).
 - Personal items give **`inches`** (their real width as drawn, left edge to right edge of the PNG) in
   `lockers.json`. One scale in `cabinet.json` (`inchesToW`, % of cabinet width per inch) turns it into `w`.
   An explicit `w` still wins. Pennants are 30 in.

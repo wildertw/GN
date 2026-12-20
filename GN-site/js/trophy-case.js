@@ -385,6 +385,8 @@
       else if (typeof cfg[k] === 'number') L[k] = cfg[k];     // top-level value applies to both cabinets
     });
     if (over.plates) L.plates = Object.assign({}, L.plates, over.plates);
+    L.awardRows = over.awardRows === 1 ? 1 : 0;           // 1: awards stand on one shelf even if awards.json says rows 2
+    L.autoShelves = over.autoShelves || null;               // shelf (0-based) per automatic award type
     L.aspect = cabinetImg.real ? cabinetImg.aspect : (over.aspect || L.aspect);
     return L;
   }
@@ -1120,6 +1122,7 @@
       var ar = (images[it.key] && images[it.key].aspect) || 1;
       if (it.stack > 1) { it.stackLayout = stackLayout(it.stack, ar); ar = it.stackLayout.aspect; }
       it.ar = ar;
+      if (L.awardRows === 1 && it.awardId && it.rows === 2) it.rows = 1;
       if (it.inches) it.w = it.inches * L.inchesToW * (it.stackLayout ? it.stackLayout.wUnits : 1);
       if (it.awardId && !it.wFixed && L.awardScale !== 1) it.w *= L.awardScale;
       it.reqW = it.w;                       // the width asked for (JSON "w"), before back-row scaling
@@ -1218,7 +1221,8 @@
 
     // 2. Automatic awards, in groups, packed densely.
     AUTO_GROUPS.forEach(function (g) {
-      var start = g.shelf < 0 ? nS - 1 : Math.min(g.shelf, nS - 1);
+      var gShelf = L.autoShelves && L.autoShelves[g.autos[0]] != null ? L.autoShelves[g.autos[0]] : g.shelf;
+      var start = gShelf < 0 ? nS - 1 : Math.min(gShelf, nS - 1);
       var group = items.filter(function (it) { return !it.placed && it.auto && g.autos.indexOf(it.auto) !== -1; });
       group.sort(function (a, b) {
         return g.autos.indexOf(a.auto) - g.autos.indexOf(b.auto) || (a.year || 0) - (b.year || 0);
