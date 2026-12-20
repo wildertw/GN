@@ -1,0 +1,107 @@
+{
+  "_about": "Preview of every animated stand-in, loaded only with ?lockers=anims. Potter and Ian hold two each, so they log the one-animation warning on purpose.",
+  "potter": {
+    "items": [
+      {
+        "anim": "crt-game",
+        "label": "Preview: crt-game",
+        "story": "Stand-in for the 'crt-game' animation."
+      },
+      {
+        "anim": "arcade",
+        "label": "Preview: arcade",
+        "story": "Stand-in for the 'arcade' animation."
+      }
+    ]
+  },
+  "ian": {
+    "items": [
+      {
+        "anim": "n64-tv",
+        "label": "Preview: n64-tv",
+        "story": "Stand-in for the 'n64-tv' animation."
+      },
+      {
+        "anim": "neon-sign",
+        "label": "Preview: neon-sign",
+        "story": "Stand-in for the 'neon-sign' animation.",
+        "params": {
+          "text": "GO NATIVES",
+          "color": "#4fd1ff"
+        }
+      }
+    ]
+  },
+  "trey": {
+    "items": [
+      {
+        "anim": "computer",
+        "label": "Preview: computer",
+        "story": "Stand-in for the 'computer' animation."
+      }
+    ]
+  },
+  "taylor": {
+    "items": [
+      {
+        "anim": "dvd-bounce",
+        "label": "Preview: dvd-bounce",
+        "story": "Stand-in for the 'dvd-bounce' animation."
+      }
+    ]
+  },
+  "waivers": {
+    "items": [
+      {
+        "anim": "lava-lamp",
+        "label": "Preview: lava-lamp",
+        "story": "Stand-in for the 'lava-lamp' animation."
+      }
+    ]
+  },
+  "twood": {
+    "items": [
+      {
+        "anim": "record-player",
+        "label": "Preview: record-player",
+        "story": "Stand-in for the 'record-player' animation."
+      }
+    ]
+  },
+  "shain": {
+    "items": [
+      {
+        "anim": "boombox",
+        "label": "Preview: boombox",
+        "story": "Stand-in for the 'boombox' animation."
+      }
+    ]
+  },
+  "hudson": {
+    "items": [
+      {
+        "anim": "xmas-lights",
+        "label": "Preview: xmas-lights",
+        "story": "Stand-in for the 'xmas-lights' animation."
+      }
+    ]
+  },
+  "galt": {
+    "items": [
+      {
+        "anim": "ouija",
+        "label": "Preview: ouija",
+        "story": "Stand-in for the 'ouija' animation."
+      }
+    ]
+  },
+  "cody": {
+    "items": [
+      {
+        "anim": "rotisserie",
+        "label": "Preview: rotisserie",
+        "story": "Stand-in for the 'rotisserie' animation."
+      }
+    ]
+  }
+}

@@ -1,12 +1,12 @@
 {
-  "_about": "Test layout, loaded only with ?lockers=demo in the URL (e.g. /?lockers=demo#trophyroom/potter). Not used by the live site.",
+  "_about": "Test layout, loaded only with ?lockers=demo in the URL (e.g. /?lockers=demo#trophyroom/potter). Not used by the live site. Potter: dense-packing demo + football jersey + crt-game. Trey: his real items + baseball jersey + dvd-bounce. Ian: basketball jersey + lava-lamp.",
   "potter": {
     "items": [
       {
         "award": "medal-qb",
         "label": "Demo: QB medal (hanging)",
         "shelf": 2,
-        "x": 44,
+        "x": 62,
         "story": "Demo item: a position medal hung from the third shelf's lip, over the shelf below."
       },
       {
@@ -35,6 +35,91 @@
         "x": 10,
         "w": 15,
         "story": "Demo item: six copies of one image drawn as a single cluster."
+      },
+      {
+        "kind": "jersey",
+        "sport": "football",
+        "team": "Demo: Greenville Natives",
+        "player": "Potter",
+        "number": 5,
+        "primary": "#13274F",
+        "secondary": "#CE1141",
+        "signed": true,
+        "story": "Demo jersey (football template, signed). Placed by the engine."
+      },
+      {
+        "anim": "crt-game",
+        "img": "img/trophy-case/decor/demo-crt.png",
+        "label": "Demo: CRT game",
+        "story": "Demo animated item: a CRT TV playing a tiny loop. Stand-in drawing until the PNG exists."
+      }
+    ]
+  },
+  "trey": {
+    "items": [
+      {
+        "award": "champion",
+        "year": 2010,
+        "shelf": 0,
+        "x": 30,
+        "w": 14,
+        "story": "Back-to-back, part one: beat T Wood in the 2010 final."
+      },
+      {
+        "award": "champion",
+        "year": 2011,
+        "shelf": 0,
+        "x": 56,
+        "w": 14,
+        "story": "Back-to-back, part two: beat Mark Potter in the 2011 final."
+      },
+      {
+        "custom": "img/trophy-case/decor/trey-gavel.png",
+        "label": "Commissioner's Gavel",
+        "shelf": 3,
+        "x": 40,
+        "w": 18,
+        "story": "President, Commissioner, CFO, Editor-in-Chief and \u201cAnything I missed\u201d, per the Roles page. Placeholder until the lore pass."
+      },
+      {
+        "kind": "jersey",
+        "sport": "baseball",
+        "team": "Demo: Greenville Natives",
+        "player": "Wilder",
+        "number": 10,
+        "primary": "#782F40",
+        "secondary": "#CEB888",
+        "story": "Demo jersey (baseball template)."
+      },
+      {
+        "anim": "dvd-bounce",
+        "img": "img/trophy-case/decor/demo-dvd.png",
+        "label": "Demo: DVD screensaver",
+        "story": "Demo animated item: the logo changes color every time it hits a wall."
+      }
+    ]
+  },
+  "ian": {
+    "items": [
+      {
+        "kind": "jersey",
+        "sport": "basketball",
+        "team": "Demo: Greenville Natives",
+        "player": "Baro-Featherstonehaugh",
+        "number": 23,
+        "primary": "#012169",
+        "secondary": "#FFFFFF",
+        "story": "Demo jersey (basketball template) with a deliberately long name to show it shrinks to fit."
+      },
+      {
+        "anim": "lava-lamp",
+        "img": "img/trophy-case/decor/demo-lava.png",
+        "label": "Demo: lava lamp",
+        "params": {
+          "glass": "#00539B",
+          "blob": "#F2C14E"
+        },
+        "story": "Demo animated item: blobs rise and fall."
       }
     ]
   }
