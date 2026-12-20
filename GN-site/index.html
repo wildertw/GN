@@ -310,6 +310,7 @@ select:focus, input[type="text"]:focus {
     <a id="homeLatestWriteup" class="mb-8 hidden rounded-xl border-2 border-[var(--accent)] bg-[var(--card)] p-5 md:p-8"></a>
     <div class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4" id="homeStats"><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div><div class="skeleton h-[104px]"></div></div>
     <section id="homeSeason" class="mb-10 mt-8 hidden" aria-label="This season"></section>
+    <section id="homePowerLines" class="mb-10 hidden" aria-label="Power Lines"></section>
     <h2 class="mb-6 mt-8 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Recent Champions</h2>
     <div class="swipe-row grid gap-6 md:grid-cols-2 xl:grid-cols-4" id="recentChamps"><div class="skeleton h-56"></div><div class="skeleton h-56"></div><div class="skeleton h-56"></div><div class="skeleton h-56"></div></div>
     <h2 class="mb-6 mt-8 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">All-Time Leaderboard</h2>
@@ -506,6 +507,7 @@ select:focus, input[type="text"]:focus {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/power-lines.js" defer></script>
 <script>
 const SHEET_ID = '1Ocy-T5q_4vBebcP7xmrymC1pEQ_D9O9vhzb-mntfpYw';
 const GIDS = {
@@ -1114,6 +1116,7 @@ function buildMemberProfiles() {
 function renderAllPages() {
   renderHome();
   renderHomeSeason();
+  if (window.renderPowerLines) renderPowerLines();
   renderStandingsDropdown();
   renderRegularSeasonFilters();
   renderDraft();
