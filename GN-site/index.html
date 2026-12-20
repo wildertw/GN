@@ -276,6 +276,7 @@ select:focus, input[type="text"]:focus {
     <li><a href="#results" data-page="results">Results</a></li>
     <li><a href="#draft" data-page="draft">Draft</a></li>
     <li><a href="#teams" data-page="teams">Members</a></li>
+    <li><a href="#trophyroom" data-page="trophyroom">Trophy Room</a></li>
     <li><a href="#records" data-page="records">Records</a></li>
     <li><a href="#h2h" data-page="h2h">H2H</a></li>
     <li class="nav-group">
@@ -481,6 +482,11 @@ select:focus, input[type="text"]:focus {
     </div>
 
   </div>
+</div>
+
+<!-- Trophy Room Page (filled by js/trophy-case.js) -->
+<div class="page" id="page-trophyroom">
+  <div class="container mx-auto max-w-6xl px-4 py-8 md:px-8" id="trophyRoom"></div>
 </div>
 
 <!-- Member Modal -->
@@ -1124,6 +1130,7 @@ function renderAllPages() {
   renderTeamsPage();
   renderLastPlace();
   renderExpectedWins();
+  if (window.GNTrophyCase) GNTrophyCase.renderRoom(document.getElementById('trophyRoom'));
 }
 
 function renderHome() {
@@ -3460,7 +3467,7 @@ function renderTeamDraft(name) {
 // Every page has its own address (#standings, #standings/2024,
 // #results/playoffs, #team/trey-wilder ...) so pages can be shared or
 // bookmarked and the Back button moves between pages instead of leaving.
-const PAGE_NAMES = ['home', 'standings', 'results', 'draft', 'championships', 'records', 'h2h', 'teams', 'lastplace', 'roles'];
+const PAGE_NAMES = ['home', 'standings', 'results', 'draft', 'championships', 'records', 'h2h', 'teams', 'trophyroom', 'lastplace', 'roles'];
 let _applyingRoute = false;
 let _lastRouteAt = 0;
 // Until the first applyRoute() after loading, the address is the one the
@@ -3585,6 +3592,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadAllData();
 });
 </script>
+<script src="js/trophy-case.js"></script>
 </body>
 </html>
 

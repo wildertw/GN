@@ -1,0 +1,13 @@
+{
+  "trey": {
+    "items": [
+      { "award": "champion", "year": 2010, "shelf": 0, "x": 30, "w": 14,
+        "story": "Back-to-back, part one: beat T Wood in the 2010 final." },
+      { "award": "champion", "year": 2011, "shelf": 0, "x": 56, "w": 14,
+        "story": "Back-to-back, part two: beat Mark Potter in the 2011 final." },
+      { "custom": "img/trophy-case/decor/trey-gavel.png", "label": "Commissioner's Gavel",
+        "shelf": 3, "x": 40, "w": 18,
+        "story": "President, Commissioner, CFO, Editor-in-Chief and \u201cAnything I missed\u201d, per the Roles page. Placeholder until the lore pass." }
+    ]
+  }
+}
