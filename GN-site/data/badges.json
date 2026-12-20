@@ -1,0 +1,14 @@
+{
+  "_about": "Badges shown on each manager profile (Teams page). Each one is worked out in the browser from the Regular Season tab. 'rule' names the calculation in js/profiles.js; a badge whose rule is not built yet still shows, greyed out, as 'Not tracked yet'. 'icon' is the picture to show; until that file exists the 'placeholder' character is shown instead, so real art can be dropped into img/badges/ with no code change.",
+  "badges": [
+    { "id": "high-score",     "name": "High Score",     "rule": "weeklyHigh",     "scope": "week",   "description": "Top score of the week",                   "icon": "img/badges/high-score.png",     "placeholder": "🔥" },
+    { "id": "matchup-blues",  "name": "Match-up Blues", "rule": "highestInLoss",  "scope": "week",   "description": "Highest score in a loss that week",       "icon": "img/badges/matchup-blues.png",  "placeholder": "😩" },
+    { "id": "lucky-duck",     "name": "Lucky Duck",     "rule": "lowestInWin",    "scope": "week",   "description": "Lowest score in a win that week",         "icon": "img/badges/lucky-duck.png",     "placeholder": "🦆" },
+    { "id": "photo-finish",   "name": "Photo Finish",   "rule": "narrowestWin",   "scope": "week",   "description": "Narrowest win of the week",               "icon": "img/badges/photo-finish.png",   "placeholder": "📸" },
+    { "id": "blowout",        "name": "Blowout",        "rule": "biggestMargin",  "scope": "week",   "description": "Biggest winning margin of the week",      "icon": "img/badges/blowout.png",        "placeholder": "💥" },
+    { "id": "bottom-feeder",  "name": "Bottom Feeder",  "rule": "weeklyLow",      "scope": "week",   "description": "Lowest score of the week",                "icon": "img/badges/bottom-feeder.png",  "placeholder": "🐟" },
+    { "id": "points-against", "name": "Points Against", "rule": "mostAgainst",    "scope": "week",   "description": "Most points scored against you that week", "icon": "img/badges/points-against.png", "placeholder": "🎯" },
+    { "id": "heater",         "name": "Heater",         "rule": "winStreak",      "scope": "season", "description": "Won 5 or more games in a row in a season", "icon": "img/badges/heater.png",         "placeholder": "🌡️", "min": 5 },
+    { "id": "comeback-kid",   "name": "Comeback Kid",   "rule": "comeback",       "scope": "season", "description": "Made the playoffs after an 0–3 start",     "icon": "img/badges/comeback-kid.png",   "placeholder": "🔄", "start": 3 }
+  ]
+}
