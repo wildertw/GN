@@ -6,12 +6,12 @@
   { "id": "golden-football", "name": "Points Leader", "img": "img/trophy-case/awards/golden-football.png", "defaultWidth": 11, "auto": "pointsLeader", "plate": true },
   { "id": "toilet-bowl", "name": "Toilet Bowl (Last Place)", "img": "img/trophy-case/awards/toilet-bowl.png", "defaultWidth": 12, "auto": "lastPlace", "plate": true },
   { "id": "weekly-high", "name": "Weekly High Scores", "img": "img/trophy-case/awards/weekly-high.png", "defaultWidth": 12, "auto": "weeklyHigh", "plate": false },
-  { "id": "draft-steal", "name": "Draft Steal", "img": "img/trophy-case/awards/draft-steal.png", "defaultWidth": 8, "auto": null, "plate": false },
+  { "id": "draft-steal", "name": "Draft Steal", "img": "img/trophy-case/awards/draft-steal.png", "defaultWidth": 8, "auto": null, "plate": false, "place": "hang" },
   { "id": "rivalry", "name": "Rivalry Trophy", "img": "img/trophy-case/awards/rivalry.png", "defaultWidth": 14, "auto": null, "plate": false },
   { "id": "caddy-bowl", "name": "Caddy Bowl Champion", "img": "img/trophy-case/awards/caddy-bowl.png", "defaultWidth": 12, "auto": null, "plate": true },
-  { "id": "medal-qb", "name": "QB Medal", "img": "img/trophy-case/awards/medal-qb.png", "defaultWidth": 8, "auto": null, "plate": false },
-  { "id": "medal-rb", "name": "RB Medal", "img": "img/trophy-case/awards/medal-rb.png", "defaultWidth": 8, "auto": null, "plate": false },
-  { "id": "medal-wr", "name": "WR Medal", "img": "img/trophy-case/awards/medal-wr.png", "defaultWidth": 8, "auto": null, "plate": false },
-  { "id": "medal-te", "name": "TE Medal", "img": "img/trophy-case/awards/medal-te.png", "defaultWidth": 8, "auto": null, "plate": false },
+  { "id": "medal-qb", "name": "QB Medal", "img": "img/trophy-case/awards/medal-qb.png", "defaultWidth": 8, "auto": null, "plate": false, "place": "hang" },
+  { "id": "medal-rb", "name": "RB Medal", "img": "img/trophy-case/awards/medal-rb.png", "defaultWidth": 8, "auto": null, "plate": false, "place": "hang" },
+  { "id": "medal-wr", "name": "WR Medal", "img": "img/trophy-case/awards/medal-wr.png", "defaultWidth": 8, "auto": null, "plate": false, "place": "hang" },
+  { "id": "medal-te", "name": "TE Medal", "img": "img/trophy-case/awards/medal-te.png", "defaultWidth": 8, "auto": null, "plate": false, "place": "hang" },
   { "id": "frame", "name": "Framed Photo", "img": "img/trophy-case/awards/frame.png", "defaultWidth": 15, "auto": null, "plate": false }
 ]
