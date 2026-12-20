@@ -23,11 +23,11 @@
 (function () {
   'use strict';
 
-  var CABINET_PNG = 'img/trophy-case/awards/cabinet.png';
+  var CABINET_PNG = 'img/trophy-case/awards/cabinet.webp';
 
   // Shelf geometry of the built-in placeholder cabinet (800 x 1000).
   // data/cabinet.json can override any of it; its "png" block is used once
-  // cabinet.png exists, so shelves can be lined up with the real art there.
+  // cabinet.webp exists, so shelves can be lined up with the real art there.
   var DEFAULT_LAYOUT = {
     aspect: 0.8,                       // width / height (PNG: read from the image)
     inner: { left: 6.5, right: 93.5 }, // usable shelf span, % of width

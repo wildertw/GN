@@ -1,5 +1,5 @@
 {
-  "_note": "Shelf positions on the cabinet art, in % of the cabinet. 'placeholder' is used until img/trophy-case/awards/cabinet.png exists; then 'png' is used and the aspect ratio is read from the image (the new art is about 1600x2000, 4:5). Per shelf: 'top' = ceiling, 'base' = shelf surface the items stand on, 'lip' = bottom edge of the shelf's front lip (hanging items hang from it). Line these up with the art. 'overlap' lets automatic trophies tuck under each other, 'minScale' is how far a full row shrinks before spilling to the next shelf, 'backScale'/'backRaise' size and lift the back row, 'hangDrop' is how far a hanging item may reach into the shelf below. 'plates' places the year on an award's blank plate, in % of the award image: one entry per award id, or 'default'.",
+  "_note": "Shelf positions on the cabinet art, in % of the cabinet. 'placeholder' is used until img/trophy-case/awards/cabinet.webp exists; then 'png' is used (the name is historical) and the aspect ratio is read from the image (1200x1500, 4:5; shelves measured from the art's pixels). Per shelf: 'top' = ceiling, 'base' = shelf surface the items stand on, 'lip' = bottom edge of the shelf's front lip (hanging items hang from it). Line these up with the art. 'overlap' lets automatic trophies tuck under each other, 'minScale' is how far a full row shrinks before spilling to the next shelf, 'backScale'/'backRaise' size and lift the back row, 'hangDrop' is how far a hanging item may reach into the shelf below. 'plates' places the year on an award's blank plate, in % of the award image: one entry per award id, or 'default'.",
   "placeholder": {
     "aspect": 0.8,
     "inner": {
@@ -56,8 +56,8 @@
   },
   "png": {
     "inner": {
-      "left": 6.5,
-      "right": 93.5
+      "left": 6.4,
+      "right": 93.6
     },
     "gap": 1.2,
     "overlap": 0.15,
@@ -67,38 +67,85 @@
     "hangDrop": 0.75,
     "shelves": [
       {
-        "top": 8.0,
-        "base": 23.0,
-        "lip": 25.2
+        "top": 7.6,
+        "base": 25.6,
+        "lip": 26.7
       },
       {
-        "top": 25.2,
-        "base": 40.2,
-        "lip": 42.4
+        "top": 26.7,
+        "base": 43.25,
+        "lip": 44.3
       },
       {
-        "top": 42.4,
-        "base": 57.4,
-        "lip": 59.6
+        "top": 44.3,
+        "base": 60.7,
+        "lip": 61.8
       },
       {
-        "top": 59.6,
-        "base": 74.6,
-        "lip": 76.8
+        "top": 61.8,
+        "base": 77.35,
+        "lip": 78.45
       },
       {
-        "top": 76.8,
-        "base": 91.8,
-        "lip": 94.0
+        "top": 78.5,
+        "base": 93.4,
+        "lip": 94.85
       }
     ],
-    "namePlate": null,
+    "namePlate": {
+      "left": 37.5,
+      "top": 2.5,
+      "width": 25,
+      "height": 2.6
+    },
     "plates": {
       "default": {
-        "left": 28,
-        "width": 44,
-        "bottom": 7,
-        "height": 13
+        "left": 21,
+        "width": 58,
+        "bottom": 8.5,
+        "height": 11
+      },
+      "champion": {
+        "left": 21,
+        "width": 58,
+        "bottom": 8.5,
+        "height": 11
+      },
+      "runner-up": {
+        "left": 21,
+        "width": 58,
+        "bottom": 8.5,
+        "height": 11
+      },
+      "third": {
+        "left": 21,
+        "width": 58,
+        "bottom": 8.5,
+        "height": 11
+      },
+      "golden-football": {
+        "left": 15,
+        "width": 61,
+        "bottom": 9.5,
+        "height": 11
+      },
+      "toilet-bowl": {
+        "left": 16,
+        "width": 67,
+        "bottom": 9,
+        "height": 11
+      },
+      "caddy-bowl": {
+        "left": 25.5,
+        "width": 48.5,
+        "bottom": 9.5,
+        "height": 11
+      },
+      "crown": {
+        "left": 32,
+        "width": 36,
+        "bottom": 2,
+        "height": 12
       }
     }
   }
