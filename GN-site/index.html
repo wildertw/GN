@@ -820,7 +820,17 @@ function parseWeeklyPlayerRows(rows) {
     active: String(getRowValue(r, ['Active/Bench', 'Active_Bench'])).trim(),
     slot: String(getRowValue(r, ['Roster_slot', 'PlayerRosterSlot'])).trim(),
     playerTeamPos: String(getRowValue(r, ['Player_Team_Pos', 'PlayerTeamPos'])).trim()
-  })).filter(r => r.year && r.week && r.manager && r.playerNorm);
+  })).filter(r => r.year && r.week && isRealManager(r.manager) && r.playerNorm);
+}
+
+// The lineup tab ends in hundreds of rows with no Manager (left over from the
+// sheet's formulas), and one 2025 Week 11 row whose Manager is "#REF!".
+// Neither belongs to a real team, so both are skipped.
+function isRealManager(name) {
+  const m = String(name || '').trim();
+  if (!m) return false;
+  if (/^#(REF!|N\/A|VALUE!|NAME\?|DIV\/0!|NUM!|NULL!|ERROR!)$/i.test(m)) return false;
+  return true;
 }
 
 function toProxiedPhoto(url) {
