@@ -141,16 +141,17 @@
       },
       {
         "custom": "img/trophy-case/decor/taylor-dumbbell.png",
-        "label": "Dumbbells",
-        "stack": 2
+        "label": "Dumbbells"
       },
       {
         "custom": "img/trophy-case/decor/taylor-whistle.png",
-        "label": "Whistle"
+        "label": "Whistle",
+        "place": "back"
       },
       {
         "custom": "img/trophy-case/decor/taylor-apple.png",
-        "label": "Apple"
+        "label": "Apple",
+        "place": "back"
       },
       {
         "custom": "img/trophy-case/decor/taylor-evan-williams-bottle.png",
@@ -159,7 +160,7 @@
       {
         "custom": "img/trophy-case/decor/taylor-natty-light-can.png",
         "label": "Natural Light cans",
-        "stack": 6
+        "stack": 4
       },
       {
         "custom": "img/trophy-case/decor/taylor-steve-smith-bobblehead.png",
@@ -167,7 +168,8 @@
       },
       {
         "custom": "img/trophy-case/decor/taylor-cactus.png",
-        "label": "Cactus"
+        "label": "Cactus",
+        "place": "back"
       },
       {
         "custom": "img/trophy-case/decor/taylor-protein-tub.png",
@@ -184,7 +186,10 @@
         "player": "SMITH",
         "number": 5,
         "primary": "#C8102E",
-        "secondary": "#FFFFFF"
+        "secondary": "#FFFFFF",
+        "shelf": 3,
+        "x": 76,
+        "w": 17
       },
       {
         "anim": "tv-infomercial",
@@ -318,10 +323,10 @@
         "anim": "lava-lamp",
         "label": "Lava lamp",
         "params": {
-          "colors": {
-            "blob": "#C83803",
-            "liquid": "#0B162A"
-          }
+          "colors": [
+            "#0B162A",
+            "#C83803"
+          ]
         },
         "img": "img/trophy-case/decor/twood-lava-lamp.png"
       }
@@ -371,10 +376,10 @@
         "anim": "lava-lamp",
         "label": "Lava lamp",
         "params": {
-          "colors": {
-            "blob": "#CC0000",
-            "liquid": "#1a1a1a"
-          }
+          "colors": [
+            "#CC0000",
+            "#FFFFFF"
+          ]
         },
         "img": "img/trophy-case/decor/shain-lava-lamp.png"
       }
@@ -624,8 +629,7 @@
         "anim": "neon-sign",
         "label": "Hot dog neon sign",
         "params": {
-          "shape": "hotdog",
-          "color": "#ff5a36"
+          "shape": "hotdog"
         },
         "img": "img/trophy-case/decor/hudson-neon-sign.png"
       }
