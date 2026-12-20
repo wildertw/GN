@@ -1,0 +1,30 @@
+{
+  "_note": "Shelf positions on the cabinet art, in % of the cabinet. 'placeholder' is used until img/trophy-case/awards/cabinet.png exists; then 'png' is used and the aspect ratio is read from the image. When the real cabinet arrives, line up each shelf's 'top' (ceiling) and 'base' (shelf surface) with the art here. 'plates' places the year on an award's blank plate, in % of the award image: one entry per award id, or 'default'.",
+  "placeholder": {
+    "aspect": 0.8,
+    "inner": { "left": 8, "right": 92 },
+    "gap": 1.5,
+    "shelves": [
+      { "top": 8.0, "base": 23.8 },
+      { "top": 25.2, "base": 41.0 },
+      { "top": 42.4, "base": 58.2 },
+      { "top": 59.6, "base": 75.4 },
+      { "top": 76.8, "base": 92.6 }
+    ],
+    "namePlate": { "left": 37.5, "top": 2.2, "width": 25, "height": 3.4 },
+    "plates": { "default": { "left": 28, "width": 44, "bottom": 7, "height": 13 } }
+  },
+  "png": {
+    "inner": { "left": 8, "right": 92 },
+    "gap": 1.5,
+    "shelves": [
+      { "top": 8.0, "base": 23.8 },
+      { "top": 25.2, "base": 41.0 },
+      { "top": 42.4, "base": 58.2 },
+      { "top": 59.6, "base": 75.4 },
+      { "top": 76.8, "base": 92.6 }
+    ],
+    "namePlate": null,
+    "plates": { "default": { "left": 28, "width": 44, "bottom": 7, "height": 13 } }
+  }
+}
