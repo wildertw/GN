@@ -1056,33 +1056,51 @@
     return { aspect: W / H, copies: copies };
   }
 
-  // Fits item sizes to the shelves and gives the unplaced ones a spot.
-  function placeItems(items, L, images, slug) {
-    var nS = L.shelves.length;
-    var SH = L.shelves;
-    var lipOf = function (s) { return SH[s].lip != null ? SH[s].lip : (s < nS - 1 ? SH[s + 1].top : SH[s].base + 2); };
-    var clampShelf = function (it) {
+  // Shelf geometry helpers, shared by the layout engine and the layout editor
+  // (js/trophy-editor.js) so both place things identically.
+  function shelfGeom(L) {
+    var SH = L.shelves, nS = SH.length;
+    var G = { nS: nS };
+    G.lipOf = function (s) { return SH[s].lip != null ? SH[s].lip : (s < nS - 1 ? SH[s + 1].top : SH[s].base + 2); };
+    G.clampShelf = function (it) {
       var maxS = it.rows === 2 || it.place === 'hang' ? nS - 2 : nS - 1;
       it.shelf = Math.max(0, Math.min(Math.max(0, maxS), it.shelf));
     };
     // Room above (or below, for hanging) an item, in % of cabinet height.
-    var clearFor = function (it, s) {
-      if (it.place === 'hang') return (s < nS - 1 ? SH[s + 1].base - lipOf(s) : 100 - lipOf(s)) * L.hangDrop;
+    G.clearFor = function (it, s) {
+      if (it.place === 'hang') return (s < nS - 1 ? SH[s + 1].base - G.lipOf(s) : 100 - G.lipOf(s)) * L.hangDrop;
       if (it.rows === 2 && s < nS - 1) return SH[s + 1].base - SH[s].top;
       return SH[s].base - SH[s].top - (it.place === 'back' ? L.backRaise : 0);
     };
+    // Shrinks it.w to the room on shelf s and sets it.h.
+    G.fit = function (it, s) {
+      var maxW = G.clearFor(it, s) * 0.97 * it.ar / L.aspect;
+      if (it.w > maxW) it.w = maxW;
+      it.h = (it.w / it.ar) * L.aspect;
+    };
+    // it.bottom (or it.top for hanging items), in % of cabinet height.
+    G.vertical = function (it) {
+      if (it.place === 'hang') { it.top = G.lipOf(it.shelf); it.bottom = null; }
+      else if (it.rows === 2) it.bottom = 100 - SH[Math.min(nS - 1, it.shelf + 1)].base;
+      else it.bottom = 100 - SH[it.shelf].base + (it.place === 'back' ? L.backRaise : 0);
+    };
+    return G;
+  }
+
+  // Fits item sizes to the shelves and gives the unplaced ones a spot.
+  function placeItems(items, L, images, slug) {
+    var nS = L.shelves.length;
+    var SH = L.shelves;
+    var G = shelfGeom(L);
+    var lipOf = G.lipOf, clampShelf = G.clampShelf, clearFor = G.clearFor, fit = G.fit;
     items.forEach(function (it) {
       var ar = (images[it.key] && images[it.key].aspect) || 1;
       if (it.stack > 1) { it.stackLayout = stackLayout(it.stack, ar); ar = it.stackLayout.aspect; }
       it.ar = ar;
+      it.reqW = it.w;                       // the width asked for (JSON "w"), before back-row scaling
       if (it.place === 'back') it.w *= L.backScale;
       it.baseW = it.w;
     });
-    var fit = function (it, s) {
-      var maxW = clearFor(it, s) * 0.97 * it.ar / L.aspect;
-      if (it.w > maxW) it.w = maxW;
-      it.h = (it.w / it.ar) * L.aspect;
-    };
 
     // Occupied spans per lane and shelf: [x0, x1, auto?]
     var occ = { front: [], back: [], hang: [] };
@@ -1226,9 +1244,7 @@
     // Vertical position and stacking order.
     var order = {};
     items.slice().sort(function (a, b) { return a.x - b.x; }).forEach(function (it) {
-      if (it.place === 'hang') { it.top = lipOf(it.shelf); it.bottom = null; }
-      else if (it.rows === 2) it.bottom = 100 - SH[Math.min(nS - 1, it.shelf + 1)].base;
-      else it.bottom = 100 - SH[it.shelf].base + (it.place === 'back' ? L.backRaise : 0);
+      G.vertical(it);
       if (it.z == null) {
         var k2 = it.place + it.shelf;
         order[k2] = (order[k2] || 0) + 1;
@@ -1323,10 +1339,10 @@
       var style = 'left:' + it.x.toFixed(2) + '%;width:' + it.w.toFixed(2) + '%;' +
         (it.place === 'hang' ? 'top:' + it.top.toFixed(2) + '%;' : 'bottom:' + it.bottom.toFixed(2) + '%;') +
         'height:' + it.h.toFixed(2) + '%;z-index:' + it.z;
-      var tag = opts.mini ? 'div' : 'button';
-      var cls = 'gntc-item' + (it.place !== 'front' ? ' gntc-' + it.place : '');
+      var tag = opts.mini || opts.edit ? 'div' : 'button';
+      var cls = 'gntc-item' + (it.place !== 'front' ? ' gntc-' + it.place : '') + (opts.edit ? ' gntc-ed' : '');
       html += '<' + tag + ' class="' + cls + '" data-key="' + esc(it.key) + '" style="' + style + '"' +
-        (opts.mini ? ' aria-hidden="true"' : ' type="button" aria-label="' + esc(itemLabel(it)) + '"') + '>';
+        (opts.mini ? ' aria-hidden="true"' : opts.edit ? ' tabindex="0" role="button" aria-label="' + esc(itemLabel(it)) + '"' : ' type="button" aria-label="' + esc(itemLabel(it)) + '"') + '>';
       if (it.jersey) {
         html += jerseySvg(it.jersey, ++uidSeq);
       } else if (it.anim) {
@@ -1355,7 +1371,7 @@
       }
       html += '</' + tag + '>';
     });
-    if (!opts.mini) html += '<div class="gntc-card" role="tooltip" id="gntc-card" hidden></div>';
+    if (!opts.mini && !opts.edit) html += '<div class="gntc-card" role="tooltip" id="gntc-card" hidden></div>';
     return html + '</div>';
   }
 
@@ -1448,10 +1464,26 @@
 
   // ---- Pop-up --------------------------------------------------------------
   var openState = null;
+  // ?edit=1 loads the layout editor on demand; visitors never download it.
+  var EDIT_MODE = /[?&]edit=1(&|$)/.test(location.search || '');
+  var editorLoading = null;
+  function loadEditor() {
+    if (window.GNTrophyEditor) return Promise.resolve();
+    if (!editorLoading) editorLoading = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = 'js/trophy-editor.js';
+      sc.onload = resolve;
+      sc.onerror = function () { reject(new Error('js/trophy-editor.js did not load')); };
+      document.head.appendChild(sc);
+    });
+    return editorLoading;
+  }
   var FOCUSABLE = 'a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])';
 
   function open(slugOrName) {
     injectCss();
+    // ?edit=1 swaps the pop-up for the layout editor (js/trophy-editor.js).
+    if (EDIT_MODE && window.GNTrophyEditor) { window.GNTrophyEditor.open(slugOrName); return; }
     var m = managerBySlug(slugOrName);
     if (!m) { console.warn('Trophy case: no manager "' + slugOrName + '"'); return; }
     if (openState) close();
@@ -1593,5 +1625,13 @@
   function has(slugOrName) { return !!managerBySlug(slugOrName); }
 
   window.GNTrophyCase = { open: open, close: close, renderRoom: renderRoom, has: has };
+  // Used by js/trophy-editor.js. Not a public API.
+  window.GNTrophyCase._internals = {
+    prepare: prepare, stageHtml: stageHtml, shelfGeom: shelfGeom, injectCss: injectCss, loadFiles: loadFiles,
+    currentManagers: currentManagers, managerBySlug: managerBySlug, itemLabel: itemLabel, watchAnims: watchAnims,
+    unwatchAnims: unwatchAnims, summary: summary, countsLine: countsLine, avatarHtml: avatarHtml, palette: palette, esc: esc,
+    lockersPath: lockersPath
+  };
+  if (EDIT_MODE) loadEditor().catch(function (e) { console.error('Trophy editor', e); });
   try { window.dispatchEvent(new Event('gn:trophycase-ready')); } catch (e) { /* old browsers */ }
 })();
