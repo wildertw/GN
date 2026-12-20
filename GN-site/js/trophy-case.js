@@ -1468,7 +1468,7 @@
   // Hanging awards (layout "hang"): { autoType: { style: 'ribbon'|'medal', color, hooks: [hook index, ...], w } }.
   // Matching awards, oldest first, hang from the listed hooks, drawn as engine ribbons / medals.
   var HANG_AR = { ribbon: 0.3, medal: 0.52 };
-  var HANG_COLOR = { champion: '#d4a72c', runnerUp: '#b9c2c9', third: '#c0763a', regSeasonBest: '#c0392b', pointsLeader: '#2f6fd6', weeklyHigh: '#7a3fb0', lastPlace: '#6b4a2a' };
+  var HANG_COLOR = { champion: '#E8B238', runnerUp: '#EAE6DC', third: '#C83E37', regSeasonBest: '#C83E37', pointsLeader: '#2E6BB0', weeklyHigh: '#6E468F', lastPlace: '#3B7A52' };
   function applyHang(items, lay) {
     if (!V2 || !lay || !lay.hang) return;
     Object.keys(lay.hang).forEach(function (type) {
@@ -1540,60 +1540,72 @@
   // Cabinet kit (v2): boards, ledges, dividers and hooks drawn from a layout.
   // ---------------------------------------------------------------------------
   function kitSvg(L, uid) {
-    var g = 'gntcK' + uid;
+    // Style bible: flat cel shading, ink #1B1208 outline (3 px on the 520 px cabinet), light from the upper left.
     var X = function (p) { return p * 5.2; }, Y = function (p) { return p * 11.2; };
-    var G = shelfGeom(L);
-    var o = '<svg class="gntc-kit" viewBox="0 0 520 1120" preserveAspectRatio="none" aria-hidden="true"><defs>' +
-      '<linearGradient id="' + g + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5e61"/><stop offset=".35" stop-color="#3a3d40"/><stop offset="1" stop-color="#2a2c2e"/></linearGradient>' +
-      '<linearGradient id="' + g + 'u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>' +
-      '<linearGradient id="' + g + 'd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a5e61"/><stop offset=".4" stop-color="#3a3d40"/><stop offset="1" stop-color="#2a2c2e"/></linearGradient>' +
-      '</defs>';
+    var INK = '#1B1208', WOOD = '#7A5E48', WOOD_SH = '#574131', WALL_SH = '#6B737B', CREAM = '#F7F1E3';
+    var G = shelfGeom(L), o = '<svg class="gntc-kit" viewBox="0 0 520 1120" preserveAspectRatio="none" aria-hidden="true">';
+    var board = function (x1, y, w, h) {
+      return '<rect x="' + x1.toFixed(1) + '" y="' + (y + h + 1.5).toFixed(1) + '" width="' + w.toFixed(1) + '" height="11" fill="' + WALL_SH + '"/>' +   // hard cast shadow
+        '<rect x="' + x1.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + WOOD + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+        '<rect x="' + (x1 + 1.5).toFixed(1) + '" y="' + (y + h * 0.58).toFixed(1) + '" width="' + (w - 3).toFixed(1) + '" height="' + (h * 0.42 - 1.5).toFixed(1) + '" fill="' + WOOD_SH + '"/>' +
+        '<rect x="' + (x1 + 5).toFixed(1) + '" y="' + (y + 2.5).toFixed(1) + '" width="' + Math.min(60, w * 0.25).toFixed(1) + '" height="2.5" rx="1.25" fill="' + CREAM + '" opacity=".85"/>';
+    };
     L.shelves.forEach(function (sh, si) {
       if (sh.base >= 95.5) return;                       // the floor is part of the frame art
-      var x1 = sh.left != null && sh.left > 6.6 ? Math.max(28, X(sh.left) - 6) : 28;
-      var x2 = sh.right != null ? Math.min(492, X(sh.right) + 6) : 492;
-      var y = Y(sh.base), h = Math.max(8, Y(G.lipOf(si)) - y);
-      o += '<rect x="' + x1.toFixed(1) + '" y="' + (y + h).toFixed(1) + '" width="' + (x2 - x1).toFixed(1) + '" height="46" fill="url(#' + g + 'u)"/>' +
-        '<rect x="' + x1.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (x2 - x1).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="url(#' + g + 'b)" stroke="#121314" stroke-width="4"/>' +
-        '<rect x="' + (x1 + 2).toFixed(1) + '" y="' + (y + 2).toFixed(1) + '" width="' + (x2 - x1 - 4).toFixed(1) + '" height="3" fill="#8b9094" opacity=".7"/>';
+      var x1 = sh.left != null && sh.left > 6.6 ? Math.max(32, X(sh.left) - 6) : 32;
+      var x2 = sh.right != null ? Math.min(488, X(sh.right) + 6) : 488;
+      var y = Y(sh.base), h = Math.max(9, Y(G.lipOf(si)) - y);
+      o += board(x1, y, x2 - x1, h);
     });
     (L.dividers || []).forEach(function (d) {
-      o += '<rect x="' + (X(d.x) - 5).toFixed(1) + '" y="' + Y(d.top).toFixed(1) + '" width="10" height="' + (Y(d.bottom) - Y(d.top)).toFixed(1) + '" fill="url(#' + g + 'd)" stroke="#121314" stroke-width="3"/>';
+      var x = X(d.x) - 5, y = Y(d.top), h = Y(d.bottom) - y;
+      o += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="10" height="' + h.toFixed(1) + '" fill="' + WOOD + '" stroke="' + INK + '" stroke-width="3"/>' +
+        '<rect x="' + (x + 6).toFixed(1) + '" y="' + (y + 1.5).toFixed(1) + '" width="2.5" height="' + (h - 3).toFixed(1) + '" fill="' + WOOD_SH + '"/>' +
+        '<rect x="' + (x + 2.5).toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" width="2" height="' + Math.min(40, h * 0.3).toFixed(1) + '" rx="1" fill="' + CREAM + '" opacity=".85"/>';
     });
     (L.hooks || []).forEach(function (hk) {
       var cx = X(hk.x), cy = Y(hk.y);
-      o += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5.5" fill="#d9dde0" stroke="#121314" stroke-width="2.5"/>' +
-        '<path d="M' + cx.toFixed(1) + ' ' + (cy + 4).toFixed(1) + 'v6q0 8 7 8t7-7" fill="none" stroke="#121314" stroke-width="7" stroke-linecap="round"/>' +
-        '<path d="M' + cx.toFixed(1) + ' ' + (cy + 4).toFixed(1) + 'v6q0 8 7 8t7-7" fill="none" stroke="#c9ced2" stroke-width="3.2" stroke-linecap="round"/>';
+      var hook = 'M' + cx.toFixed(1) + ' ' + (cy + 5).toFixed(1) + 'v7q0 9 8 9t8-8';
+      o += '<rect x="' + (cx - 7).toFixed(1) + '" y="' + (cy - 8).toFixed(1) + '" width="14" height="17" rx="4" fill="#2B2E30" stroke="' + INK + '" stroke-width="3"/>' +
+        '<circle cx="' + cx.toFixed(1) + '" cy="' + (cy - 1).toFixed(1) + '" r="2" fill="' + CREAM + '"/>' +
+        '<path d="' + hook + '" fill="none" stroke="' + INK + '" stroke-width="8" stroke-linecap="round"/>' +
+        '<path d="' + hook + '" fill="none" stroke="#2B2E30" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<path d="M' + (cx - 0.8).toFixed(1) + ' ' + (cy + 8).toFixed(1) + 'v5" stroke="' + WALL_SH + '" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<rect x="' + (cx + 7).toFixed(1) + '" y="' + (cy + 22).toFixed(1) + '" width="14" height="4" fill="' + WALL_SH + '" opacity="0"/>';
     });
     return o + '</svg>';
   }
 
   // Engine-drawn hanging awards (a colored ribbon, or a medal on a V ribbon) with the year in the medallion.
   function hangSvg(it, uid) {
-    var col = it.color || '#2f6fd6';
+    // Style bible: flat base + one hard shadow plane + one cream highlight, ink outline.
+    var SHADE = { '#2E6BB0': '#214E83', '#C83E37': '#9B2E29', '#3B7A52': '#2B5A3C', '#6E468F': '#52346B', '#EAE6DC': '#B9B4A6', '#E8B238': '#B8821B' };
+    var col = String(it.color || '#2E6BB0').toUpperCase();
+    var sh = SHADE[col] || '#000';
+    var shOp = SHADE[col] ? 1 : 0.25;
     var label = it.year ? String(it.year) : it.count ? '\u00d7' + it.count : '';
-    var fs = label.length > 3 ? 11 : 14;
-    var dark = '#1b1208';
-    var medal = '<circle cx="30" cy="%Y%" r="23" fill="#e0b13a" stroke="' + dark + '" stroke-width="4"/>' +
-      '<circle cx="30" cy="%Y%" r="16.5" fill="#f3d56b" stroke="' + dark + '" stroke-width="2.5"/>' +
-      '<path d="M16 %YH% a15 11 0 0 1 28 0" fill="#fff" opacity=".45"/>' +
-      '<text x="30" y="%YT%" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="' + fs + '" fill="#3a2a06">' + esc(label) + '</text>';
-    var body;
-    if (it.style === 'medal') {                           // viewBox 60 x 115: V ribbon, round medal
-      var my = 80;
-      body = '<svg class="gntc-svg" viewBox="0 0 60 115" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' +
-        '<path d="M14 2 L30 54 L46 2 Z" fill="' + col + '" stroke="' + dark + '" stroke-width="4" stroke-linejoin="round"/>' +
-        '<path d="M22 2 L30 28 L38 2 Z" fill="#fff" opacity=".28"/>' +
-        medal.replace(/%Y%/g, my).replace('%YH%', my - 4).replace('%YT%', my + 5) + '</svg>';
-    } else {                                             // ribbon: viewBox 60 x 200, strip with a notched end, medallion
-      var my2 = 158;
-      body = '<svg class="gntc-svg" viewBox="0 0 60 200" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' +
-        '<path d="M16 2 H44 V132 L30 120 L16 132 Z" fill="' + col + '" stroke="' + dark + '" stroke-width="4" stroke-linejoin="round"/>' +
-        '<path d="M16 2 H26 V126 L16 132 Z" fill="#000" opacity=".18"/><path d="M33 2 H38 V120 L33 117 Z" fill="#fff" opacity=".22"/>' +
-        medal.replace(/%Y%/g, my2).replace('%YH%', my2 - 4).replace('%YT%', my2 + 5) + '</svg>';
+    var fs = label.length > 3 ? 12 : 16;
+    var INK = '#1B1208', CREAM = '#F7F1E3';
+    var medal = function (cy) {
+      return '<circle cx="30" cy="' + cy + '" r="24" fill="#E8B238" stroke="' + INK + '" stroke-width="6"/>' +
+        '<path d="M30 ' + (cy - 24) + 'A24 24 0 0 1 30 ' + (cy + 24) + 'A17 17 0 0 0 30 ' + (cy - 24) + 'Z" fill="#B8821B" opacity=".0"/>' +
+        '<path d="M47 ' + (cy + 12) + 'A24 24 0 0 1 14 ' + (cy + 17) + 'A21 21 0 0 0 44 ' + (cy + 4) + 'Z" fill="#B8821B"/>' +
+        '<circle cx="30" cy="' + cy + '" r="16" fill="none" stroke="#B8821B" stroke-width="3"/>' +
+        '<rect x="15" y="' + (cy - 15) + '" width="11" height="4" rx="2" transform="rotate(-35 20 ' + (cy - 13) + ')" fill="' + CREAM + '"/>' +
+        '<text x="30" y="' + (cy + 6) + '" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="' + fs + '" fill="' + INK + '">' + esc(label) + '</text>';
+    };
+    if (it.style === 'medal') {                           // viewBox 60 x 118: V ribbon, round medal
+      return '<svg class="gntc-svg" viewBox="0 0 60 118" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' +
+        '<path d="M12 3 L30 56 L48 3 Z" fill="' + col + '" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round"/>' +
+        '<path d="M30 56 L48 3 L38 3 L30 28 Z" fill="' + sh + '" opacity="' + shOp + '"/>' +
+        '<path d="M16 6 L21 6 L28 26" fill="none" stroke="' + CREAM + '" stroke-width="2.5" stroke-linecap="round"/>' +
+        medal(84) + '</svg>';
     }
-    return body;
+    return '<svg class="gntc-svg" viewBox="0 0 60 200" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' +   // ribbon with a notched end
+      '<path d="M15 3 H45 V132 L30 119 L15 132 Z" fill="' + col + '" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round"/>' +
+      '<path d="M32 3 H45 V132 L30 119 L32 116 Z" fill="' + sh + '" opacity="' + shOp + '"/>' +
+      '<path d="M21 9 V104" stroke="' + CREAM + '" stroke-width="3" stroke-linecap="round" opacity=".9"/>' +
+      medal(162) + '</svg>';
   }
 
   function stageHtml(model, opts) {

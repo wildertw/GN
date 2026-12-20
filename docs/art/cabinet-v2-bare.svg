@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1120" width="520" height="1120">
+<!-- Trophy Room style bible: flat cel shading, ink #1B1208 3px outline, light from the upper left.
+     Boards, ledges, dividers and hooks are drawn by the engine (kitSvg in trophy-case.js) from data/layouts/<slug>.json. -->
+<!-- frame -->
+<rect x="4" y="4" width="512" height="1112" rx="22" fill="#4B525A" stroke="#1B1208" stroke-width="3"/>
+<path d="M12 30 V26 Q12 12 26 12 H494" fill="none" stroke="#F7F1E3" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+<path d="M508 40 V1094 Q508 1108 494 1108 H26" fill="none" stroke="#3A4047" stroke-width="3" stroke-linecap="round"/>
+<!-- name plate bar -->
+<rect x="22" y="18" width="476" height="38" rx="5" fill="#2B2E30" stroke="#1B1208" stroke-width="3"/>
+<rect x="26" y="22" width="468" height="3" rx="1.5" fill="#6B737B"/>
+<!-- inset band, then the wall -->
+<rect x="22" y="60" width="476" height="1022" fill="#6B737B" stroke="#1B1208" stroke-width="3"/>
+<rect x="32" y="68" width="456" height="1008" fill="#8A929A" stroke="#1B1208" stroke-width="3"/>
+<!-- slats: hard seams, one lit edge each -->
+<g stroke="#6B737B" stroke-width="3">
+  <path d="M90 71V1073M148 71V1073M206 71V1073M264 71V1073M322 71V1073M380 71V1073M438 71V1073"/>
+</g>
+<g stroke="#A5ADB4" stroke-width="2">
+  <path d="M93 71V1073M151 71V1073M209 71V1073M267 71V1073M325 71V1073M383 71V1073M441 71V1073"/>
+</g>
+<!-- flat shade strips: top and right (light from the upper left) -->
+<rect x="33.5" y="69.5" width="453" height="10" fill="#6B737B"/>
+<rect x="476" y="79.5" width="10.5" height="995" fill="#6B737B"/>
+<!-- floor bar -->
+<rect x="22" y="1082" width="476" height="22" rx="4" fill="#4B525A" stroke="#1B1208" stroke-width="3"/>
+<rect x="26" y="1085" width="468" height="3" rx="1.5" fill="#F7F1E3" opacity=".7"/>
+</svg>

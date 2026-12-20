@@ -63,7 +63,7 @@
   "hang": {
     "pointsLeader": {
       "style": "ribbon",
-      "color": "#2f6fd6",
+      "color": "#2E6BB0",
       "hooks": [
         0,
         1,
