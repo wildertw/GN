@@ -353,6 +353,12 @@
             "#C83803"
           ]
         },
+        "screen": {
+          "left": 16.27,
+          "top": 12.21,
+          "width": 66.86,
+          "height": 56.64
+        },
         "img": "img/trophy-case/decor/twood-lava-lamp.png"
       }
     ]
@@ -406,6 +412,12 @@
             "#FFFFFF"
           ]
         },
+        "screen": {
+          "left": 16.57,
+          "top": 12.21,
+          "width": 66.86,
+          "height": 56.64
+        },
         "img": "img/trophy-case/decor/shain-lava-lamp.png"
       }
     ]
@@ -424,16 +436,19 @@
       },
       {
         "custom": "img/trophy-case/decor/cody-shotgun.png",
-        "label": "Shotgun"
+        "label": "Shotgun",
+        "w": 26
       },
       {
         "custom": "img/trophy-case/decor/cody-shotgun-shell.png",
         "label": "Shotgun shells",
-        "stack": 4
+        "stack": 4,
+        "w": 7
       },
       {
         "custom": "img/trophy-case/decor/cody-pool-cue.png",
-        "label": "Pool cue"
+        "label": "Pool cue",
+        "w": 26
       },
       {
         "custom": "img/trophy-case/decor/cody-pool-ball.png",
@@ -466,6 +481,12 @@
       {
         "anim": "record-player",
         "label": "Record player (beach music 45)",
+        "screen": {
+          "left": 8.01,
+          "top": 10.38,
+          "width": 62.11,
+          "height": 79.75
+        },
         "img": "img/trophy-case/decor/cody-record-player.png",
         "story": "Loves beach music, always has and always will."
       }
