@@ -22,6 +22,9 @@
   const pct = (w, l, t) => { const g = w + l + (t || 0); return g ? (w + 0.5 * (t || 0)) / g : 0; };
   const ROUND_LABEL = { SEMIS: 'Semifinal', CHAMP: 'Championship', THIRD: '3rd Place' };
   const ROUND_ORDER = { SEMIS: 1, THIRD: 2, CHAMP: 3 };
+  // The two W-L scopes, worded the same as index.html's WL_REG / WL_ALL.
+  const REG = typeof WL_REG !== 'undefined' ? WL_REG : 'Regular season';
+  const ALL = typeof WL_ALL !== 'undefined' ? WL_ALL : 'Including playoffs';
 
   // ---------- names, slugs ----------
   function profileNames() { return Object.keys(window.memberProfiles || memberProfiles || {}); }
@@ -215,7 +218,7 @@
         const first = s.games.slice(0, n);
         const made = L.playoffTeams[y] && L.playoffTeams[y].has(lc(t.name));
         if (first.length === n && first.every(g => g.wl === 'L') && made && playoffYearDone(y)) {
-          out.push({ year: +y, note: 'Started 0–' + n + ', finished ' + s.w + '–' + s.l + ' and made the playoffs' });
+          out.push({ year: +y, note: 'Started 0–' + n + ', finished ' + s.w + '–' + s.l + ' in the regular season and made the playoffs' });
         }
       }
     });
@@ -317,10 +320,10 @@
     html += '<div class="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em]" style="color:' + txt + ';opacity:0.75">' + (s && s.current ? 'Greenville Native' : 'Former Native') + '</div>';
     html += '<h2 class="mb-2 font-[Oswald] text-2xl font-bold sm:text-3xl md:text-4xl" style="color:' + txt + '">' + esc(name) + '</h2>';
     const meta = [p.seasons.length + (p.seasons.length === 1 ? ' Season' : ' Seasons')];
-    if (s) meta.push(recordText(s.w, s.l, s.ties) + ' All-Time');
+    if (s) meta.push(recordText(s.w, s.l, s.ties) + ' All-Time, incl. playoffs');
     if (titles > 0) meta.push(titles + ' Championship' + (titles > 1 ? 's' : ''));
     if (s && s.silver.length) meta.push(s.silver.length + ' Runner-Up');
-    if (latestRS) meta.push(latest.year + ': ' + recordText(latestRS.w, latestRS.l, latestRS.t));
+    if (latestRS) meta.push(latest.year + ' reg. season: ' + recordText(latestRS.w, latestRS.l, latestRS.t));
     html += '<div class="flex flex-wrap gap-2 text-xs sm:text-sm" style="color:' + txt + '">';
     meta.forEach(m => { html += '<span class="whitespace-nowrap rounded-full px-3 py-1" style="background:rgba(0,0,0,0.22);border:1px solid rgba(255,255,255,0.18)">' + esc(m) + '</span>'; });
     html += '</div></div>';
@@ -340,7 +343,7 @@
       (r ? '<div class="mt-1 text-[10px] font-bold tracking-wider" style="color:' + txt + ';opacity:0.9">' + rankLabel(r) + '</div>' : '') + '</div>';
     html += '<div class="grid grid-cols-2 gap-px sm:grid-cols-4" style="border-top:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25)">';
     if (s) {
-      html += qs((s.winPct * 100).toFixed(1) + '%', 'Win Rate', rankFor(name, 0, 9999, x => x.winPct));
+      html += qs((s.winPct * 100).toFixed(1) + '%', 'Win Rate · incl. playoffs', rankFor(name, 0, 9999, x => x.winPct));
       html += qs(titles, titles === 1 ? 'Title' : 'Titles', rankFor(name, 0, 9999, x => x.gold.length));
       html += qs(Math.round(s.totalPF).toLocaleString(), 'Total PF', rankFor(name, 0, 9999, x => x.totalPF));
       html += qs(fmt1(s.avgPF), 'Avg PF / Game', rankFor(name, 0, 9999, x => x.avgPF));
@@ -408,8 +411,8 @@
     // Career tiles
     html += h3('Career');
     html += '<div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">';
-    html += tile('Record', recordText(s.w, s.l, s.ties), 'Reg. season + playoffs', R(x => x.w));
-    html += tile('Win %', (s.winPct * 100).toFixed(1) + '%', s.games + ' games', R(x => x.winPct));
+    html += tile('Record', recordText(s.w, s.l, s.ties), ALL, R(x => x.w));
+    html += tile('Win %', (s.winPct * 100).toFixed(1) + '%', ALL + ', ' + s.games + ' games', R(x => x.winPct));
     html += tile('Weekly High Scores', s.weeklyHighs, 'Top score of the week', R(x => x.weeklyHighs));
     html += tile('Weeks at #1', s.weeksAtOne, 'First in the standings', R(x => x.weeksAtOne));
     html += tile('Biggest Blowout', s.blowout ? '+' + fmt1(s.blowoutMargin) : '-', s.blowout ? fmt1(s.blowout.pf) + '–' + fmt1(s.blowout.pa) + ', ' + gameLine(s.blowout) : '', R(x => x.blowoutMargin));
@@ -585,7 +588,7 @@
     html += '</div>';
     html += '<div id="gnpSeasonDetail" class="mb-4">' + seasonDetail(name, _ov.season, L, t) + '</div>';
 
-    html += '<div class="table-wrap overflow-x-auto"><table><thead><tr><th>Year</th><th>W–L</th><th>Playoffs</th><th>Avg PF</th><th>Avg PA</th><th>Finish</th></tr></thead><tbody>';
+    html += '<div class="table-wrap overflow-x-auto"><table><thead><tr><th>Year</th><th>Reg. Season W–L</th><th>Playoffs</th><th>Avg PF</th><th>Avg PA</th><th>Finish</th></tr></thead><tbody>';
     years.forEach(y => {
       const rs = t.seasonsRS[y];
       const f = seasonFinish(name, y, L);
@@ -605,7 +608,7 @@
         '<td>' + finishBadge(f) + '</td></tr>';
     });
     html += '</tbody></table></div>';
-    html += '<div class="mt-2 text-[11px] text-[var(--text-muted)] opacity-70">W–L and averages are regular season. Finish is the final place (playoffs decide 1st–4th). * = playoffs not played yet.</div>';
+    html += '<div class="mt-2 text-[11px] text-[var(--text-muted)] opacity-70">W–L and averages are regular season; the small record beside ✓ is playoff games only. Finish is the final place (playoffs decide 1st–4th). * = playoffs not played yet.</div>';
     return html;
   }
 
@@ -618,7 +621,7 @@
     let html = '<div class="' + card + ' p-4">';
     html += '<div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">';
     html += '<span class="font-[Oswald] text-2xl font-bold text-white">' + year + '</span>' + finishBadge(f);
-    html += '<span class="text-sm text-[var(--text-muted)]">' + recordText(rs.w, rs.l, rs.t) + ' · ' + fmt1(rs.pf) + ' PF · ' + fmt1(rs.pa) + ' PA' + (rs.bestStreak >= 2 ? ' · best streak W' + rs.bestStreak : '') + '</span>';
+    html += '<span class="text-sm text-[var(--text-muted)]">' + REG + ' ' + recordText(rs.w, rs.l, rs.t) + ' · ' + fmt1(rs.pf) + ' PF · ' + fmt1(rs.pa) + ' PA' + (rs.bestStreak >= 2 ? ' · best streak W' + rs.bestStreak : '') + '</span>';
     html += '</div>';
     html += '<div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">';
     rs.games.concat(po).forEach(g => {
@@ -675,7 +678,8 @@
     const byRate = rated.slice().sort((a, b) => pct(b.w, b.l, b.t) - pct(a.w, a.l, a.t) || b.games.length - a.games.length);
     const fav = byRate[0], nem = byRate[byRate.length - 1];
 
-    let html = '';
+    // Every record on this tab counts regular-season and playoff meetings.
+    let html = '<p class="mb-3 text-xs uppercase tracking-wider text-[var(--text-muted)]">W-L: <span class="font-semibold text-white">' + ALL + '</span></p>';
     if (fav && nem && fav !== nem) {
       html += '<div class="mb-4 grid grid-cols-2 gap-3">';
       const chip = (d, label, color) => '<button type="button" onclick="GNProfiles.pickOpponent(' + list.indexOf(d) + ')" class="' + card + ' flex items-center gap-3 p-3 text-left transition-colors hover:border-[var(--accent)]">' +
@@ -734,7 +738,7 @@
     // Head
     html += '<div class="mb-4 flex items-center justify-between gap-3">';
     html += '<div class="flex min-w-0 items-center gap-2">' + avatarHtml(name, 'h-10 w-10 sm:h-12 sm:w-12', 'text-sm', 'background:' + me + ';color:' + contrastColor(me)) + '<span class="hidden truncate font-[Oswald] text-lg font-bold text-white sm:inline">' + esc(name) + '</span></div>';
-    html += '<div class="text-center"><div class="font-[Oswald] text-3xl font-bold text-white">' + recordText(d.w, d.l, d.t) + '</div><div class="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">all-time</div></div>';
+    html += '<div class="text-center"><div class="font-[Oswald] text-3xl font-bold text-white">' + recordText(d.w, d.l, d.t) + '</div><div class="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">all-time, incl. playoffs</div></div>';
     html += '<div class="flex min-w-0 items-center justify-end gap-2"><span class="hidden truncate font-[Oswald] text-lg font-bold text-white sm:inline">' + esc(d.opp) + '</span>' + avatarHtml(d.opp, 'h-10 w-10 sm:h-12 sm:w-12', 'text-sm', 'background:' + them + ';color:' + contrastColor(them)) + '</div>';
     html += '</div>';
     // Win-share bar

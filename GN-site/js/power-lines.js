@@ -219,6 +219,8 @@
       '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 md:p-5"><div id="powerLinesChart"></div></div>' +
       '<div class="mt-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 md:p-5">' +
         '<h3 class="mb-2 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Standings after Week ' + week + '</h3>' +
+        '<p class="mb-2 text-xs uppercase tracking-wider text-[var(--text-muted)]">W-L: <span class="font-semibold text-white">' +
+          (typeof WL_REG !== 'undefined' ? WL_REG : 'Regular season') + '</span></p>' +
         standingsCard(model) + '</div>';
     drawChart(document.getElementById('powerLinesChart'), model, year, cut);
     host.classList.remove('hidden');
