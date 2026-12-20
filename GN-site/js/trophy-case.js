@@ -30,7 +30,10 @@
   var CABINET_NAME = (/[?&]cabinet=([a-z0-9]+)/.exec(location.search || '') || [])[1] || '440';
   var CLASSIC = CABINET_NAME === 'classic';
   var VARIANT = CLASSIC ? '' : CABINET_NAME;
-  var CABINET_SRC = VARIANT ? 'img/trophy-case/awards/cabinet-' + VARIANT + '.webp' : CABINET_PNG;
+  // ?v2=1 (work in progress): the 440 cabinet's boards, ledges, dividers and hooks are drawn by the engine from
+  // data/layouts/<slug>.json (per-manager shelving), over a frame-and-wall image that has no shelves baked in.
+  var V2 = !CLASSIC && VARIANT === '440' && /[?&]v2=1(&|$)/.test(location.search || '');
+  var CABINET_SRC = VARIANT ? 'img/trophy-case/awards/cabinet-' + VARIANT + (V2 ? '-bare' : '') + '.webp' : CABINET_PNG;
 
   // Shelf geometry of the built-in placeholder cabinet (800 x 1000).
   // data/cabinet.json can override any of it; its "png" block is used once
@@ -369,7 +372,7 @@
     });
   }
 
-  function layoutFor(files, cabinetImg) {
+  function layoutFor(files, cabinetImg, lay) {
     var cfg = files.cabinet || {};
     var over = cabinetImg.real ? (cfg.png || cfg.placeholder || {}) : (cfg.placeholder || {});
     var vr = VARIANT && cfg.variants && cfg.variants[VARIANT];
@@ -384,6 +387,15 @@
       if (typeof over[k] === 'number') L[k] = over[k];
       else if (typeof cfg[k] === 'number') L[k] = cfg[k];     // top-level value applies to both cabinets
     });
+    if (V2 && lay) {                                   // a manager's own shelving sits on top of the cabinet's
+      if (Array.isArray(lay.shelves) && lay.shelves.length) L.shelves = lay.shelves;
+      ['gap', 'overlap', 'minScale', 'backScale', 'backRaise', 'hangDrop'].forEach(function (k) { if (typeof lay[k] === 'number') L[k] = lay[k]; });
+      over = Object.assign({}, over, { autoShelves: lay.autoShelves || over.autoShelves, awardRows: lay.awardRows != null ? lay.awardRows : over.awardRows });
+    }
+    L.kit = V2;                                         // draw the boards ourselves
+    L.hooks = (V2 && lay && lay.hooks) || [];           // [{x, y}] wall hooks, % of the cabinet
+    L.dividers = (V2 && lay && lay.dividers) || [];     // [{x, top, bottom}] vertical boards, % of the cabinet
+    L.hang = (V2 && lay && lay.hang) || null;           // { autoType: { style, color, hooks:[...] } } hanging awards
     if (over.plates) L.plates = Object.assign({}, L.plates, over.plates);
     L.awardRows = over.awardRows === 1 ? 1 : 0;           // 1: awards stand on one shelf even if awards.json says rows 2
     L.autoShelves = over.autoShelves || null;               // shelf (0-based) per automatic award type
@@ -1133,6 +1145,14 @@
     // Occupied spans per lane and shelf: [x0, x1, auto?]
     var occ = { front: [], back: [], hang: [] };
     for (var s = 0; s < nS; s++) { occ.front.push([]); occ.back.push([]); occ.hang.push([]); }
+    // A divider is a wall for every shelf it crosses.
+    (L.dividers || []).forEach(function (d) {
+      for (var ds = 0; ds < nS; ds++) {
+        if (SH[ds].base <= d.top + 0.5 || SH[ds].top >= d.bottom - 0.5) continue;
+        var span = [d.x, d.x, false, d.x + 1.64 - L.gap];   // board is ~1% wide; items keep clear of both faces
+        occ.front[ds].push(span); occ.back[ds].push(span.slice());
+      }
+    });
     var occupy = function (it, fp, dense) {
       var span = [it.x, it.x + (fp != null ? fp : it.w), !!dense, it.x + it.w];
       occ[it.place][it.shelf].push(span);
@@ -1311,6 +1331,7 @@
     '.gntc-item img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.45))}',
     '.gntc-item .gntc-copy{position:absolute;height:auto}',
     '.gntc-item>.gntc-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.45))}',
+    '.gntc-stage>.gntc-kit{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}',
     '.gntc-hang{transform-origin:50% 0}.gntc-hang img{object-position:50% 0}',
     '.gntc-back{filter:brightness(.8) saturate(.9)}',
     '.gntc-item:hover,.gntc-item.is-active{transform:translateY(-1.5%) scale(1.04);filter:brightness(1.08)}',
@@ -1340,8 +1361,8 @@
 
   // Resolves to everything needed to draw one cabinet.
   function prepare(slug) {
-    return Promise.all([loadFiles(), whenDataReady()]).then(function (r) {
-      var files = r[0];
+    return Promise.all([loadFiles(), whenDataReady(), V2 ? fetch('data/layouts/' + slug + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : null]).then(function (r) {
+      var files = r[0], lay = r[2];
       var items = buildCabinet(slug, files);
       return Promise.all([resolveImage(CABINET_SRC, 'cabinet')].concat(items.map(function (it) {
         if (it.jersey) return Promise.resolve({ src: '', aspect: 0.75, real: false });
@@ -1355,7 +1376,7 @@
         return resolveImage(it.img, it.awardId);
       }))).then(function (imgs) {
         var cab = imgs[0];
-        var L = layoutFor(files, cab);
+        var L = layoutFor(files, cab, lay);
         var images = {};
         items.forEach(function (it, i) { images[it.key] = imgs[i + 1]; });
         placeItems(items, L, images, slug);
@@ -1368,11 +1389,45 @@
     return (it.year ? it.year + ' ' : '') + it.name + (it.count ? ' \u00d7' + it.count : '') + (it.stack > 1 ? ' (' + it.stack + ')' : '');
   }
 
+
+  // ---------------------------------------------------------------------------
+  // Cabinet kit (v2): boards, ledges, dividers and hooks drawn from a layout.
+  // ---------------------------------------------------------------------------
+  function kitSvg(L, uid) {
+    var g = 'gntcK' + uid;
+    var X = function (p) { return p * 5.2; }, Y = function (p) { return p * 11.2; };
+    var G = shelfGeom(L);
+    var o = '<svg class="gntc-kit" viewBox="0 0 520 1120" preserveAspectRatio="none" aria-hidden="true"><defs>' +
+      '<linearGradient id="' + g + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5e61"/><stop offset=".35" stop-color="#3a3d40"/><stop offset="1" stop-color="#2a2c2e"/></linearGradient>' +
+      '<linearGradient id="' + g + 'u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="' + g + 'd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a5e61"/><stop offset=".4" stop-color="#3a3d40"/><stop offset="1" stop-color="#2a2c2e"/></linearGradient>' +
+      '</defs>';
+    L.shelves.forEach(function (sh, si) {
+      if (sh.base >= 95.5) return;                       // the floor is part of the frame art
+      var x1 = sh.left != null && sh.left > 6.6 ? Math.max(28, X(sh.left) - 6) : 28;
+      var x2 = sh.right != null ? Math.min(492, X(sh.right) + 6) : 492;
+      var y = Y(sh.base), h = Math.max(8, Y(G.lipOf(si)) - y);
+      o += '<rect x="' + x1.toFixed(1) + '" y="' + (y + h).toFixed(1) + '" width="' + (x2 - x1).toFixed(1) + '" height="46" fill="url(#' + g + 'u)"/>' +
+        '<rect x="' + x1.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (x2 - x1).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="url(#' + g + 'b)" stroke="#121314" stroke-width="4"/>' +
+        '<rect x="' + (x1 + 2).toFixed(1) + '" y="' + (y + 2).toFixed(1) + '" width="' + (x2 - x1 - 4).toFixed(1) + '" height="3" fill="#8b9094" opacity=".7"/>';
+    });
+    (L.dividers || []).forEach(function (d) {
+      o += '<rect x="' + (X(d.x) - 5).toFixed(1) + '" y="' + Y(d.top).toFixed(1) + '" width="10" height="' + (Y(d.bottom) - Y(d.top)).toFixed(1) + '" fill="url(#' + g + 'd)" stroke="#121314" stroke-width="3"/>';
+    });
+    (L.hooks || []).forEach(function (hk) {
+      var cx = X(hk.x), cy = Y(hk.y);
+      o += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5.5" fill="#d9dde0" stroke="#121314" stroke-width="2.5"/>' +
+        '<path d="M' + cx.toFixed(1) + ' ' + (cy + 4).toFixed(1) + 'v6q0 8 7 8t7-7" fill="none" stroke="#121314" stroke-width="7" stroke-linecap="round"/>' +
+        '<path d="M' + cx.toFixed(1) + ' ' + (cy + 4).toFixed(1) + 'v6q0 8 7 8t7-7" fill="none" stroke="#c9ced2" stroke-width="3.2" stroke-linecap="round"/>';
+    });
+    return o + '</svg>';
+  }
+
   function stageHtml(model, opts) {
     var L = model.layout, m = managerBySlug(model.slug);
     var hasAnim = model.items.some(function (it) { return it.anim; });
     var html = '<div class="gntc-stage' + (opts.mini ? ' gntc-mini' : '') + (hasAnim ? ' gntc-has-anim' : '') + '" style="aspect-ratio:' + L.aspect + '">' +
-      '<img class="gntc-bg" src="' + esc(model.cabinet.src) + '" alt="" draggable="false">';
+      '<img class="gntc-bg" src="' + esc(model.cabinet.src) + '" alt="" draggable="false">' + (L.kit ? kitSvg(L, ++uidSeq) : '');
     if (L.namePlate && m) {
       var np = L.namePlate;
       html += '<div class="gntc-name" aria-hidden="true" style="left:' + np.left + '%;top:' + np.top + '%;width:' + np.width + '%;height:' + np.height + '%' + (np.color ? ';color:' + np.color : '') + '">' + esc(m.name) + '</div>';

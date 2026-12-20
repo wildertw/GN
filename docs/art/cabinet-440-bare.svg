@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1120" width="520" height="1120">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05 0.0045" numOctaves="2" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.38  0 0 0 0 0.39  0 0 0 -16 8.4" result="lines"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.014 0.0016" numOctaves="2" seed="4" result="n2"/>
+    <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.47  0 0 0 0 0.48  0 0 0 -2.4 1.25" result="blotch"/>
+    <feMerge><feMergeNode in="blotch"/><feMergeNode in="lines"/></feMerge>
+  </filter>
+  <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".12" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <linearGradient id="board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5e61"/><stop offset=".35" stop-color="#3a3d40"/><stop offset="1" stop-color="#2a2c2e"/></linearGradient>
+  <linearGradient id="below" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <clipPath id="wall"><rect x="28" y="58" width="464" height="1032"/></clipPath>
+</defs>
+<!-- frame -->
+<rect x="4" y="4" width="512" height="1112" rx="26" fill="#3f4345" stroke="#17181a" stroke-width="6"/>
+<rect x="10" y="10" width="500" height="1100" rx="21" fill="none" stroke="#5b6064" stroke-width="2" opacity=".7"/>
+<!-- header bar -->
+<rect x="22" y="18" width="476" height="38" rx="5" fill="#2b2e30" stroke="#121314" stroke-width="4"/>
+<rect x="26" y="22" width="468" height="4" rx="2" fill="#5b6064" opacity=".6"/>
+<!-- wall -->
+<g clip-path="url(#wall)">
+  <rect x="28" y="58" width="464" height="1032" fill="#a7a9aa"/>
+  <rect x="28" y="58" width="464" height="1032" filter="url(#grain)" opacity=".24"/>
+  <rect x="28" y="58" width="464" height="1032" fill="url(#shade)"/>
+  <rect x="28" y="58" width="12" height="1032" fill="#000" opacity=".16"/>
+  <rect x="480" y="58" width="12" height="1032" fill="#000" opacity=".16"/>
+</g>
+<rect x="28" y="58" width="464" height="1032" fill="none" stroke="#121314" stroke-width="5"/>
+<!-- boards, ledges, dividers and hooks are drawn by the engine from data/layouts/<slug>.json -->
+<!-- floor -->
+<rect x="22" y="1078" width="476" height="26" rx="4" fill="#2b2e30" stroke="#121314" stroke-width="4"/>
+<rect x="26" y="1081" width="468" height="3" fill="#5b6064" opacity=".6"/>
+</svg>
