@@ -395,6 +395,7 @@
     L.kit = V2;                                         // draw the boards ourselves
     L.hooks = (V2 && lay && lay.hooks) || [];           // [{x, y}] wall hooks, % of the cabinet
     L.dividers = (V2 && lay && lay.dividers) || [];     // [{x, top, bottom}] vertical boards, % of the cabinet
+    L.allowEmpty = (V2 && lay && lay.allowEmpty) || [];   // shelf indexes allowed to stand empty
     L.hang = (V2 && lay && lay.hang) || null;           // { autoType: { style, color, hooks:[...] } } hanging awards
     if (over.plates) L.plates = Object.assign({}, L.plates, over.plates);
     L.awardRows = over.awardRows === 1 ? 1 : 0;           // 1: awards stand on one shelf even if awards.json says rows 2
@@ -1029,7 +1030,7 @@
         key: 'l' + i,
         awardId: award ? award.id : null,
         auto: autoType || null,               // an unpositioned award entry is laid out with its group
-        img: it.custom || it.img || (award && award.img) || '',
+        img: it.custom || it.img || (it.pile && it.pile[0] && (it.pile[0].custom || it.pile[0].img)) || (award && award.img) || '',
         name: it.label || jName || (award && award.name) || 'Keepsake',
         year: year,
         count: autoType === 'weeklyHigh' ? (earned ? earned.count : it.count || null) : (it.count || null),
@@ -1042,7 +1043,12 @@
         wFixed: !!it.w,
         inches: num(it.inches) > 0 && !it.w ? num(it.inches) : null,   // real width as drawn; w = inches * L.inchesToW
         raise: Math.max(0, num(it.raise) || 0),                         // % of cabinet height lifted off the shelf (wall-hung pieces)
-        handPlaced: typeof it.shelf === 'number' && typeof it.x === 'number',
+        rot: it.rotate != null ? num(it.rotate) : (it.lean === 'right' ? 10 : it.lean === 'left' ? -10 : 0),  // degrees, clockwise, about the bottom centre
+        hug: !it.rotate && (it.lean === 'right' || it.lean === 'left') ? it.lean : null,                    // a leaning piece rests against the wall / divider on that side
+        hookIdx: typeof it.hook === 'number' ? it.hook : null,          // hangs from layout hook #n
+        pile: Array.isArray(it.pile) && it.pile.length ? it.pile.map(function (c) { return { img: c.custom || c.img || '', inches: num(c.inches) || 8, rotate: c.rotate, dx: c.dx }; }) : null,
+        style: it.style === 'ribbon' || it.style === 'medal' ? it.style : null, color: it.color || null,
+        handPlaced: (typeof it.shelf === 'number' && typeof it.x === 'number') || typeof it.hook === 'number',
         placed: false
       });
     });
@@ -1065,6 +1071,7 @@
         plate: !!(award && award.plate && a.year),
         place: 'front', rows: award && award.rows === 2 ? 2 : 1, stack: 1,
         w: (award && award.defaultWidth) || 12,
+        rot: 0, hug: null, hookIdx: null, pile: null, style: null, color: null,
         placed: false
       });
     });
@@ -1103,7 +1110,12 @@
       it.shelf = Math.max(0, Math.min(Math.max(0, maxS), it.shelf));
     };
     // Room above (or below, for hanging) an item, in % of cabinet height.
+    G.hookShelf = function (hk) {                    // first shelf whose surface is below the hook
+      for (var k = 0; k < nS; k++) if (SH[k].base > hk.y) return k;
+      return nS - 1;
+    };
     G.clearFor = function (it, s) {
+      if (it.hookY != null) return Math.max(2, SH[G.hookShelf({ y: it.hookY })].base - (it.hookY + 1.2));
       if (it.place === 'hang') return (s < nS - 1 ? SH[s + 1].base - G.lipOf(s) : 100 - G.lipOf(s)) * L.hangDrop;
       if (it.rows === 2 && s < nS - 1) return SH[s + 1].base - SH[s].top;
       return SH[s].base - SH[s].top - (it.place === 'back' ? L.backRaise : 0) - (it.raise || 0);
@@ -1114,10 +1126,21 @@
       maxW = Math.min(maxW, L.inner.right - L.inner.left);
       if (it.w > maxW) it.w = maxW;
       it.h = (it.w / it.ar) * L.aspect;
+      G.foot(it);
+    };
+    // Visual footprint of a tilted piece: it.fpL = how far its leftmost point is from its box's left edge,
+    // it.fpW = how wide the tilted piece is. Without a tilt: 0 and it.w.
+    G.foot = function (it) {
+      var th = (it.rot || 0) * Math.PI / 180;
+      if (!th) { it.fpL = 0; it.fpW = it.w; return; }
+      var c = Math.cos(th), sn = Math.abs(Math.sin(th)), hW = it.h / L.aspect;
+      it.fpL = it.w / 2 * (1 - c) - (th < 0 ? hW * sn : 0);
+      it.fpW = it.w * c + hW * sn;
     };
     // it.bottom (or it.top for hanging items), in % of cabinet height.
     G.vertical = function (it) {
-      if (it.place === 'hang') { it.top = G.lipOf(it.shelf); it.bottom = null; }
+      if (it.hookY != null) { it.top = it.hookY + 1.2; it.bottom = null; }
+      else if (it.place === 'hang') { it.top = G.lipOf(it.shelf); it.bottom = null; }
       else if (it.rows === 2) it.bottom = 100 - SH[Math.min(nS - 1, it.shelf + 1)].base;
       else it.bottom = 100 - SH[it.shelf].base + (it.place === 'back' ? L.backRaise : 0) + (it.raise || 0);
     };
@@ -1133,6 +1156,11 @@
     items.forEach(function (it) {
       var ar = (images[it.key] && images[it.key].aspect) || 1;
       if (it.stack > 1) { it.stackLayout = stackLayout(it.stack, ar); ar = it.stackLayout.aspect; }
+      if (it.pile) {
+        it.pileLayout = pileLayout(it.pile, it.pile.map(function (c, j) { return (images[it.key + '#' + j] && images[it.key + '#' + j].aspect) || 1; }));
+        ar = it.pileLayout.aspect;
+        if (!it.inches && !it.wFixed) it.inches = it.pileLayout.maxInches;
+      }
       it.ar = ar;
       if (L.awardRows === 1 && it.awardId && it.rows === 2) it.rows = 1;
       if (it.inches) it.w = it.inches * L.inchesToW * (it.stackLayout ? it.stackLayout.wUnits : 1);
@@ -1154,7 +1182,8 @@
       }
     });
     var occupy = function (it, fp, dense) {
-      var span = [it.x, it.x + (fp != null ? fp : it.w), !!dense, it.x + it.w];
+      var vx = it.x + (it.fpL || 0), vw = it.fpW != null ? it.fpW : it.w;
+      var span = [vx, vx + (fp != null ? fp : vw), !!dense, vx + vw];
       occ[it.place][it.shelf].push(span);
       if (it.rows === 2) occ.front[it.shelf + 1].push(span);
     };
@@ -1188,6 +1217,22 @@
       }
       return null;
     }
+    // Same as freeSpot, but the rightmost gap: a leaning piece rests against the wall or divider on its right.
+    function rightSpot(lane, s, fp, rows) {
+      var spans = occ[lane][s].concat(rows === 2 && s + 1 < nS ? occ[lane][s + 1] : []);
+      var ext = spanOf(s, rows);
+      var x = ext[1] - fp;
+      for (var guard = 0; guard < 40 && x >= ext[0] - 0.01; guard++) {
+        var hit = null;
+        for (var i = 0; i < spans.length; i++) {
+          var sp = spans[i];
+          if (x < sp[3] + L.gap - 0.01 && x + fp > sp[0] - L.gap + 0.01) { if (!hit || sp[0] < hit[0]) hit = sp; }
+        }
+        if (!hit) return x;
+        x = hit[0] - L.gap - fp;
+      }
+      return null;
+    }
     function freeWidth(lane, s) {
       var ext = spanOf(s, 1);
       return ext[1] - ext[0] - occ[lane][s].reduce(function (t, sp) { return t + (sp[1] - sp[0]) + L.gap; }, 0);
@@ -1202,6 +1247,16 @@
     // 1. Hand-placed items keep their spot.
     items.forEach(function (it) {
       if (!it.handPlaced) return;
+      var hk = it.hookIdx != null ? (L.hooks || [])[it.hookIdx] : null;
+      if (it.hookIdx != null && !hk) { warn('"' + itemLabel(it) + '" asks for hook ' + it.hookIdx + ', which the layout does not have.'); it.handPlaced = false; return; }
+      if (hk) {                                        // hangs from a wall hook, centred under it
+        it.place = 'hang'; it.rows = 1; it.hookY = hk.y;
+        it.shelf = G.hookShelf(hk);
+        fit(it, it.shelf);
+        it.x = hk.x - it.w / 2;
+        it.placed = true;
+        return;
+      }
       clampShelf(it);
       fit(it, it.shelf);
       it.placed = true;
@@ -1220,12 +1275,14 @@
           if ((it.rows === 2 || it.place === 'hang') && sh > nS - 2) continue;
           var w0 = it.w;
           fit(it, sh);
-          var fp = dense ? it.w * (1 - ov) : it.w;
+          var fw = it.fpW;                             // visual width (wider than it.w when tilted)
+          var fp = dense ? fw * (1 - ov) : fw;
           // a framed two-shelf piece prefers the open wall beside a short ledge
-          var x = it.rows === 2 && !it.auto ? freeSpot(it.place, sh, fp, it.w, dense, it.rows, true) : null;
-          if (x == null) x = freeSpot(it.place, sh, fp, it.w, dense, it.rows);
+          var x = it.rows === 2 && !it.auto ? freeSpot(it.place, sh, fp, fw, dense, it.rows, true) : null;
+          if (x == null && it.hug === 'right') x = rightSpot(it.place, sh, fw, it.rows);
+          if (x == null) x = freeSpot(it.place, sh, fp, fw, dense, it.rows);
           if (x != null) {
-            it.shelf = sh; it.x = x; it.placed = true;
+            it.shelf = sh; it.x = x - (it.fpL || 0); it.placed = true;
             occupy(it, dense ? fp : null, dense);
             return sh;
           }
@@ -1283,7 +1340,10 @@
     //    back-row items from the top, hanging items from shelf 2.
     var startFor = { front: Math.min(3, nS - 1), back: 0, hang: Math.min(1, nS - 2) };
     // Framed two-shelf pieces first: they need the most room.
-    items.slice().sort(function (a, b) { return (b.rows === 2) - (a.rows === 2); }).forEach(function (it) {
+    items.slice().sort(function (a, b) {
+      // two-shelf pieces first, then biggest first, so large things claim the open areas and small ones fill around them
+      return (b.rows === 2) - (a.rows === 2) || (V2 ? (b.w * b.w / b.ar) - (a.w * a.w / a.ar) : 0);
+    }).forEach(function (it) {
       if (it.placed) return;
       var start = it.rows === 2 ? Math.min(2, nS - 2) : startFor[it.place];
       var sh = placeOne(it, Math.max(0, start), 1);
@@ -1318,6 +1378,17 @@
         it.z = it.place === 'back' ? 10 + order[k2] : it.place === 'hang' ? 45 + order[k2] : it.rows === 2 ? 34 + Math.min(8, order[k2]) : 20 + Math.min(9, order[k2]);
       }
     });
+    if (V2) {                                          // an empty shelf is a layout mistake, not a feature
+      var used = SH.map(function () { return 0; });
+      items.forEach(function (it) {
+        if (it.place === 'hang') return;
+        used[it.shelf]++;
+        if (it.rows === 2) used[Math.min(nS - 1, it.shelf + 1)]++;
+      });
+      SH.forEach(function (sh, i) {
+        if (!used[i] && (L.allowEmpty || []).indexOf(i) === -1) warn('shelf ' + (i + 1) + ' is empty: give it something or take it out of the layout.');
+      });
+    }
     return items;
   }
 
@@ -1327,15 +1398,15 @@
   var CSS = [
     '.gntc-stage{position:relative;width:100%;container-type:inline-size;user-select:none;-webkit-user-select:none}',
     '.gntc-stage>.gntc-bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}',
-    '.gntc-item{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;border-radius:4px;transition:transform .15s ease,filter .15s ease;transform-origin:50% 100%}',
+    '.gntc-item{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;border-radius:4px;transition:transform .15s ease,filter .15s ease;transform-origin:50% 100%;transform:rotate(var(--rot,0deg))}',
     '.gntc-item img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.45))}',
     '.gntc-item .gntc-copy{position:absolute;height:auto}',
     '.gntc-item>.gntc-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.45))}',
     '.gntc-stage>.gntc-kit{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}',
     '.gntc-hang{transform-origin:50% 0}.gntc-hang img{object-position:50% 0}',
     '.gntc-back{filter:brightness(.8) saturate(.9)}',
-    '.gntc-item:hover,.gntc-item.is-active{transform:translateY(-1.5%) scale(1.04);filter:brightness(1.08)}',
-    '.gntc-hang:hover,.gntc-hang.is-active{transform:rotate(-4deg) scale(1.05)}',
+    '.gntc-item:hover,.gntc-item.is-active{transform:translateY(-1.5%) rotate(var(--rot,0deg)) scale(1.04);filter:brightness(1.08)}',
+    '.gntc-hang:hover,.gntc-hang.is-active{transform:rotate(calc(var(--rot,0deg) - 4deg)) scale(1.05)}',
     '.gntc-item:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}',
     '.gntc-mini .gntc-item{cursor:inherit;pointer-events:none}',
     '.gntc-plate{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.04em;color:#2b1a08;line-height:1;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.35)}',
@@ -1364,8 +1435,16 @@
     return Promise.all([loadFiles(), whenDataReady(), V2 ? fetch('data/layouts/' + slug + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : null]).then(function (r) {
       var files = r[0], lay = r[2];
       var items = buildCabinet(slug, files);
-      return Promise.all([resolveImage(CABINET_SRC, 'cabinet')].concat(items.map(function (it) {
+      applyHang(items, lay);
+      var pileImgs = {};
+      var pileJobs = [];
+      items.forEach(function (it) {
+        if (it.pile) it.pile.forEach(function (c, i) { pileJobs.push(resolveImage(c.img, null).then(function (r) { pileImgs[it.key + '#' + i] = r; })); });
+      });
+      return Promise.all(pileJobs).then(function () { return Promise.all([resolveImage(CABINET_SRC, 'cabinet')].concat(items.map(function (it) {
         if (it.jersey) return Promise.resolve({ src: '', aspect: 0.75, real: false });
+        if (it.style) return Promise.resolve({ src: '', aspect: HANG_AR[it.style], real: false });
+        if (it.pile) return Promise.resolve({ src: (pileImgs[it.key + '#0'] || {}).src || '', aspect: 1, real: true });
         if (it.anim === 'custom') {
           return resolveImage(it.img, null).then(function (r) {
             var f = Math.max(2, parseInt(it.frames, 10) || 2);
@@ -1374,15 +1453,52 @@
         }
         if (it.anim) return resolveImage(it.img, null, ANIMS[it.anim].svg);
         return resolveImage(it.img, it.awardId);
-      }))).then(function (imgs) {
+      }))); }).then(function (imgs) {
         var cab = imgs[0];
         var L = layoutFor(files, cab, lay);
         var images = {};
-        items.forEach(function (it, i) { images[it.key] = imgs[i + 1]; });
+        items.forEach(function (it, i) { images[it.key] = imgs[i + 1]; if (it.pile) it.pile.forEach(function (c, j) { images[it.key + '#' + j] = pileImgs[it.key + '#' + j]; }); });
         placeItems(items, L, images, slug);
         return { slug: slug, files: files, items: items, images: images, layout: L, cabinet: cab };
       });
     });
+  }
+
+  // Hanging awards (layout "hang"): { autoType: { style: 'ribbon'|'medal', color, hooks: [hook index, ...], w } }.
+  // Matching awards, oldest first, hang from the listed hooks, drawn as engine ribbons / medals.
+  var HANG_AR = { ribbon: 0.3, medal: 0.52 };
+  var HANG_COLOR = { champion: '#d4a72c', runnerUp: '#b9c2c9', third: '#c0763a', regSeasonBest: '#c0392b', pointsLeader: '#2f6fd6', weeklyHigh: '#7a3fb0', lastPlace: '#6b4a2a' };
+  function applyHang(items, lay) {
+    if (!V2 || !lay || !lay.hang) return;
+    Object.keys(lay.hang).forEach(function (type) {
+      var cfg = lay.hang[type], hooks = (cfg.hooks || []).slice();
+      items.filter(function (it) { return it.auto === type && it.hookIdx == null && !it.handPlaced; })
+        .sort(function (a, b) { return (a.year || 0) - (b.year || 0); })
+        .forEach(function (it) {
+          if (!hooks.length) return;
+          it.hookIdx = hooks.shift(); it.handPlaced = true; it.place = 'hang'; it.rows = 1;
+          it.style = cfg.style === 'medal' ? 'medal' : 'ribbon';
+          it.color = cfg.color || HANG_COLOR[type] || '#2f6fd6';
+          it.plate = false; it.w = cfg.w || (it.style === 'medal' ? 7 : 5.5); it.wFixed = true;
+        });
+    });
+  }
+
+  // A pile of different objects, bottom to top, slightly offset and tilted so it reads as a hand-stacked heap.
+  function pileLayout(children, ars) {
+    var maxIn = Math.max.apply(null, children.map(function (c) { return c.inches; }));
+    var y = 0, out = [];
+    children.forEach(function (c, i) {
+      var cw = c.inches / maxIn, ch = cw / (ars[i] || 1);
+      var dx = c.dx != null ? num(c.dx) : (i % 2 ? 3 : -3) * (i ? 1 : 0);
+      var rot = c.rotate != null ? num(c.rotate) : (i ? (i % 2 ? 2.5 : -2) : 0);
+      out.push({ bottom: y, cw: cw, ch: ch, dx: dx, rot: rot });
+      y += ch * 0.94;
+    });
+    var last = out[out.length - 1], H = last.bottom + last.ch;
+    return { aspect: 1 / H, maxInches: maxIn, copies: out.map(function (o) {
+      return { left: (1 - o.cw) / 2 * 100 + o.dx, bottom: o.bottom / H * 100, w: o.cw * 100, h: o.ch / H * 100, rot: o.rot };
+    }) };
   }
 
   function itemLabel(it) {
@@ -1423,6 +1539,33 @@
     return o + '</svg>';
   }
 
+  // Engine-drawn hanging awards (a colored ribbon, or a medal on a V ribbon) with the year in the medallion.
+  function hangSvg(it, uid) {
+    var col = it.color || '#2f6fd6';
+    var label = it.year ? String(it.year) : it.count ? '\u00d7' + it.count : '';
+    var fs = label.length > 3 ? 11 : 14;
+    var dark = '#1b1208';
+    var medal = '<circle cx="30" cy="%Y%" r="23" fill="#e0b13a" stroke="' + dark + '" stroke-width="4"/>' +
+      '<circle cx="30" cy="%Y%" r="16.5" fill="#f3d56b" stroke="' + dark + '" stroke-width="2.5"/>' +
+      '<path d="M16 %YH% a15 11 0 0 1 28 0" fill="#fff" opacity=".45"/>' +
+      '<text x="30" y="%YT%" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="' + fs + '" fill="#3a2a06">' + esc(label) + '</text>';
+    var body;
+    if (it.style === 'medal') {                           // viewBox 60 x 115: V ribbon, round medal
+      var my = 80;
+      body = '<svg class="gntc-svg" viewBox="0 0 60 115" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' +
+        '<path d="M14 2 L30 54 L46 2 Z" fill="' + col + '" stroke="' + dark + '" stroke-width="4" stroke-linejoin="round"/>' +
+        '<path d="M22 2 L30 28 L38 2 Z" fill="#fff" opacity=".28"/>' +
+        medal.replace(/%Y%/g, my).replace('%YH%', my - 4).replace('%YT%', my + 5) + '</svg>';
+    } else {                                             // ribbon: viewBox 60 x 200, strip with a notched end, medallion
+      var my2 = 158;
+      body = '<svg class="gntc-svg" viewBox="0 0 60 200" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' +
+        '<path d="M16 2 H44 V132 L30 120 L16 132 Z" fill="' + col + '" stroke="' + dark + '" stroke-width="4" stroke-linejoin="round"/>' +
+        '<path d="M16 2 H26 V126 L16 132 Z" fill="#000" opacity=".18"/><path d="M33 2 H38 V120 L33 117 Z" fill="#fff" opacity=".22"/>' +
+        medal.replace(/%Y%/g, my2).replace('%YH%', my2 - 4).replace('%YT%', my2 + 5) + '</svg>';
+    }
+    return body;
+  }
+
   function stageHtml(model, opts) {
     var L = model.layout, m = managerBySlug(model.slug);
     var hasAnim = model.items.some(function (it) { return it.anim; });
@@ -1440,13 +1583,22 @@
       var img = model.images[it.key];
       var style = 'left:' + it.x.toFixed(2) + '%;width:' + it.w.toFixed(2) + '%;' +
         (it.place === 'hang' ? 'top:' + it.top.toFixed(2) + '%;' : 'bottom:' + it.bottom.toFixed(2) + '%;') +
-        'height:' + it.h.toFixed(2) + '%;z-index:' + it.z;
+        'height:' + it.h.toFixed(2) + '%;z-index:' + it.z + (it.rot ? ';--rot:' + it.rot + 'deg' : '');
       var tag = opts.mini || opts.edit ? 'div' : 'button';
       var cls = 'gntc-item' + (it.place !== 'front' ? ' gntc-' + it.place : '') + (opts.edit ? ' gntc-ed' : '');
       html += '<' + tag + ' class="' + cls + '" data-key="' + esc(it.key) + '" style="' + style + '"' +
         (opts.mini ? ' aria-hidden="true"' : opts.edit ? ' tabindex="0" role="button" aria-label="' + esc(itemLabel(it)) + '"' : ' type="button" aria-label="' + esc(itemLabel(it)) + '"') + '>';
       if (it.jersey) {
         html += jerseySvg(it.jersey, ++uidSeq);
+      } else if (it.style) {
+        html += hangSvg(it, ++uidSeq);
+      } else if (it.pileLayout) {
+        it.pileLayout.copies.forEach(function (c, j) {
+          var ci = model.images[it.key + '#' + j];
+          html += '<img class="gntc-copy" src="' + esc(ci ? ci.src : '') + '" alt="" draggable="false" loading="lazy" decoding="async" style="left:' +
+            c.left.toFixed(2) + '%;bottom:' + c.bottom.toFixed(2) + '%;width:' + c.w.toFixed(2) + '%;height:' + c.h.toFixed(2) + '%' +
+            (c.rot ? ';transform:rotate(' + c.rot + 'deg);transform-origin:50% 100%' : '') + '">';
+        });
       } else if (it.anim) {
         var A = ANIMS[it.anim];
         if (it.anim !== 'custom' || !img.real) html += '<img src="' + esc(img.src) + '" alt="" draggable="false" decoding="async">';
