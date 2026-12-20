@@ -442,8 +442,10 @@
     });
     Object.keys(byYear).forEach(function (y) {
       var rows = byYear[y];
-      var w = function (r) { var v = num(r.rsWins); return v == null ? (num(r.wins) || 0) : v; };
-      var l = function (r) { var v = num(r.rsLosses); return v == null ? (num(r.losses) || 0) : v; };
+      // Regular season only. If a row lacks the Reg Season columns, take the
+      // playoff games off YearByYear's total rather than show the total.
+      var w = function (r) { var v = num(r.rsWins); return v == null ? (num(r.wins) || 0) - (num(r.pWins) || 0) : v; };
+      var l = function (r) { var v = num(r.rsLosses); return v == null ? (num(r.losses) || 0) - (num(r.pLosses) || 0) : v; };
       var best = rows.slice().sort(function (a, b) { return w(b) - w(a) || l(a) - l(b) || (num(b.pf) || 0) - (num(a.pf) || 0); })[0];
       if (best) add(best.team, {
         auto: 'regSeasonBest', year: +y,

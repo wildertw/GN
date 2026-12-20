@@ -430,8 +430,8 @@ select:focus, input[type="text"]:focus {
                class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-4 py-2 text-white outline-none focus:border-[var(--accent)]">
         <select id="teamSortMetric" onchange="renderTeamSelector()"
                 class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-4 py-2 text-white outline-none focus:border-[var(--accent)]">
-          <option value="wins">Sort by Wins</option>
-          <option value="winpct">Sort by Win %</option>
+          <option value="wins">Sort by Wins (incl. playoffs)</option>
+          <option value="winpct">Sort by Win % (incl. playoffs)</option>
           <option value="titles">Sort by Titles</option>
           <option value="pf">Sort by Points For</option>
           <option value="seasons">Sort by Seasons</option>
@@ -1052,6 +1052,27 @@ function parseCareerStatsRows(rows) {
   })).filter(r => r.team && r.wins !== null && r.losses !== null);
 }
 
+// W-L scope. YearByYear's Wins, Losses and Win % columns count playoff games
+// as well as the regular season; regular-season.csv and the REGULAR SEASON tab
+// hold the regular season only. Every record the site shows carries one of
+// these two labels, and no single view mixes the two kinds.
+const WL_REG = 'Regular season';
+const WL_ALL = 'Including playoffs';
+
+// One YearByYear row's regular-season record. The sheet writes "-" for zero
+// playoff games. If a row lacks the Reg Season columns, the playoff games are
+// taken off the total instead.
+function regSeasonRecord(row) {
+  const w = toNumber(row.rsWins), l = toNumber(row.rsLosses);
+  if (w !== null && l !== null) return { w, l };
+  const n = v => toNumber(v) || 0;
+  return { w: n(row.wins) - n(row.pWins), l: n(row.losses) - n(row.pLosses) };
+}
+
+function wlScopeNote(scope, extra) {
+  return '<p class="mb-3 text-xs uppercase tracking-wider text-[var(--text-muted)]">W-L: <span class="font-semibold text-white">' + scope + '</span>' + (extra ? ' &middot; ' + extra : '') + '</p>';
+}
+
 function buildPlayoffTotals() {
   const totals = {};
   (DATA.playoffs || []).forEach(g => {
@@ -1181,7 +1202,9 @@ function renderHome() {
   
   // All-time leaderboard
   const sorted = profiles.filter(p => p.seasons.length >= 3).sort((a, b) => b.totalWins - a.totalWins);
-  let html = '<table><thead><tr><th>#</th><th>Member</th><th>Seasons</th><th>W</th><th>L</th><th>Win%</th><th>Titles</th><th>PF</th><th>Best</th></tr></thead><tbody>';
+  // Career figures come from the sheet's REGULAR SEASON + PLAYOFF STATS tab.
+  let html = wlScopeNote(WL_ALL, 'W, L, Win% and PF count regular-season and playoff games');
+  html += '<table><thead><tr><th>#</th><th>Member</th><th>Seasons</th><th>W</th><th>L</th><th>Win%</th><th>Titles</th><th>PF</th><th>Best</th></tr></thead><tbody>';
   sorted.forEach((p, i) => {
     const pct = p.totalWins + p.totalLosses > 0 ? (p.totalWins / (p.totalWins + p.totalLosses) * 100).toFixed(1) : '0.0';
     html += '<tr><td>' + (i+1) + '</td><td>' + renderTeamBadge(p.name) + '</td>';
@@ -1204,9 +1227,10 @@ function renderHomeSeason() {
   if (!yearRows.length) return;
   const week = Math.max(...yearRows.map(r => r.week).filter(Boolean));
 
-  // Standings: use the season sheet when it has this year, otherwise add up the games
+  // Standings: use the season sheet when it has this year, otherwise add up the
+  // games. Both routes give the regular-season record, so they agree.
   let standings = DATA.yby.filter(r => parseInt(r.year) === year)
-    .map(r => ({ team: r.team, wins: toInt(r.wins) || 0, losses: toInt(r.losses) || 0, pf: toNumber(r.pf) || 0, rank: toInt(r.rank) || 99 }));
+    .map(r => { const rs = regSeasonRecord(r); return { team: r.team, wins: rs.w, losses: rs.l, pf: toNumber(r.pf) || 0, rank: toInt(r.rank) || 99 }; });
   if (!standings.length) {
     const tally = {};
     yearRows.forEach(r => {
@@ -1238,7 +1262,8 @@ function renderHomeSeason() {
 
   // Standings card
   html += '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">';
-  html += '<h3 class="mb-3 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Top of the Standings</h3>';
+  html += '<h3 class="mb-1 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Top of the Standings</h3>';
+  html += wlScopeNote(WL_REG);
   html += '<ol class="space-y-2">';
   standings.slice(0, 4).forEach((t, i) => {
     html += '<li class="flex items-center gap-3">' +
@@ -1469,7 +1494,8 @@ function drawExpectedWins() {
   const data = computeExpectedWins(year).filter(t => t.games >= minGames).sort((a, b) => b.luck - a.luck);
   const fmt = v => (Math.round(v * 10) / 10).toFixed(1);
 
-  let html = '<table><thead><tr><th>Team</th><th>Games</th><th>Wins</th><th>Expected</th><th>Luck</th><th>PF</th></tr></thead><tbody>';
+  let html = wlScopeNote(WL_REG);
+  html += '<table><thead><tr><th>Team</th><th>Games</th><th>Wins</th><th>Expected</th><th>Luck</th><th>PF</th></tr></thead><tbody>';
   data.forEach(t => {
     const cls = t.luck > 0.05 ? 'luck-up' : (t.luck < -0.05 ? 'luck-down' : '');
     html += '<tr><td>' + renderTeamBadge(t.team) + '</td><td>' + t.games + '</td><td>' + fmt(t.wins).replace('.0', '') + '</td><td>' + fmt(t.xw) + '</td>' +
@@ -1518,15 +1544,21 @@ function renderStandings() {
   const year = parseInt(document.getElementById('standingsYear').value);
   const data = DATA.yby.filter(r => r.year === year).sort((a,b) => a.rank - b.rank);
   
-  let html = '<table><thead><tr><th>Rank</th><th>Team</th><th>W</th><th>L</th><th>Win%</th>';
+  // W, L and Win% are the regular season, like PF, PA, High and Low beside
+  // them. (YearByYear's own Wins and Win % columns also count playoff games.)
+  let html = wlScopeNote(WL_REG, 'Rank is the final finish, which the playoffs decide');
+  html += '<table><thead><tr><th>Rank</th><th>Team</th><th>W</th><th>L</th><th>Win%</th>';
   html += '<th>PF</th><th>PA</th><th>Diff</th><th>High</th><th>Low</th></tr></thead><tbody>';
   data.forEach(r => {
     const rankClass = r.rank === 1 ? 'rank-1' : r.rank === 2 ? 'rank-2' : r.rank === 3 ? 'rank-3' : '';
     const diffColor = r.diff > 0 ? 'var(--success)' : r.diff < 0 ? 'var(--danger)' : 'var(--text)';
+    const rs = regSeasonRecord(r);
+    const ties = toNumber(r.ties) || 0;
+    const rsGames = rs.w + rs.l + ties;
     html += '<tr><td class="' + rankClass + '">' + ordinal(r.rank) + '</td>';
     html += '<td>' + renderTeamBadge(r.team) + '</td>';
-    html += '<td class="win">' + r.wins + '</td><td class="loss">' + r.losses + '</td>';
-    html += '<td>' + (r.winPct * 100).toFixed(0) + '%</td>';
+    html += '<td class="win">' + rs.w + '</td><td class="loss">' + rs.l + '</td>';
+    html += '<td>' + (rsGames ? ((rs.w + ties / 2) / rsGames * 100).toFixed(0) : '0') + '%</td>';
     html += '<td>' + (r.pf ? r.pf.toFixed(1) : '-') + '</td>';
     html += '<td>' + (r.pa ? r.pa.toFixed(1) : '-') + '</td>';
     html += '<td style="color:' + diffColor + '">' + (r.diff > 0 ? '+' : '') + (r.diff ? r.diff.toFixed(1) : '-') + '</td>';
@@ -2014,13 +2046,14 @@ function openMemberModal(name) {
   const pct = (p.totalWins / (p.totalWins + p.totalLosses) * 100).toFixed(1);
   
   let html = '<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">' +
-    statBox(p.totalWins + '-' + p.totalLosses, 'Record') +
-    statBox(pct + '%', 'Win Rate') +
+    statBox(p.totalWins + '-' + p.totalLosses, 'Record (' + WL_ALL + ')') +
+    statBox(pct + '%', 'Win Rate (' + WL_ALL + ')') +
     statBox(p.titles, 'Championships') +
     statBox(p.seasons.length, 'Seasons') +
   '</div>';
   
   html += '<h3 class="mb-4 font-[Oswald] text-xl text-[var(--accent)]">SEASON BY SEASON</h3>';
+  html += wlScopeNote(WL_ALL);
   html += '<div class="table-wrap overflow-x-auto"><table><thead><tr><th>Year</th><th>Rank</th><th>W</th><th>L</th><th>Win%</th><th>PF</th><th>PA</th><th>Diff</th></tr></thead><tbody>';
   p.seasons.sort((a,b) => b.year - a.year).forEach(s => {
     const rankClass = s.rank === 1 ? 'rank-1' : s.rank === 2 ? 'rank-2' : s.rank === 3 ? 'rank-3' : '';
@@ -2049,7 +2082,7 @@ function openMemberModal(name) {
         data: {
           labels: sortedSeasons.map(s => s.year),
           datasets: [{
-            label: 'Wins',
+            label: 'Wins (' + WL_ALL + ')',
             data: sortedSeasons.map(s => s.wins),
             borderColor: getMemberColor(p.name),
             backgroundColor: getMemberColor(p.name) + '33',
@@ -2132,6 +2165,21 @@ function renderRecords() {
   switchRecordTab(null, 0);
 }
 
+// Which games a W-L record on the Records tab counts. The sheet labels some
+// ("Most Wins, Regular Season", "Most Wins, Reg. Season + Playoffs"). The rest
+// are worked out from YearByYear's Wins / Losses / Win % columns or the
+// REGULAR SEASON + PLAYOFF STATS tab, so they include playoff games (checked
+// against the data: Trey 2010's 13 wins are 11-1 plus 2-0 in the playoffs;
+// Ian Baro's 56.3% career and Shain Collins's 133 career losses match the
+// combined tab). Records that are not a W-L total get no label.
+function recordScope(category) {
+  const c = String(category || '');
+  if (!/winning percentage|^\s*most (wins|losses)\b(?! to start)/i.test(c)) return null;
+  if (/season\s*\+\s*playoff/i.test(c)) return WL_ALL;
+  if (/regular season|reg\.? season/i.test(c)) return WL_REG;
+  return WL_ALL;
+}
+
 function switchRecordTab(el, idx) {
   const keys = window._recordKeys;
   const cats = window._recordCategories;
@@ -2172,7 +2220,8 @@ function switchRecordTab(el, idx) {
       if (!isNaN(num) && num > 0 && num <= 1) val = (num * 100).toFixed(1) + '%';
     }
     html += '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">' +
-      '<div class="mb-2 text-xs uppercase tracking-wider text-[var(--text-muted)]">' + escapeHtml(cleanRecordLabel(r.category)) + '</div>' +
+      '<div class="mb-2 text-xs uppercase tracking-wider text-[var(--text-muted)]">' + escapeHtml(cleanRecordLabel(r.category)) +
+        (recordScope(r.category) ? '<span class="mt-1 block text-[10px] font-semibold normal-case tracking-normal text-white/70">' + recordScope(r.category) + '</span>' : '') + '</div>' +
       '<div class="text-2xl font-bold text-[var(--accent)]">' + val + '</div>' +
       '<div class="mt-2 text-sm text-[var(--gold)]">' + r.team + (r.year ? ' (' + r.year + ')' : '') + '</div>' +
     '</div>';
@@ -2498,7 +2547,7 @@ function renderH2HDropdown() {
     '<select id="h2hRival" onchange="updateH2HYearOptions();renderH2H()">' + h2hOptions(groups, first, 'all', 'Everyone') + '</select></label>';
   html += '<label class="flex flex-col gap-1"><span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Games</span>' +
     '<select id="h2hType" onchange="updateH2HYearOptions();renderH2H()">' +
-    '<option value="all">All Matchups</option><option value="regular">Regular Season</option><option value="playoffs">Playoffs</option></select></label>';
+    '<option value="all">' + WL_ALL + '</option><option value="regular">' + WL_REG + '</option><option value="playoffs">Playoffs only</option></select></label>';
   html += '<label class="flex flex-col gap-1"><span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Season</span>' +
     '<select id="h2hYear" onchange="renderH2H()"></select></label>';
   document.getElementById('h2hControls').innerHTML = html;
@@ -2563,10 +2612,9 @@ function renderH2H() {
     h2hData[game.opponent][game.source]++;
   });
 
-  const typeLabel = typeVal === 'regular' ? 'Regular season' : typeVal === 'playoffs' ? 'Playoff' : 'All';
   const yearLabel = yearVal === 'all' ? 'all years' : yearVal;
   let html = '<h3 class="mb-1 flex flex-wrap items-center gap-2 font-[Oswald] text-lg uppercase tracking-wide text-white">' + renderTeamBadge(selected) + ' against everyone</h3>';
-  html += '<p class="mb-4 text-sm text-[var(--text-muted)]">' + typeLabel + ' games, ' + yearLabel + '. Tap a rival to see every game between you.</p>';
+  html += '<p class="mb-4 text-sm text-[var(--text-muted)]">W-L: <span class="font-semibold text-white">' + h2hScopeLabel(typeVal) + '</span>, ' + yearLabel + '. Tap a rival to see every game between you.</p>';
 
   const card = opp => {
     const rec = h2hData[opp];
@@ -2600,6 +2648,10 @@ function renderH2H() {
   drawH2HChart(selected, current.slice(0, 3));
 }
 
+function h2hScopeLabel(typeVal) {
+  return typeVal === 'regular' ? WL_REG : typeVal === 'playoffs' ? 'Playoffs only' : WL_ALL;
+}
+
 function renderH2HPair(selected, rival, typeVal, yearVal) {
   const games = h2hGames(selected, typeVal, yearVal).filter(g => h2hKey(g.opponent) === h2hKey(rival));
   const w = games.filter(g => g.wl === 'W').length;
@@ -2625,6 +2677,7 @@ function renderH2HPair(selected, rival, typeVal, yearVal) {
   html += '<div class="font-[Oswald] text-4xl font-bold text-white md:text-5xl">' + w + '<span class="mx-2 text-[var(--text-muted)]">-</span>' + l + '</div>';
   html += '<div class="min-w-0">' + renderTeamBadge(rival) + '</div>';
   html += '</div>';
+  html += '<p class="mt-1 text-center text-[11px] uppercase tracking-wider text-[var(--text-muted)]">' + h2hScopeLabel(typeVal) + '</p>';
   html += '<p class="mt-3 text-center text-sm text-[var(--text-muted)]">' + (games.length ? (leader ? escapeHtml(leader) + ' leads the series' : 'The series is tied') : 'These two have not played in this range') + '</p>';
   if (games.length) {
     html += '<div class="mt-5 grid grid-cols-2 gap-3 text-center sm:grid-cols-4">';
@@ -2692,7 +2745,7 @@ function drawH2HChart(selected, rivals) {
       data: { labels: years, datasets },
       options: {
         responsive: true,
-        plugins: { legend: { labels: { color: '#e0e0e0' } }, title: { display: true, text: 'Wins Per Season', color: '#e0e0e0' } },
+        plugins: { legend: { labels: { color: '#e0e0e0' } }, title: { display: true, text: 'Wins Per Season (' + WL_ALL + ')', color: '#e0e0e0' } },
         scales: {
           y: { ticks: { color: '#888' }, grid: { color: '#2a2a4a' }, title: { display: true, text: 'Wins', color: '#888' } },
           x: { ticks: { color: '#888' }, grid: { color: '#2a2a4a' } }
@@ -2896,16 +2949,18 @@ function renderTeamSelector() {
     '</button>';
   };
   const gridCls = 'grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4';
+  // Career Record and Win % on every card count playoff games too.
+  const scope = wlScopeNote(WL_ALL, 'Record and Win % on each card');
   const current = profiles.filter(p => p.isCurrent);
   const former = profiles.filter(p => !p.isCurrent);
   if (filterStatus === 'all' && current.length && former.length) {
-    grid.innerHTML =
+    grid.innerHTML = scope +
       '<h3 class="mb-3 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Current members</h3>' +
       '<div class="' + gridCls + '">' + current.map(card).join('') + '</div>' +
       '<h3 class="mb-3 mt-8 font-[Oswald] text-sm uppercase tracking-wider text-[var(--text-muted)]">Former members</h3>' +
       '<div class="' + gridCls + '">' + former.map(card).join('') + '</div>';
   } else {
-    grid.innerHTML = '<div class="' + gridCls + '">' + profiles.map(card).join('') + '</div>';
+    grid.innerHTML = scope + '<div class="' + gridCls + '">' + profiles.map(card).join('') + '</div>';
   }
 }
 
@@ -3042,13 +3097,14 @@ function renderTeamOverview(name) {
       data: {
         labels: sorted.map(s => s.year),
         datasets: [
-          { label: 'Wins', data: sorted.map(s => s.wins || 0), backgroundColor: primary + 'cc', borderColor: primary, borderWidth: 2, borderRadius: 4 },
-          { label: 'Losses', data: sorted.map(s => s.losses || 0), backgroundColor: 'rgba(248,113,113,0.45)', borderColor: '#f87171', borderWidth: 2, borderRadius: 4 }
+          // Regular season, the same as the W–L column in the season table above.
+          { label: 'Wins', data: sorted.map(s => regSeasonRecord(s).w), backgroundColor: primary + 'cc', borderColor: primary, borderWidth: 2, borderRadius: 4 },
+          { label: 'Losses', data: sorted.map(s => regSeasonRecord(s).l), backgroundColor: 'rgba(248,113,113,0.45)', borderColor: '#f87171', borderWidth: 2, borderRadius: 4 }
         ]
       },
       options: {
         responsive: true,
-        plugins: { legend: { labels: { color: '#e0e0e0' } }, title: { display: true, text: 'Wins & Losses Per Season', color: '#e0e0e0' } },
+        plugins: { legend: { labels: { color: '#e0e0e0' } }, title: { display: true, text: 'Wins & Losses Per Season (' + WL_REG + ')', color: '#e0e0e0' } },
         scales: {
           y: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.05)' } },
           x: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.05)' } }
@@ -3066,7 +3122,9 @@ function renderTeamStats(name) {
 
   const filteredSeasons = p.seasons.filter(s => s.year >= from && s.year <= to);
   const totalPF = filteredSeasons.reduce((s, r) => s + (r.pf || 0), 0);
-  const totalGames = filteredSeasons.reduce((s, r) => s + (r.wins || 0) + (r.losses || 0), 0);
+  // PF here is the regular season, so the game count is too.
+  const rsGames = r => { const rs = regSeasonRecord(r); return rs.w + rs.l + (toNumber(r.ties) || 0); };
+  const totalGames = filteredSeasons.reduce((s, r) => s + rsGames(r), 0);
   const avgPFPerGame = totalGames > 0 ? totalPF / totalGames : 0;
   const avgPFPerSeason = filteredSeasons.length > 0 ? totalPF / filteredSeasons.length : 0;
 
@@ -3081,7 +3139,7 @@ function renderTeamStats(name) {
   html += statBox(Math.round(totalPF).toLocaleString(), 'Total Points Scored');
   html += statBox(avgPFPerGame.toFixed(1), 'Avg Pts / Game');
   html += statBox(Math.round(avgPFPerSeason).toLocaleString(), 'Avg Pts / Season');
-  html += statBox(totalGames, 'Games Played');
+  html += statBox(totalGames, 'Reg. Season Games');
   html += '</div>';
 
   html += '<div class="mb-6 grid gap-4 sm:grid-cols-2">';
@@ -3123,7 +3181,7 @@ function renderTeamStats(name) {
     html += '<h3 class="mb-4 font-[Oswald] text-lg font-bold text-white">Points by Season</h3>';
     html += '<div class="table-wrap overflow-x-auto"><table><thead><tr><th>Year</th><th>PF</th><th>PA</th><th>Diff</th><th>High Game</th><th>Low Game</th><th>Avg / Week</th></tr></thead><tbody>';
     sorted.forEach(s => {
-      const games = (s.wins || 0) + (s.losses || 0);
+      const games = rsGames(s);
       const avgWk = games > 0 && s.pf ? (s.pf / games).toFixed(1) : '-';
       const diffColor = s.diff > 0 ? 'var(--success)' : 'var(--danger)';
       html += '<tr><td class="font-semibold">' + s.year + '</td>';
