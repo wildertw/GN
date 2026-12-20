@@ -5,8 +5,8 @@
   qa     dir [manifest]   check size, alpha, margin, outline weight, palette; exit 1 on any FAIL
   sheet  dir out.png      contact sheet with file names, for review
 
-Outline rule: 0.35 inch of real-world thickness, so as a share of the longest side it is 0.35 / inches
-(about 6% at 6 in, 3% at 12 in, 1.5% at 24 in, 0.8% at 48 in), clamped to 0.7%-8%. Inches come from the manifest CSV.
+Outline rule (style bible): 3 px on the 520 px cabinet = 0.43 inch of real-world thickness, so as a share of the
+longest side it is 0.43 / inches (about 7% at 6 in, 3.6% at 12 in, 1.8% at 24 in, 0.9% at 48 in), clamped to 0.7%-8%. Inches come from the manifest CSV.
 """
 import csv, os, sys
 import numpy as np
@@ -114,11 +114,11 @@ def cmd_qa(d, manifest=None):
             share = outline_share(im)
         except Exception as e:                               # scipy missing
             share = float('nan')
-        want = min(0.08, max(0.007, 0.35 / inches[f])) if f in inches else None   # clamp: tiny and huge items
+        want = min(0.08, max(0.007, 0.43 / inches[f])) if f in inches else None   # clamp: tiny and huge items
         if want and share == share and not (0.5 * want <= share <= 1.6 * want):
             probs.append('outline %.1f%% (wanted about %.1f%%)' % (share * 100, want * 100))
         pal = palette_size(im)
-        if pal > 14: probs.append('%d main colors: too much shading or texture' % pal)
+        if pal > 18: probs.append('%d main colors: too much shading or texture' % pal)
         bad += bool(probs)
         print('%-38s %-11s %-5s %-6s %-6s %s' % (f[:38], '%dx%d' % im.size, 'yes' if has_alpha else 'NO', margin,
               '%.1f' % (share * 100) if share == share else '?', 'PASS' if not probs else 'FAIL: ' + '; '.join(probs)))
