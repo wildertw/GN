@@ -1,13 +1,634 @@
 {
+  "_about": "Built from docs/cabinet-picks.json (the commissioner's picks). Items with no shelf/x are placed by the engine. Missing PNGs draw a placeholder until the art lands in img/trophy-case/decor/.",
   "trey": {
     "items": [
-      { "award": "champion", "year": 2010, "shelf": 0, "x": 30, "w": 14,
-        "story": "Back-to-back, part one: beat T Wood in the 2010 final." },
-      { "award": "champion", "year": 2011, "shelf": 0, "x": 56, "w": 14,
-        "story": "Back-to-back, part two: beat Mark Potter in the 2011 final." },
-      { "custom": "img/trophy-case/decor/trey-gavel.png", "label": "Commissioner's Gavel",
-        "shelf": 3, "x": 40, "w": 18,
-        "story": "President, Commissioner, CFO, Editor-in-Chief and \u201cAnything I missed\u201d, per the Roles page. Placeholder until the lore pass." }
+      {
+        "award": "champion",
+        "year": 2010,
+        "shelf": 0,
+        "x": 30,
+        "w": 14,
+        "story": "Back-to-back, part one: beat T Wood in the 2010 final."
+      },
+      {
+        "award": "champion",
+        "year": 2011,
+        "shelf": 0,
+        "x": 56,
+        "w": 14,
+        "story": "Back-to-back, part two: beat Mark Potter in the 2011 final."
+      },
+      {
+        "custom": "img/trophy-case/decor/trey-gavel.png",
+        "label": "Commissioner's Gavel & Laminated Rulebook",
+        "story": "Founded the league on Lewis Street in 2009 and still rules it with an iron spreadsheet."
+      },
+      {
+        "custom": "img/trophy-case/decor/trey-ballot-box.png",
+        "label": "\"Papa John's Commissioner of the Week\" Ballot Box (1 Vote)",
+        "story": "Campaigned for years and received exactly one vote — from twilder1050 himself."
+      },
+      {
+        "custom": "img/trophy-case/decor/trey-goat-photo-frame.png",
+        "label": "Framed Photo of Goat the Dog (Top-Rope Edition)",
+        "story": "Immortalizing the legendary Lewis Street Swanton Bomb off the couch onto Rex's folding table.",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/trey-red-sox-pennant.png",
+        "label": "Boston Red Sox pennant",
+        "place": "back"
+      },
+      {
+        "kind": "jersey",
+        "sport": "football",
+        "team": "Florida State Seminoles",
+        "player": "WINSTON",
+        "number": 5,
+        "primary": "#782F40",
+        "secondary": "#CEB888"
+      },
+      {
+        "kind": "jersey",
+        "sport": "basketball",
+        "team": "Los Angeles Lakers",
+        "player": "BRYANT",
+        "number": 24,
+        "primary": "#552583",
+        "secondary": "#FDB927",
+        "rows": 1,
+        "place": "back",
+        "w": 15
+      },
+      {
+        "anim": "laptop",
+        "label": "Laptop",
+        "img": "img/trophy-case/decor/trey-laptop.png"
+      }
+    ]
+  },
+  "potter": {
+    "items": [
+      {
+        "custom": "img/trophy-case/decor/potter-three-peat-banner.png",
+        "label": "\"2013–2015 Three-Peat\" Championship Banner",
+        "story": "The only three-peat in Greenville Natives history, anchoring a league-record five titles.",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/potter-ricky-bobby-ribbons.png",
+        "label": "Three-Time \"Ricky Bobby\" Silver Ribbon",
+        "story": "Awarded to the week's second-highest scorer who ran into #1 — Potter collected three in two years.",
+        "stack": 3
+      },
+      {
+        "custom": "img/trophy-case/decor/potter-pout-cup.png",
+        "label": "Gold Pacifier (\"Po(u)tter's Pout Cup\")",
+        "story": "\"What's the difference between Potter and a baby? The baby will stop whining after a while.\""
+      },
+      {
+        "custom": "img/trophy-case/decor/potter-george-strait-poster.png",
+        "label": "George Strait poster",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/potter-airpods.png",
+        "label": "AirPods"
+      },
+      {
+        "custom": "img/trophy-case/decor/potter-dvd-book.png",
+        "label": "DVD stack: Joe Dirt, Rounders, Zoolander, Get Rich or Die Tryin', Dodgeball",
+        "stack": 5
+      },
+      {
+        "custom": "img/trophy-case/decor/potter-four-loko-can.png",
+        "label": "Four Loko cans (a couple)",
+        "stack": 2
+      },
+      {
+        "kind": "jersey",
+        "sport": "baseball",
+        "team": "Atlanta Braves",
+        "player": "MADDUX",
+        "number": 31,
+        "primary": "#13274F",
+        "secondary": "#CE1141"
+      },
+      {
+        "anim": "dvd-bounce",
+        "label": "DVD player + TV",
+        "img": "img/trophy-case/decor/potter-dvd-bounce.png"
+      }
+    ]
+  },
+  "taylor": {
+    "items": [
+      {
+        "custom": "img/trophy-case/decor/taylor-mini-bowflex.png",
+        "label": "Mini Bowflex Machine",
+        "story": "The only Greenville Natives manager known to have actually owned one — and used it."
+      },
+      {
+        "custom": "img/trophy-case/decor/taylor-rexs-street-sign.png",
+        "label": "Street Sign Reading \"REX'S STREET\" (Lewis St.)",
+        "story": "Commemorating the 3 AM lawn speech declaring Lewis Street officially his.",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/taylor-t-rex-ring.png",
+        "label": "T-Rex Figurine Holding a Championship Ring",
+        "story": "For \"The Year of the Dinosaur\" (2012) and the man who leads the league in playoff trips."
+      },
+      {
+        "custom": "img/trophy-case/decor/taylor-dumbbell.png",
+        "label": "Dumbbells",
+        "stack": 2
+      },
+      {
+        "custom": "img/trophy-case/decor/taylor-whistle.png",
+        "label": "Whistle"
+      },
+      {
+        "custom": "img/trophy-case/decor/taylor-apple.png",
+        "label": "Apple"
+      },
+      {
+        "custom": "img/trophy-case/decor/taylor-evan-williams-bottle.png",
+        "label": "Evan Williams Green Label bottle"
+      },
+      {
+        "custom": "img/trophy-case/decor/taylor-natty-light-can.png",
+        "label": "Natural Light cans",
+        "stack": 6
+      },
+      {
+        "custom": "img/trophy-case/decor/taylor-steve-smith-bobblehead.png",
+        "label": "Steve Smith Panthers bobblehead"
+      },
+      {
+        "custom": "img/trophy-case/decor/taylor-cactus.png",
+        "label": "Cactus"
+      },
+      {
+        "custom": "img/trophy-case/decor/taylor-protein-tub.png",
+        "label": "Protein powder tub"
+      },
+      {
+        "custom": "img/trophy-case/decor/taylor-frozen-tilapia.png",
+        "label": "Pack of frozen tilapia"
+      },
+      {
+        "kind": "jersey",
+        "sport": "basketball",
+        "team": "Atlanta Hawks",
+        "player": "SMITH",
+        "number": 5,
+        "primary": "#C8102E",
+        "secondary": "#FFFFFF"
+      },
+      {
+        "anim": "tv-infomercial",
+        "label": "TV: workout infomercial",
+        "img": "img/trophy-case/decor/taylor-tv-infomercial.png"
+      }
+    ]
+  },
+  "waivers": {
+    "items": [
+      {
+        "custom": "img/trophy-case/decor/waivers-boarding-pass.png",
+        "label": "Boarding Pass (\"Secretary of Early Flights\")",
+        "story": "Honoring the bachelor-party escape immortalized in \"Waivers' Guilty Conscience.\"",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/waivers-rankings-clipboard.png",
+        "label": "Clipped \"Team Name Rankings\" Clipboard",
+        "story": "Official scorecard of the league's resident critic and founder of Waiverslitics."
+      },
+      {
+        "custom": "img/trophy-case/decor/waivers-darth-waivers-helmet.png",
+        "label": "Darth Waivers Helmet",
+        "story": "For the 2021 Darth Waivers Takeover and the dark voodoo known across the league as \"Waiversing.\""
+      },
+      {
+        "custom": "img/trophy-case/decor/waivers-controller.png",
+        "label": "Video game controllers",
+        "stack": 2
+      },
+      {
+        "custom": "img/trophy-case/decor/waivers-miller-lite-can.png",
+        "label": "Miller Lite cans",
+        "stack": 6
+      },
+      {
+        "custom": "img/trophy-case/decor/waivers-camel-pack.png",
+        "label": "Camel cigarettes pack"
+      },
+      {
+        "custom": "img/trophy-case/decor/waivers-book.png",
+        "label": "Books",
+        "stack": 3
+      },
+      {
+        "custom": "img/trophy-case/decor/waivers-bic-lighter.png",
+        "label": "BIC lighter"
+      },
+      {
+        "custom": "img/trophy-case/decor/waivers-panthers-pennant.png",
+        "label": "Carolina Panthers pennant",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/waivers-ecu-sticker.png",
+        "label": "ECU sticker",
+        "place": "back"
+      },
+      {
+        "kind": "jersey",
+        "sport": "basketball",
+        "team": "Chicago Bulls",
+        "player": "ROSE",
+        "number": 1,
+        "primary": "#CE1141",
+        "secondary": "#000000"
+      },
+      {
+        "anim": "computer",
+        "label": "Computer",
+        "img": "img/trophy-case/decor/waivers-computer.png"
+      }
+    ]
+  },
+  "twood": {
+    "items": [
+      {
+        "custom": "img/trophy-case/decor/twood-cereal-bowl.png",
+        "label": "Cereal Bowl with Built-In Straw Spoon",
+        "story": "Official hardware of the league's self-proclaimed cereal connoisseur."
+      },
+      {
+        "custom": "img/trophy-case/decor/twood-ncaa14-controller.png",
+        "label": "NCAA Football 14 Controller (\"He's Leaving, Pot!\")",
+        "story": "Commemorating the Christmas Eve 2012 nativity rehearsal interrupted by a virtual QB declaring for the draft."
+      },
+      {
+        "custom": "img/trophy-case/decor/twood-taylor-belt.png",
+        "label": "\"TAYLOR #1\" Gold Belt (169–57.6)",
+        "story": "Retained the Taylor Bowl crown with a 111.4-point Thanksgiving-month demolition of Rex."
+      },
+      {
+        "custom": "img/trophy-case/decor/twood-ncaa-football-games-book.png",
+        "label": "NCAA Football video game collection",
+        "stack": 4
+      },
+      {
+        "custom": "img/trophy-case/decor/twood-budweiser-can.png",
+        "label": "Budweiser cans",
+        "stack": 6
+      },
+      {
+        "custom": "img/trophy-case/decor/twood-crown-royal-bottle.png",
+        "label": "Crown Royal bottle"
+      },
+      {
+        "custom": "img/trophy-case/decor/twood-coloring-book.png",
+        "label": "Coloring books",
+        "stack": 3
+      },
+      {
+        "custom": "img/trophy-case/decor/twood-surge-protector.png",
+        "label": "Surge protector"
+      },
+      {
+        "custom": "img/trophy-case/decor/twood-ecu-pennant.png",
+        "label": "ECU pennant",
+        "place": "back"
+      },
+      {
+        "kind": "jersey",
+        "sport": "football",
+        "team": "Chicago Bears",
+        "player": "URLACHER",
+        "number": 54,
+        "primary": "#0B162A",
+        "secondary": "#C83803"
+      },
+      {
+        "anim": "lava-lamp",
+        "label": "Lava lamp",
+        "params": {
+          "colors": {
+            "blob": "#C83803",
+            "liquid": "#0B162A"
+          }
+        },
+        "img": "img/trophy-case/decor/twood-lava-lamp.png"
+      }
+    ]
+  },
+  "shain": {
+    "items": [
+      {
+        "custom": "img/trophy-case/decor/shain-fedora.png",
+        "label": "Monogrammed \"S.Coll\" Fedora",
+        "story": "Peak Shainline metrosexual style, straight out of the 2015 write-ups."
+      },
+      {
+        "custom": "img/trophy-case/decor/shain-kermit-puppet.png",
+        "label": "Kermit the Frog Hand Puppet",
+        "story": "Honoring a spot-on Sesame Street impression that's way more consistent than his fantasy roster."
+      },
+      {
+        "custom": "img/trophy-case/decor/shain-potty-putter-caddy-bib.png",
+        "label": "Miniature Potty Putter & 2025 Caddy Bib",
+        "story": "Served as the 2025 caddy and spent 2026 practicing his short game for a return trip."
+      },
+      {
+        "custom": "img/trophy-case/decor/shain-nc-state-pennant.png",
+        "label": "NC State pennant",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/shain-basketball.png",
+        "label": "Basketball"
+      },
+      {
+        "custom": "img/trophy-case/decor/shain-craft-beer-bottle.png",
+        "label": "Craft beer bottles",
+        "stack": 3
+      },
+      {
+        "kind": "jersey",
+        "sport": "football",
+        "team": "Carolina Panthers",
+        "player": "NEWTON",
+        "number": 1,
+        "primary": "#101820",
+        "secondary": "#0085CA"
+      },
+      {
+        "anim": "lava-lamp",
+        "label": "Lava lamp",
+        "params": {
+          "colors": {
+            "blob": "#CC0000",
+            "liquid": "#1a1a1a"
+          }
+        },
+        "img": "img/trophy-case/decor/shain-lava-lamp.png"
+      }
+    ]
+  },
+  "cody": {
+    "items": [
+      {
+        "custom": "img/trophy-case/decor/cody-comb-shades.png",
+        "label": "Pocket Hair Comb & Wraparound Shades",
+        "story": "Johnny Bravo meets Scotty 2 Hotty: never leaves home without a comb or the ability to hit The Worm."
+      },
+      {
+        "custom": "img/trophy-case/decor/cody-caddy-bib.png",
+        "label": "2024 Inaugural Caddy Bib (\"Caddy #1\")",
+        "story": "Made league history as the very first champion's golf caddy — then won the title the very next year."
+      },
+      {
+        "custom": "img/trophy-case/decor/cody-shotgun.png",
+        "label": "Shotgun"
+      },
+      {
+        "custom": "img/trophy-case/decor/cody-shotgun-shell.png",
+        "label": "Shotgun shells",
+        "stack": 4
+      },
+      {
+        "custom": "img/trophy-case/decor/cody-pool-cue.png",
+        "label": "Pool cue"
+      },
+      {
+        "custom": "img/trophy-case/decor/cody-pool-ball.png",
+        "label": "Pool balls",
+        "stack": 6
+      },
+      {
+        "custom": "img/trophy-case/decor/cody-braves-pennant.png",
+        "label": "Atlanta Braves pennant",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/cody-wrapped-magazine-book.png",
+        "label": "Brown-paper magazine stack (censored)",
+        "stack": 3
+      },
+      {
+        "custom": "img/trophy-case/decor/cody-megaphone.png",
+        "label": "Cheerleader megaphone"
+      },
+      {
+        "kind": "jersey",
+        "sport": "football",
+        "team": "East Carolina Pirates",
+        "player": "HARDY",
+        "number": 2,
+        "primary": "#592A8A",
+        "secondary": "#FDC82F"
+      },
+      {
+        "anim": "record-player",
+        "label": "Record player (beach music 45)",
+        "img": "img/trophy-case/decor/cody-record-player.png",
+        "story": "Loves beach music, always has and always will."
+      }
+    ]
+  },
+  "ian": {
+    "items": [
+      {
+        "custom": "img/trophy-case/decor/ian-whistle-clipboard.png",
+        "label": "Coach's Whistle & Clipboard (\"Baro Wild Wings\")",
+        "story": "Winning four titles with \"doodoo\" rosters through Belichickian speeches, *300* on team flights, and BW3s lunch beers."
+      },
+      {
+        "custom": "img/trophy-case/decor/ian-toy-hammer.png",
+        "label": "Miniature Toy Hammer (\"If I Had a Hammer\")",
+        "story": "The lullaby he sang to put Curry to bed — and what his 2026 offense did to the rest of the league."
+      },
+      {
+        "custom": "img/trophy-case/decor/ian-flintstone-club.png",
+        "label": "Fred Flintstone Club & Leopard Tunic",
+        "story": "Honoring his iconic Halloween costume and prehistoric 2026 defense (90th of 90 all-time)."
+      },
+      {
+        "custom": "img/trophy-case/decor/ian-hard-hat.png",
+        "label": "Hard hat"
+      },
+      {
+        "custom": "img/trophy-case/decor/ian-titos-bottle.png",
+        "label": "Tito's bottle"
+      },
+      {
+        "custom": "img/trophy-case/decor/ian-natty-light-can.png",
+        "label": "Natural Light cans",
+        "stack": 6
+      },
+      {
+        "custom": "img/trophy-case/decor/ian-tongs.png",
+        "label": "Cooking tongs"
+      },
+      {
+        "custom": "img/trophy-case/decor/ian-chef-apron.png",
+        "label": "Chef apron",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/ian-plant.png",
+        "label": "Plants",
+        "stack": 2
+      },
+      {
+        "custom": "img/trophy-case/decor/ian-whiskey-bottle.png",
+        "label": "Whiskey bottle"
+      },
+      {
+        "kind": "jersey",
+        "sport": "basketball",
+        "team": "Duke Blue Devils",
+        "player": "REDICK",
+        "number": 4,
+        "primary": "#001A57",
+        "secondary": "#FFFFFF"
+      },
+      {
+        "anim": "grill",
+        "label": "Sizzling grill",
+        "img": "img/trophy-case/decor/ian-grill.png"
+      }
+    ]
+  },
+  "galt": {
+    "items": [
+      {
+        "custom": "img/trophy-case/decor/galt-mullet-comb.png",
+        "label": "Mullet Comb (\"Business / Party\")",
+        "story": "Official emblem of the Director of Business in the Front and Director of Party in the Back."
+      },
+      {
+        "custom": "img/trophy-case/decor/galt-harbaugh-poster.png",
+        "label": "Framed Harbaugh Brothers \"Wanted\" Poster",
+        "story": "Jim ruined his 1.01 pick (Omarion Hampton) and John benched Cam Skattebo for zero touches in Week 6.",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/galt-guitar-griddy-sneakers.png",
+        "label": "Acoustic Guitar & \"Griddy\" Sneakers",
+        "story": "Strumming chords, hitting the Griddy, and taking down Trey and Potter back-to-back for win #100."
+      },
+      {
+        "custom": "img/trophy-case/decor/galt-putter.png",
+        "label": "Golf putter"
+      },
+      {
+        "custom": "img/trophy-case/decor/galt-golf-tee.png",
+        "label": "Golf tees",
+        "stack": 4
+      },
+      {
+        "custom": "img/trophy-case/decor/galt-lebron-14s.png",
+        "label": "Bright green LeBron 14s"
+      },
+      {
+        "custom": "img/trophy-case/decor/galt-plant.png",
+        "label": "Plants",
+        "stack": 2
+      },
+      {
+        "kind": "jersey",
+        "sport": "football",
+        "team": "South Carolina Gamecocks",
+        "player": "SELLERS",
+        "number": 16,
+        "primary": "#73000A",
+        "secondary": "#FFFFFF"
+      },
+      {
+        "anim": "chainsaw",
+        "label": "Chainsaw",
+        "img": "img/trophy-case/decor/galt-chainsaw.png"
+      }
+    ]
+  },
+  "hudson": {
+    "items": [
+      {
+        "custom": "img/trophy-case/decor/hudson-ouija-board.png",
+        "label": "Ouija Board (\"The Séance Award — 10 Ruled-Out Starters\")",
+        "story": "Leads the league with 10 confirmed-out starters since 2018, including back-to-back weeks in 2026."
+      },
+      {
+        "custom": "img/trophy-case/decor/hudson-maddy-frame.png",
+        "label": "Four-Time Maddy \"Hall of Shame\" Picture Frame",
+        "story": "Owner of a league-record four last-place finishes (2012, 2018, 2019, 2021).",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/hudson-flint-tropics-pennant.png",
+        "label": "Flint Tropics \"100 Wins\" Pennant",
+        "story": "Jackie Moon-level celebration after crushing Cody 150.9–95.3 in 2026 Week 10 for career win #100.",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/hudson-curious-george.png",
+        "label": "Curious George doll"
+      },
+      {
+        "custom": "img/trophy-case/decor/hudson-red-sox-pennant.png",
+        "label": "Boston Red Sox pennant",
+        "place": "back"
+      },
+      {
+        "custom": "img/trophy-case/decor/hudson-mini-redskins-helmet.png",
+        "label": "Mini Redskins helmet"
+      },
+      {
+        "custom": "img/trophy-case/decor/hudson-book.png",
+        "label": "Books",
+        "stack": 3
+      },
+      {
+        "custom": "img/trophy-case/decor/hudson-golf-driver.png",
+        "label": "Golf driver"
+      },
+      {
+        "custom": "img/trophy-case/decor/hudson-golf-ball.png",
+        "label": "Golf balls",
+        "stack": 3
+      },
+      {
+        "custom": "img/trophy-case/decor/hudson-mini-bat.png",
+        "label": "Mini baseball bat"
+      },
+      {
+        "custom": "img/trophy-case/decor/hudson-baseball.png",
+        "label": "Baseball"
+      },
+      {
+        "kind": "jersey",
+        "sport": "basketball",
+        "team": "North Carolina Tar Heels",
+        "player": "PAIGE",
+        "number": 5,
+        "primary": "#7BAFD4",
+        "secondary": "#FFFFFF"
+      },
+      {
+        "anim": "neon-sign",
+        "label": "Hot dog neon sign",
+        "params": {
+          "shape": "hotdog",
+          "color": "#ff5a36"
+        },
+        "img": "img/trophy-case/decor/hudson-neon-sign.png"
+      }
     ]
   }
 }
