@@ -24,6 +24,10 @@
   'use strict';
 
   var CABINET_PNG = 'img/trophy-case/awards/cabinet.webp';
+  // ?cabinet=440 previews the tall gray-wall layout (img/trophy-case/awards/cabinet-440.webp,
+  // "variants.440" in data/cabinet.json) without touching the live cabinet.
+  var VARIANT = (/[?&]cabinet=([a-z0-9]+)/.exec(location.search || '') || [])[1] || '';
+  var CABINET_SRC = VARIANT ? 'img/trophy-case/awards/cabinet-' + VARIANT + '.webp' : CABINET_PNG;
 
   // Shelf geometry of the built-in placeholder cabinet (800 x 1000).
   // data/cabinet.json can override any of it; its "png" block is used once
@@ -37,7 +41,8 @@
     backScale: 0.85,                   // back-row items: size, and how far up the shelf they sit
     backRaise: 3,
     hangDrop: 0.75,                    // a hanging item may use this share of the space below the lip
-    inchesToW: 1.2,                    // one scale for real-world items: % of cabinet width per inch
+    inchesToW: 1.1,                    // one scale for real-world items: % of cabinet width per inch
+    awardScale: 1,                     // multiplies the award sizes in awards.json (narrower cabinets use > 1)
     shelves: [                         // % of height: top = ceiling, base = shelf surface,
       { top: 8.0, base: 23.0, lip: 25.2 },   // lip = bottom edge of the shelf's front lip
       { top: 25.2, base: 40.2, lip: 42.4 },
@@ -304,9 +309,14 @@
   }
   function loadFiles() {
     if (!filesPromise) {
+      // A cabinet variant may have its own hand-placed layout (data/lockers.<variant>.json),
+      // since positions are only meaningful for one cabinet's shelves.
+      var lockP = lockersPath() === 'data/lockers.json' && VARIANT
+        ? getJson('data/lockers.' + VARIANT + '.json', null).then(function (r) { return r || getJson('data/lockers.json', {}); })
+        : getJson(lockersPath(), {});
       filesPromise = Promise.all([
         getJson('data/awards.json', []),
-        getJson(lockersPath(), {}),
+        lockP,
         getJson('data/cabinet.json', {})
       ]).then(function (r) {
         var byId = {}, byAuto = {};
@@ -359,11 +369,15 @@
   function layoutFor(files, cabinetImg) {
     var cfg = files.cabinet || {};
     var over = cabinetImg.real ? (cfg.png || cfg.placeholder || {}) : (cfg.placeholder || {});
+    var vr = VARIANT && cfg.variants && cfg.variants[VARIANT];
+    if (vr && cabinetImg.real) {                      // the variant's values sit on top of the standard art's
+      over = Object.assign({}, over, vr, { plates: Object.assign({}, over.plates || {}, vr.plates || {}) });
+    }
     var L = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
     ['inner', 'namePlate'].forEach(function (k) { if (over[k]) L[k] = Object.assign({}, L[k], over[k]); });
     if (over.namePlate === null) L.namePlate = null;   // the art has no name plaque
     if (Array.isArray(over.shelves) && over.shelves.length) L.shelves = over.shelves;
-    ['gap', 'overlap', 'minScale', 'backScale', 'backRaise', 'hangDrop', 'inchesToW'].forEach(function (k) {
+    ['gap', 'overlap', 'minScale', 'backScale', 'backRaise', 'hangDrop', 'inchesToW', 'awardScale'].forEach(function (k) {
       if (typeof over[k] === 'number') L[k] = over[k];
       else if (typeof cfg[k] === 'number') L[k] = cfg[k];     // top-level value applies to both cabinets
     });
@@ -1008,6 +1022,7 @@
         place: rows === 2 ? 'front' : place, rows: rows,
         stack: Math.max(1, Math.min(12, parseInt(it.stack, 10) || 1)),
         shelf: it.shelf, x: it.x, w: it.w || (award && award.defaultWidth) || (isJersey ? 28 : A ? A.w : 12), z: it.z,
+        wFixed: !!it.w,
         inches: num(it.inches) > 0 && !it.w ? num(it.inches) : null,   // real width as drawn; w = inches * L.inchesToW
         raise: Math.max(0, num(it.raise) || 0),                         // % of cabinet height lifted off the shelf (wall-hung pieces)
         handPlaced: typeof it.shelf === 'number' && typeof it.x === 'number',
@@ -1079,6 +1094,7 @@
     // Shrinks it.w to the room on shelf s and sets it.h.
     G.fit = function (it, s) {
       var maxW = G.clearFor(it, s) * 0.97 * it.ar / L.aspect;
+      maxW = Math.min(maxW, L.inner.right - L.inner.left);
       if (it.w > maxW) it.w = maxW;
       it.h = (it.w / it.ar) * L.aspect;
     };
@@ -1102,6 +1118,7 @@
       if (it.stack > 1) { it.stackLayout = stackLayout(it.stack, ar); ar = it.stackLayout.aspect; }
       it.ar = ar;
       if (it.inches) it.w = it.inches * L.inchesToW * (it.stackLayout ? it.stackLayout.wUnits : 1);
+      if (it.awardId && !it.wFixed && L.awardScale !== 1) it.w *= L.awardScale;
       it.reqW = it.w;                       // the width asked for (JSON "w"), before back-row scaling
       if (it.place === 'back') it.w *= L.backScale;
       it.baseW = it.w;
@@ -1118,13 +1135,20 @@
 
     // First x on shelf s (lane) with room for an item of footprint fp and full
     // width w. Automatic trophies may tuck under each other by L.overlap.
+    // A shelf may be shorter than the cabinet ("left" / "right" on the shelf, as on a
+    // short ledge); a two-shelf piece stands on the lower shelf, so it uses that one's extent.
+    function spanOf(s, rows) {
+      var sh = SH[rows === 2 ? Math.min(nS - 1, s + 1) : s];
+      return [sh.left != null ? sh.left : L.inner.left, sh.right != null ? sh.right : L.inner.right];
+    }
     function freeSpot(lane, s, fp, w, isAuto, rows) {
       var spans = occ[lane][s].concat(rows === 2 && s + 1 < nS ? occ[lane][s + 1] : []);
       spans.sort(function (a, b) { return a[0] - b[0]; });
-      var cursor = L.inner.left;
+      var ext = spanOf(s, rows);
+      var cursor = ext[0];
       for (var i = 0; i <= spans.length; i++) {
         var nextAuto = i < spans.length && spans[i][2];
-        var end = i < spans.length ? spans[i][0] - (isAuto && nextAuto ? 0 : L.gap) : L.inner.right;
+        var end = i < spans.length ? spans[i][0] - (isAuto && nextAuto ? 0 : L.gap) : ext[1];
         var need = i < spans.length && isAuto && nextAuto ? fp : w;
         if (end - cursor >= need - 0.01) return cursor;
         if (i < spans.length) {
@@ -1136,7 +1160,8 @@
       return null;
     }
     function freeWidth(lane, s) {
-      return L.inner.right - L.inner.left - occ[lane][s].reduce(function (t, sp) { return t + (sp[1] - sp[0]) + L.gap; }, 0);
+      var ext = spanOf(s, 1);
+      return ext[1] - ext[0] - occ[lane][s].reduce(function (t, sp) { return t + (sp[1] - sp[0]) + L.gap; }, 0);
     }
     function shelfOrder(start, dir) {
       var order = [];
@@ -1244,7 +1269,8 @@
       if (row.some(function (it) { return it.rows === 2; })) continue;
       var minX = Math.min.apply(null, row.map(function (it) { return it.x; }));
       var maxX = Math.max.apply(null, row.map(function (it) { return it.x + it.w; }));
-      var shift = (L.inner.left + L.inner.right) / 2 - (minX + maxX) / 2;
+      var ext3 = spanOf(s3, 1);
+      var shift = (ext3[0] + ext3[1]) / 2 - (minX + maxX) / 2;
       row.forEach(function (it) { it.x += shift; });
     }
 
@@ -1304,7 +1330,7 @@
     return Promise.all([loadFiles(), whenDataReady()]).then(function (r) {
       var files = r[0];
       var items = buildCabinet(slug, files);
-      return Promise.all([resolveImage(CABINET_PNG, 'cabinet')].concat(items.map(function (it) {
+      return Promise.all([resolveImage(CABINET_SRC, 'cabinet')].concat(items.map(function (it) {
         if (it.jersey) return Promise.resolve({ src: '', aspect: 0.75, real: false });
         if (it.anim === 'custom') {
           return resolveImage(it.img, null).then(function (r) {
@@ -1336,7 +1362,7 @@
       '<img class="gntc-bg" src="' + esc(model.cabinet.src) + '" alt="" draggable="false">';
     if (L.namePlate && m) {
       var np = L.namePlate;
-      html += '<div class="gntc-name" aria-hidden="true" style="left:' + np.left + '%;top:' + np.top + '%;width:' + np.width + '%;height:' + np.height + '%">' + esc(m.name) + '</div>';
+      html += '<div class="gntc-name" aria-hidden="true" style="left:' + np.left + '%;top:' + np.top + '%;width:' + np.width + '%;height:' + np.height + '%' + (np.color ? ';color:' + np.color : '') + '">' + esc(m.name) + '</div>';
     }
     // Back row first, then each shelf top to bottom, left to right: keyboard order.
     var rank = { back: 0, front: 1, hang: 2 };
@@ -1638,7 +1664,7 @@
     prepare: prepare, stageHtml: stageHtml, shelfGeom: shelfGeom, injectCss: injectCss, loadFiles: loadFiles,
     currentManagers: currentManagers, managerBySlug: managerBySlug, itemLabel: itemLabel, watchAnims: watchAnims,
     unwatchAnims: unwatchAnims, summary: summary, countsLine: countsLine, avatarHtml: avatarHtml, palette: palette, esc: esc,
-    lockersPath: lockersPath
+    lockersPath: lockersPath, variant: VARIANT
   };
   if (EDIT_MODE) loadEditor().catch(function (e) { console.error('Trophy editor', e); });
   try { window.dispatchEvent(new Event('gn:trophycase-ready')); } catch (e) { /* old browsers */ }

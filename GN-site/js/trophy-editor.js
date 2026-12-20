@@ -122,7 +122,7 @@
   function maxReqW(it) {
     var L = S.cab.L;
     var scale = it.place === 'back' ? L.backScale : 1;
-    return S.cab.G.clearFor(it, it.shelf) * 0.97 * it.ar / L.aspect / scale;
+    return Math.min(S.cab.G.clearFor(it, it.shelf) * 0.97 * it.ar / L.aspect, L.inner.right - L.inner.left) / scale;
   }
 
   function byKey(key) {
@@ -214,6 +214,7 @@
     return l.length > 38 ? l.slice(0, 36) + '\u2026' : l;
   }
 
+  function fileName() { return I.variant && I.lockersPath() === 'data/lockers.json' ? 'lockers.' + I.variant + '.json' : I.lockersPath().replace(/^data\//, ''); }
   function panelHtml() {
     return '' +
       '<h3>Selected piece</h3>' +
@@ -242,7 +243,7 @@
       '<label class="gnte-check"><input type="checkbox" data-o="guides"> Show shelf guides</label>' +
       '<label class="gnte-check"><input type="checkbox" data-o="snap"> Snap X to 0.5%</label>' +
       '<div class="gnte-row" style="margin-top:.5rem">' +
-        '<button class="gnte-btn is-primary" data-act="download">Download lockers.json</button>' +
+        '<button class="gnte-btn is-primary" data-act="download">Download ' + fileName() + '</button>' +
         '<button class="gnte-btn" data-act="copy">Copy JSON</button>' +
       '</div>' +
       '<p class="gnte-help" data-exportnote></p>';
@@ -273,7 +274,7 @@
     syncButtons();
     var en = p.querySelector('[data-exportnote]');
     var n = Object.keys(cabinets).filter(function (k) { return cabinets[k].touched; }).length;
-    en.textContent = n ? 'Edited so far: ' + Object.keys(cabinets).filter(function (k) { return cabinets[k].touched; }).join(', ') + '. Replace GN-site/data/lockers.json with the download.' : 'No edits yet.';
+    en.textContent = n ? 'Edited so far: ' + Object.keys(cabinets).filter(function (k) { return cabinets[k].touched; }).join(', ') + '. Replace GN-site/data/' + fileName() + ' with the download.' : 'No edits yet.';
   }
   function syncButtons() { if (S && S.undoBtn) S.undoBtn.disabled = !history.length; }
 
@@ -455,16 +456,16 @@
       var blob = new Blob([json], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'lockers.json';
+      a.download = fileName();
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
       window.onbeforeunload = null;
-      toast('Downloaded lockers.json');
+      toast('Downloaded ' + fileName());
     });
   }
   function copy() {
     buildJson().then(function (json) {
-      var done = function () { toast('Copied lockers.json to the clipboard'); };
+      var done = function () { toast('Copied ' + fileName() + ' to the clipboard'); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(json).then(done, fallback);
       else fallback();
       function fallback() {

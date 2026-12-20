@@ -150,5 +150,60 @@
         "height": 12
       }
     }
+  },
+  "variants": {
+    "440": {
+      "_note": "Tall gray-wall cabinet after 440 & Friends (img/trophy-case/awards/cabinet-440.webp, 520x1120 art). Shelves alternate short ledges (A, C) and full boards (B, D, floor); 'left'/'right' on a shelf limit where items stand on it, open wall beside a ledge is for two-shelf pieces such as framed jerseys. Preview with ?cabinet=440.",
+      "inner": {
+        "left": 6.5,
+        "right": 93.2
+      },
+      "gap": 1.0,
+      "overlap": 0.15,
+      "minScale": 0.7,
+      "backScale": 0.85,
+      "backRaise": 2.5,
+      "hangDrop": 0.75,
+      "inchesToW": 1.45,
+      "awardScale": 1.15,
+      "shelves": [
+        {
+          "top": 5.2,
+          "base": 25.0,
+          "lip": 26.25,
+          "left": 6.5,
+          "right": 66.0
+        },
+        {
+          "top": 26.25,
+          "base": 44.64,
+          "lip": 45.9
+        },
+        {
+          "top": 45.9,
+          "base": 62.5,
+          "lip": 63.75,
+          "left": 6.5,
+          "right": 56.5
+        },
+        {
+          "top": 63.75,
+          "base": 80.36,
+          "lip": 81.6
+        },
+        {
+          "top": 81.6,
+          "base": 96.25,
+          "lip": 98.6
+        }
+      ],
+      "namePlate": {
+        "left": 22,
+        "top": 1.7,
+        "width": 56,
+        "height": 3.2,
+        "color": "#e9ecee"
+      }
+    }
   }
 }
