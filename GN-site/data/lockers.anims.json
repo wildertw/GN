@@ -1,0 +1,155 @@
+{
+  "_about": "Preview of every animated item, loaded only with ?lockers=anims. The first item in each cabinet is that manager's final pick (stand-in art); the second shows one of the remaining types, so those cabinets log the one-animation warning on purpose. Not used by the live site.",
+  "potter": {
+    "items": [
+      {
+        "anim": "dvd-bounce",
+        "label": "DVD screensaver",
+        "story": "Preview: 'dvd-bounce' stand-in (final pick)."
+      },
+      {
+        "anim": "crt-game",
+        "label": "Preview: crt-game",
+        "story": "Stand-in for the 'crt-game' animation."
+      }
+    ]
+  },
+  "twood": {
+    "items": [
+      {
+        "anim": "lava-lamp",
+        "label": "Bears lava lamp",
+        "params": {
+          "colors": [
+            "#0B162A",
+            "#C83803"
+          ]
+        },
+        "story": "Preview: 'lava-lamp' stand-in (final pick)."
+      },
+      {
+        "anim": "n64-tv",
+        "label": "Preview: n64-tv",
+        "story": "Stand-in for the 'n64-tv' animation."
+      }
+    ]
+  },
+  "shain": {
+    "items": [
+      {
+        "anim": "lava-lamp",
+        "label": "NC State lava lamp",
+        "params": {
+          "colors": [
+            "#CC0000",
+            "#FFFFFF"
+          ]
+        },
+        "story": "Preview: 'lava-lamp' stand-in (final pick)."
+      },
+      {
+        "anim": "boombox",
+        "label": "Preview: boombox",
+        "story": "Stand-in for the 'boombox' animation."
+      }
+    ]
+  },
+  "waivers": {
+    "items": [
+      {
+        "anim": "computer",
+        "label": "Computer",
+        "story": "Preview: 'computer' stand-in (final pick)."
+      },
+      {
+        "anim": "xmas-lights",
+        "label": "Preview: xmas-lights",
+        "story": "Stand-in for the 'xmas-lights' animation."
+      }
+    ]
+  },
+  "hudson": {
+    "items": [
+      {
+        "anim": "neon-sign",
+        "label": "Hot dog neon",
+        "params": {
+          "shape": "hotdog"
+        },
+        "story": "Preview: 'neon-sign' stand-in (final pick)."
+      }
+    ]
+  },
+  "cody": {
+    "items": [
+      {
+        "anim": "record-player",
+        "label": "Beach-music 45",
+        "params": {
+          "color": "#F2C14E"
+        },
+        "story": "Preview: 'record-player' stand-in (final pick)."
+      },
+      {
+        "anim": "ouija",
+        "label": "Preview: ouija",
+        "story": "Stand-in for the 'ouija' animation."
+      }
+    ]
+  },
+  "trey": {
+    "items": [
+      {
+        "anim": "laptop",
+        "label": "Laptop",
+        "story": "Preview: 'laptop' stand-in (final pick)."
+      }
+    ]
+  },
+  "taylor": {
+    "items": [
+      {
+        "anim": "tv-infomercial",
+        "label": "Workout infomercial",
+        "story": "Preview: 'tv-infomercial' stand-in (final pick)."
+      },
+      {
+        "anim": "rotisserie",
+        "label": "Preview: rotisserie",
+        "story": "Stand-in for the 'rotisserie' animation."
+      }
+    ]
+  },
+  "galt": {
+    "items": [
+      {
+        "anim": "chainsaw",
+        "label": "Chainsaw",
+        "story": "Preview: 'chainsaw' stand-in (final pick)."
+      },
+      {
+        "anim": "arcade",
+        "label": "Preview: arcade",
+        "story": "Stand-in for the 'arcade' animation."
+      }
+    ]
+  },
+  "ian": {
+    "items": [
+      {
+        "anim": "grill",
+        "label": "Sizzling grill",
+        "story": "Preview: 'grill' stand-in (final pick)."
+      },
+      {
+        "anim": "neon-sign",
+        "label": "Preview: neon-sign",
+        "story": "Stand-in for the 'neon-sign' animation.",
+        "params": {
+          "text": "GO NATIVES",
+          "color": "#4fd1ff"
+        }
+      }
+    ]
+  }
+}

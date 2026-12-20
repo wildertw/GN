@@ -323,12 +323,12 @@
   var probes = {};
   // Resolves to { src, aspect, real } for an image path: the PNG when it
   // loads, otherwise the matching placeholder.
-  function resolveImage(path, awardId) {
-    var key = path + '|' + (awardId || '');
+  function resolveImage(path, awardId, fallbackSvg) {
+    var key = path + '|' + (awardId || '') + '|' + (fallbackSvg ? fallbackSvg.length : '');
     if (!probes[key]) {
       probes[key] = new Promise(function (resolve) {
         var fallback = function () {
-          var svg = awardId === 'cabinet' ? PLACEHOLDERS.cabinet : placeholderFor(path, awardId);
+          var svg = fallbackSvg || (awardId === 'cabinet' ? PLACEHOLDERS.cabinet : placeholderFor(path, awardId));
           resolve({ src: svgUri(svg), aspect: svgAspect(svg), real: false });
         };
         if (!path) return fallback();
@@ -491,6 +491,468 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Framed jerseys ("kind": "jersey"), drawn here as inline SVG: back view so
+  // the name and number read, inside a shadow-box frame.
+  // ---------------------------------------------------------------------------
+  var uidSeq = 0;
+  function hexOk(c, d) { return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(c || '')) ? c : d; }
+  function shade(hex, amt) {             // amt -1 (black) .. 1 (white)
+    var h = hex.replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (x) { return x + x; }).join('');
+    var n = parseInt(h, 16);
+    return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(function (v) {
+      v = Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt);
+      return ('0' + v.toString(16)).slice(-2);
+    }).join('');
+  }
+  // A <text> that never runs past maxW: shrinks, then squeezes.
+  function fitText(text, x, y, maxW, size, minSize, fill, extra) {
+    var len = Math.max(1, text.length), ls = size * 0.04;
+    var est = function (s) { return len * s * 0.58 + (len - 1) * s * 0.04; };
+    if (est(size) > maxW) size = Math.max(minSize, maxW / (len * 0.58 + (len - 1) * 0.04));
+    ls = size * 0.04;
+    var squeeze = est(size) > maxW ? ' textLength="' + maxW + '" lengthAdjust="spacingAndGlyphs"' : '';
+    return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Oswald,Impact,\'Arial Narrow\',sans-serif" font-weight="700" font-size="' +
+      size.toFixed(1) + '" letter-spacing="' + ls.toFixed(1) + '" fill="' + fill + '" stroke="#1b1208" stroke-width="' + (size * 0.09).toFixed(1) +
+      '" stroke-linejoin="round" paint-order="stroke"' + squeeze + (extra || '') + '>' + esc(text) + '</text>';
+  }
+
+  // Jersey shapes in a 240 x 320 box (back view).
+  var JERSEY = {
+    football: {
+      body: 'M70 8 Q120 20 170 8 L212 26 L236 92 L204 104 L196 80 L196 300 Q120 310 44 300 L44 80 L36 104 L4 92 L28 26 Z',
+      trim: function (c) {
+        return '<path d="M70 8 Q120 20 170 8" fill="none" stroke="' + c + '" stroke-width="7"/>' +
+          // sleeve caps and two shoulder stripes on each sleeve
+          '<polygon points="4,92 36,104 40,93 8,80" fill="' + c + '"/><polygon points="236,92 204,104 200,93 232,80" fill="' + c + '"/>' +
+          '<path d="M10 66 L44 79 M14 55 L44 66 M230 66 L196 79 M226 55 L196 66" stroke="' + c + '" stroke-width="5"/>';
+      },
+      name: { y: 66, w: 132, size: 26 }, num: { y: 214, w: 140, size: 118 }
+    },
+    basketball: {
+      body: 'M80 6 L98 6 Q120 26 142 6 L160 6 Q166 62 204 86 L204 302 Q120 312 36 302 L36 86 Q74 62 80 6 Z',
+      trim: function (c) {
+        return '<path d="M98 6 Q120 26 142 6 M160 6 Q166 62 204 86 M80 6 Q74 62 36 86" fill="none" stroke="' + c + '" stroke-width="10"/>';
+      },
+      name: { y: 108, w: 140, size: 24 }, num: { y: 238, w: 140, size: 108 }
+    },
+    baseball: {
+      body: 'M72 10 Q120 22 168 10 L210 30 L234 100 L204 110 L196 92 L196 300 Q120 308 44 300 L44 92 L36 110 L6 100 L30 30 Z',
+      trim: function (c) {
+        // piping on the collar, the raglan seams and the sleeve ends
+        return '<path d="M72 10 Q120 22 168 10" fill="none" stroke="' + c + '" stroke-width="5"/>' +
+          '<path d="M72 10 L44 92 M168 10 L196 92 M6 100 L36 110 M234 100 L204 110" fill="none" stroke="' + c + '" stroke-width="4"/>' +
+          '<path d="M44 300 Q120 308 196 300" fill="none" stroke="' + c + '" stroke-width="4"/>';
+      },
+      name: { y: 76, w: 128, size: 24 }, num: { y: 206, w: 136, size: 104 }
+    }
+  };
+
+  function jerseySvg(j, uid) {
+    var sport = JERSEY[j.sport] ? j.sport : 'football';
+    var T = JERSEY[sport];
+    var p = hexOk(j.primary, '#005A2B'), s = hexOk(j.secondary, '#EDEDEE');
+    var name = String(j.player || '').toUpperCase().slice(0, 28);
+    var num = String(j.number == null ? '' : j.number).slice(0, 3);
+    var id = 'gnj' + uid;
+    return '<svg class="gntc-svg" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><clipPath id="' + id + 'c"><path d="' + T.body + '"/></clipPath>' +
+      '<linearGradient id="' + id + 's" x1="0" x2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>' +
+      '<linearGradient id="' + id + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + shade(p, -0.35) + '"/><stop offset="1" stop-color="' + shade(p, -0.6) + '"/></linearGradient></defs>' +
+      // shadow-box frame and backing in the team's main color
+      '<rect x="4" y="4" width="292" height="392" rx="10" fill="#2a1a0e" stroke="#1b1208" stroke-width="8"/>' +
+      '<rect x="16" y="16" width="268" height="368" fill="#4a2c17" stroke="#1b1208" stroke-width="3"/>' +
+      '<rect x="26" y="26" width="248" height="348" fill="url(#' + id + 'b)"/>' +
+      '<rect x="26" y="26" width="248" height="348" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="10"/>' +
+      '<g transform="translate(30 44)">' +
+        '<path d="' + T.body + '" fill="#000" opacity=".3" transform="translate(5 7)"/>' +
+        '<path d="' + T.body + '" fill="' + p + '"/>' +
+        '<g clip-path="url(#' + id + 'c)">' + T.trim(s) +
+          '<path d="M118 20 C98 120 112 210 92 320 L112 320 C130 210 116 120 138 20 Z" fill="#fff" opacity=".13"/>' +
+          '<rect x="0" y="0" width="240" height="320" fill="url(#' + id + 's)"/>' +
+        '</g>' +
+        '<path d="' + T.body + '" fill="none" stroke="#1b1208" stroke-width="6" stroke-linejoin="round"/>' +
+        (name ? fitText(name, 120, T.name.y, T.name.w, T.name.size, 15, s) : '') +
+        (num ? fitText(num, 120, T.num.y, T.num.w, T.num.size, 60, s) : '') +
+        (j.signed ? '<path d="M58 262 c8 -18 16 6 24 -6 s10 -16 18 0 s8 10 20 -8 c6 -8 10 4 16 2 s14 -10 30 -4" fill="none" stroke="#1b1208" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>' : '') +
+      '</g>' +
+      // glass glare
+      '<polygon points="26,26 130,26 26,190" fill="#fff" opacity=".10"/><polygon points="150,26 172,26 26,250 26,216" fill="#fff" opacity=".07"/>' +
+      '</svg>';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Animated items ("anim": "<type>"). Each type has a stand-in drawing (used
+  // until its base PNG exists) and an animated layer drawn over the image's
+  // "screen" rectangle, in % of the image. CSS animation only; paused when the
+  // cabinet is off screen or the tab is hidden; a still frame when the device
+  // asks for reduced motion.
+  // ---------------------------------------------------------------------------
+  function tvSvg(w, h, extra) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '">' +
+      '<rect x="40" y="148" width="14" height="14" fill="#1b1208"/><rect x="146" y="148" width="14" height="14" fill="#1b1208"/>' +
+      '<rect x="8" y="8" width="184" height="144" rx="16" fill="#8a8f98" ' + OL + '/>' +
+      '<rect x="22" y="22" width="124" height="104" rx="16" fill="#1b1208"/>' +
+      '<circle cx="170" cy="46" r="9" fill="#555b63" stroke="#1b1208" stroke-width="4"/><circle cx="170" cy="76" r="9" fill="#555b63" stroke="#1b1208" stroke-width="4"/>' +
+      '<rect x="160" y="100" width="20" height="5" fill="#1b1208"/><rect x="160" y="110" width="20" height="5" fill="#1b1208"/>' +
+      (extra || '') + '</svg>';
+  }
+  var ANIMS = {
+    'crt-game': { w: 18, svg: tvSvg(200, 165), screen: { left: 14, top: 17, width: 56, height: 53.3 } },
+    'n64-tv': {
+      w: 18,
+      svg: tvSvg(200, 205, '<rect x="52" y="166" width="96" height="32" rx="6" fill="#4a4f57" ' + OL + '/><rect x="80" y="170" width="40" height="8" rx="2" fill="#1b1208"/>' +
+        '<circle cx="64" cy="186" r="4" fill="#c0392b"/>'),
+      screen: { left: 14, top: 13.7, width: 56, height: 42.9 }
+    },
+    computer: {
+      w: 18,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
+        '<rect x="70" y="138" width="60" height="22" fill="#cfc6a8" ' + OL + '/>' +
+        '<rect x="18" y="8" width="164" height="134" rx="10" fill="#e3dbbf" ' + OL + '/>' +
+        '<rect x="32" y="20" width="136" height="102" rx="8" fill="#1b1208"/>' +
+        '<rect x="150" y="128" width="16" height="6" fill="#4caf50"/>' +
+        '<rect x="14" y="164" width="172" height="28" rx="5" fill="#d8cfb2" ' + OL + '/>' +
+        '<path d="M26 174 H174 M26 182 H174" stroke="#9e957a" stroke-width="3"/></svg>',
+      screen: { left: 19, top: 12.5, width: 62, height: 46 }
+    },
+    'dvd-bounce': {
+      w: 22,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 175">' +
+        '<rect x="96" y="132" width="28" height="14" fill="#1b1208"/>' +
+        '<rect x="6" y="6" width="208" height="128" rx="8" fill="#2c2f35" ' + OL + '/>' +
+        '<rect x="16" y="16" width="188" height="108" fill="#05070a"/>' +
+        '<rect x="56" y="146" width="108" height="22" rx="4" fill="#3d4148" ' + OL + '/><rect x="70" y="154" width="50" height="5" fill="#1b1208"/>' +
+        '<circle cx="146" cy="157" r="3" fill="#4caf50"/></svg>',
+      screen: { left: 7.3, top: 9.1, width: 85.4, height: 61.7 }
+    },
+    'lava-lamp': {
+      w: 7,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 220">' +
+        '<path d="M30 6 H50 L58 40 H22 Z" fill="#b0b6bf" ' + OL + '/>' +
+        '<path d="M22 40 H58 Q70 110 60 170 H20 Q10 110 22 40 Z" fill="#2b0f45" ' + OL + '/>' +
+        '<path d="M20 170 H60 L72 214 H8 Z" fill="#b0b6bf" ' + OL + '/></svg>',
+      screen: { left: 20, top: 19, width: 60, height: 57.5 }
+    },
+    'record-player': {
+      w: 18,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 190">' +
+        '<rect x="6" y="6" width="208" height="178" rx="10" fill="#7a4823" ' + OL + '/>' +
+        '<circle cx="92" cy="95" r="76" fill="#3a3f45" stroke="#1b1208" stroke-width="5"/>' +
+        '<circle cx="186" cy="34" r="12" fill="#b0b6bf" stroke="#1b1208" stroke-width="4"/>' +
+        '<path d="M186 34 L182 120 L150 146" fill="none" stroke="#1b1208" stroke-width="9" stroke-linecap="round"/>' +
+        '<path d="M186 34 L182 120 L150 146" fill="none" stroke="#d3d8df" stroke-width="4" stroke-linecap="round"/>' +
+        '<rect x="160" y="160" width="40" height="10" rx="3" fill="#1b1208"/></svg>',
+      screen: { left: 9.5, top: 13.2, width: 64.5, height: 74.7 }
+    },
+    boombox: {
+      w: 22,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">' +
+        '<path d="M60 34 V14 H180 V34" fill="none" stroke="#1b1208" stroke-width="10"/><path d="M60 34 V14 H180 V34" fill="none" stroke="#8a8f98" stroke-width="4"/>' +
+        '<rect x="6" y="32" width="228" height="112" rx="12" fill="#8a8f98" ' + OL + '/>' +
+        '<circle cx="60" cy="94" r="38" fill="#2c2f35" stroke="#1b1208" stroke-width="5"/><circle cx="180" cy="94" r="38" fill="#2c2f35" stroke="#1b1208" stroke-width="5"/>' +
+        '<rect x="100" y="70" width="40" height="34" rx="3" fill="#1b1208"/><circle cx="111" cy="87" r="6" fill="#8a8f98"/><circle cx="129" cy="87" r="6" fill="#8a8f98"/>' +
+        '<rect x="96" y="44" width="48" height="12" rx="2" fill="#9fd3e8" stroke="#1b1208" stroke-width="3"/></svg>',
+      screen: { left: 7.5, top: 37.3, width: 85, height: 51.3 }
+    },
+    'xmas-lights': {
+      w: 40, place: 'hang',
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60">' +
+        '<path d="M4 8 Q120 60 236 8" fill="none" stroke="#1b4d2b" stroke-width="4"/></svg>',
+      screen: { left: 0, top: 0, width: 100, height: 100 }
+    },
+    ouija: {
+      w: 20,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150">' +
+        '<rect x="6" y="6" width="208" height="138" rx="14" fill="#d9b77a" ' + OL + '/>' +
+        '<path d="M34 70 Q110 22 186 70" fill="none" stroke="#5a3a14" stroke-width="3" stroke-dasharray="7 6"/>' +
+        '<path d="M44 98 Q110 62 176 98" fill="none" stroke="#5a3a14" stroke-width="3" stroke-dasharray="7 6"/>' +
+        '<text x="30" y="34" font-family="Georgia,serif" font-size="16" font-weight="700" fill="#5a3a14">YES</text>' +
+        '<text x="160" y="34" font-family="Georgia,serif" font-size="16" font-weight="700" fill="#5a3a14">NO</text>' +
+        '<text x="110" y="132" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#5a3a14">GOOD BYE</text></svg>',
+      screen: { left: 3, top: 4, width: 94, height: 92 }
+    },
+    rotisserie: {
+      w: 18,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160">' +
+        '<rect x="6" y="6" width="188" height="140" rx="10" fill="#c9ced6" ' + OL + '/>' +
+        '<rect x="26" y="26" width="148" height="96" rx="6" fill="#3a1a08" stroke="#1b1208" stroke-width="5"/>' +
+        '<circle cx="40" cy="134" r="5" fill="#1b1208"/><circle cx="160" cy="134" r="5" fill="#1b1208"/><rect x="80" y="130" width="40" height="8" rx="2" fill="#555b63"/></svg>',
+      screen: { left: 14.5, top: 18, width: 71, height: 57.5 }
+    },
+    arcade: {
+      w: 13, rows: 2,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 260">' +
+        '<path d="M14 6 H126 V250 H14 Z" fill="#1d1160" ' + OL + '/>' +
+        '<rect x="14" y="6" width="112" height="36" fill="#F2C14E" stroke="#1b1208" stroke-width="5"/>' +
+        '<rect x="22" y="56" width="96" height="84" rx="6" fill="#1b1208"/>' +
+        '<path d="M14 148 H126 L134 178 H6 Z" fill="#2b1d80" ' + OL + '/>' +
+        '<circle cx="44" cy="164" r="7" fill="#c0392b" stroke="#1b1208" stroke-width="3"/><circle cx="84" cy="162" r="5" fill="#F2C14E"/><circle cx="100" cy="162" r="5" fill="#4caf50"/>' +
+        '<rect x="56" y="196" width="28" height="20" rx="2" fill="#1b1208"/><rect x="66" y="200" width="8" height="12" fill="#c0392b"/></svg>',
+      screen: { left: 18.5, top: 23, width: 63, height: 30.5 }
+    },
+    'neon-sign': {
+      w: 22,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 110">' +
+        '<path d="M60 4 L40 20 M160 4 L180 20" stroke="#1b1208" stroke-width="3"/>' +
+        '<rect x="6" y="18" width="208" height="86" rx="12" fill="#12161c" ' + OL + '/></svg>',
+      screen: { left: 6, top: 18, width: 88, height: 74 }
+    },
+    laptop: {
+      w: 18,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150">' +
+        '<rect x="38" y="6" width="144" height="98" rx="8" fill="#3d4148" ' + OL + '/>' +
+        '<rect x="48" y="15" width="124" height="80" rx="3" fill="#0b1220"/>' +
+        '<path d="M30 104 H190 L216 140 H4 Z" fill="#8a8f98" ' + OL + '/>' +
+        '<path d="M48 114 H172 M42 122 H178" stroke="#5a5f67" stroke-width="4"/><rect x="90" y="128" width="40" height="6" rx="2" fill="#5a5f67"/></svg>',
+      screen: { left: 21.8, top: 10, width: 56.4, height: 53.3 }
+    },
+    'tv-infomercial': { w: 18, svg: tvSvg(200, 165), screen: { left: 14, top: 17, width: 56, height: 53.3 } },
+    chainsaw: {
+      w: 24,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 110">' +
+        '<rect x="108" y="40" width="148" height="30" rx="15" fill="#b0b6bf" ' + OL + '/>' +
+        '<path d="M44 30 Q44 6 72 6 H98 Q114 6 114 24" fill="none" stroke="#1b1208" stroke-width="14" stroke-linecap="round"/>' +
+        '<path d="M44 30 Q44 6 72 6 H98 Q114 6 114 24" fill="none" stroke="#2c2f35" stroke-width="7" stroke-linecap="round"/>' +
+        '<rect x="30" y="26" width="92" height="64" rx="14" fill="#e67e22" ' + OL + '/>' +
+        '<rect x="4" y="54" width="34" height="20" rx="6" fill="#2c2f35" ' + OL + '/>' +
+        '<rect x="54" y="40" width="40" height="10" rx="3" fill="#1b1208"/><rect x="54" y="58" width="40" height="6" rx="3" fill="#1b1208"/>' +
+        '<rect x="30" y="30" width="10" height="8" fill="#555b63" stroke="#1b1208" stroke-width="3"/></svg>',
+      // the bar; the chain runs around it and the exhaust puffs out of the body
+      screen: { left: 40.8, top: 34.5, width: 58.5, height: 31 }
+    },
+    grill: {
+      w: 12,
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 200">' +
+        '<path d="M64 150 L42 196 M116 150 L138 196 M90 160 V196" stroke="#1b1208" stroke-width="7" stroke-linecap="round"/>' +
+        '<path d="M20 102 H160 Q160 162 90 164 Q20 162 20 102 Z" fill="#2c2f35" ' + OL + '/>' +
+        '<path d="M34 118 Q90 132 146 118" fill="none" stroke="#555b63" stroke-width="4"/>' +
+        '<rect x="56" y="88" width="30" height="12" rx="5" fill="#7a3f17" stroke="#1b1208" stroke-width="3"/>' +
+        '<rect x="96" y="88" width="30" height="12" rx="5" fill="#7a3f17" stroke="#1b1208" stroke-width="3"/>' +
+        '<path d="M14 101 H166" stroke="#1b1208" stroke-width="9" stroke-linecap="round"/><path d="M16 101 H164" stroke="#8a8f98" stroke-width="4"/></svg>',
+      // the air above the grate: smoke rises here, and the grate glows along its bottom edge
+      screen: { left: 8, top: 0, width: 84, height: 52 }
+    },
+    custom: { w: 14, svg: null, screen: { left: 0, top: 0, width: 100, height: 100 } }
+  };
+
+  function animInner(it) {
+    var P = it.params || {}, i;
+    switch (it.anim) {
+      case 'crt-game':
+        var c = hexOk(P.color, '#7CFC9A');
+        return '<div class="ga-pong" style="color:' + c + '"><i class="ga-pad ga-l"></i><i class="ga-pad ga-r"></i><i class="ga-ball"></i><i class="ga-net"></i></div><i class="ga-scan"></i>';
+      case 'n64-tv':
+        return '<div class="ga-road"><i class="ga-stripes"></i><i class="ga-kart"></i></div><i class="ga-scan"></i>';
+      case 'computer':
+        var cube = '';
+        ['cf', 'cb', 'cl', 'cr', 'ct', 'cu'].forEach(function (f) { cube += '<i class="ga-face ga-' + f + '"></i>'; });
+        return '<div class="ga-cubebox"><div class="ga-cube" style="color:' + hexOk(P.color, '#4fd1ff') + '">' + cube + '</div></div><i class="ga-scan"></i>';
+      case 'dvd-bounce':
+        var t = esc(String(P.text || 'DVD').slice(0, 8));
+        return '<div class="ga-dvd"><svg viewBox="0 0 100 56"><text x="50" y="30" text-anchor="middle" font-family="Oswald,Impact,sans-serif" font-weight="700" font-style="italic" font-size="30" fill="currentColor">' + t +
+          '</text><ellipse cx="50" cy="44" rx="40" ry="8" fill="currentColor"/><text x="50" y="47" text-anchor="middle" font-family="Oswald,sans-serif" font-size="8" font-weight="700" fill="#05070a">VIDEO</text></svg></div>';
+      case 'lava-lamp':
+        // params.colors: [liquid, blobs]; params.glass / params.blob still work
+        var lc = Array.isArray(P.colors) ? P.colors : [];
+        var liquid = hexOk(lc[0] || P.glass, '#6b2fa0');
+        var blob = hexOk(lc[1] || P.blob, '#ff7a2f');
+        return '<div class="ga-lava" style="background:linear-gradient(180deg,' + shade(liquid, -0.2) + ',' + liquid + ')">' +
+          '<i class="ga-blob ga-b1" style="background:' + blob + '"></i><i class="ga-blob ga-b2" style="background:' + blob + '"></i><i class="ga-blob ga-b3" style="background:' + blob + '"></i></div>';
+      case 'record-player':
+        return '<div class="ga-vinyl"><i style="background:' + hexOk(P.color, '#c0392b') + '"></i></div>';
+      case 'boombox':
+        return '<i class="ga-cone ga-c1"></i><i class="ga-cone ga-c2"></i>';
+      case 'xmas-lights':
+        var cols = Array.isArray(P.colors) && P.colors.length ? P.colors : ['#ff3b3b', '#ffd33b', '#3bff6e', '#3bb4ff', '#ff5ce1'];
+        var n = Math.max(4, Math.min(14, parseInt(P.count, 10) || 9)), out = '';
+        for (i = 0; i < n; i++) {
+          var x = 4 + i * (92 / (n - 1));
+          var y = 10 + Math.sin(Math.PI * x / 100) * 52;
+          out += '<i class="ga-bulb" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;background:' + hexOk(cols[i % cols.length], '#ffd33b') +
+            ';animation-delay:' + (-(i * 0.37) % 2.2).toFixed(2) + 's"></i>';
+        }
+        return out;
+      case 'ouija':
+        return '<i class="ga-planchette"></i>';
+      case 'rotisserie':
+        return '<div class="ga-oven"><i class="ga-spit"></i><i class="ga-chicken"></i></div>';
+      case 'arcade':
+        return '<div class="ga-stars"></div><i class="ga-ship"></i><span class="ga-coin">INSERT COIN</span><i class="ga-scan"></i>';
+      case 'laptop':
+        var lines = '', widths = [62, 40, 78, 30, 55, 70, 24, 48, 66, 36];
+        for (i = 0; i < 20; i++) lines += '<i style="width:' + widths[i % 10] + '%;margin-left:' + (i % 3 === 1 ? 10 : i % 3 === 2 ? 20 : 0) + '%"></i>';
+        return '<div class="ga-code" style="color:' + hexOk(P.color, '#7CFC9A') + '">' + lines + '</div><i class="ga-cursor"></i>';
+      case 'tv-infomercial':
+        return '<div class="ga-gym"><svg class="ga-fig" viewBox="0 0 40 60"><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round">' +
+          '<circle cx="20" cy="9" r="5" fill="#fff"/><path d="M20 15 V36 M20 36 L12 56 M20 36 L28 56"/>' +
+          '<path class="ga-arm ga-arm-l" d="M20 20 L8 30"/><path class="ga-arm ga-arm-r" d="M20 20 L32 30"/></g></svg>' +
+          '<span class="ga-callnow">' + esc(String(P.text || 'CALL NOW!').slice(0, 14)) + '</span>' +
+          '<div class="ga-ticker"><span>' + esc(String(P.ticker || '1-800-GET-FIT · 3 EASY PAYMENTS · ORDER TODAY ·').slice(0, 60)) + '</span></div></div><i class="ga-scan"></i>';
+      case 'chainsaw':
+        return '<svg class="ga-chain" viewBox="0 0 100 30" preserveAspectRatio="none"><rect x="4" y="6" width="92" height="18" rx="9" fill="none" stroke="#3d4148" stroke-width="4.5" stroke-dasharray="3.5 2.5"/></svg>' +
+          '<i class="ga-puff"></i><i class="ga-puff ga-puff2"></i>';
+      case 'grill':
+        return '<i class="ga-smoke ga-s1"></i><i class="ga-smoke ga-s2"></i><i class="ga-smoke ga-s3"></i><i class="ga-sizzle"></i>';
+      case 'neon-sign':
+        if (P.shape === 'hotdog') {
+          var bun = hexOk(P.color, '#ffb347'), dog = hexOk(P.color2, '#ff4f6d'), mus = hexOk(P.color3, '#ffe14f');
+          return '<svg class="ga-hotdog" viewBox="0 0 120 60" fill="none" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 1.2cqh ' + bun + ') drop-shadow(0 0 4cqh ' + dog + ')">' +
+            '<path d="M10 30 C8 50 112 50 110 30" stroke="' + bun + '" stroke-width="4"/>' +
+            '<path d="M14 27 C14 12 106 12 106 27 C106 38 14 38 14 27 Z" stroke="' + dog + '" stroke-width="4"/>' +
+            '<path class="ga-mustard" d="M26 25 q6 -7 12 0 t12 0 t12 0 t12 0 t12 0 t10 0" stroke="' + mus + '" stroke-width="3"/></svg>';
+        }
+        var nc = hexOk(P.color, '#ff4fd8');
+        return '<span class="ga-neon" style="color:' + nc + ';text-shadow:0 0 .6cqh ' + nc + ',0 0 3cqh ' + nc + ',0 0 7cqh ' + nc + '">' + esc(String(P.text || 'OPEN').slice(0, 14)) + '</span>';
+      case 'custom':
+        var frames = Math.max(2, parseInt(it.frames, 10) || 2), fps = Math.max(1, Math.min(30, num(it.fps) || 8));
+        return '<i class="ga-sprite" style="background-image:url(\'' + esc(it.img) + '\');background-size:' + frames * 100 + '% 100%;animation-duration:' +
+          (frames / fps).toFixed(2) + 's;animation-timing-function:steps(' + frames + ',jump-none)"></i>';
+    }
+    return '';
+  }
+
+  var ANIM_CSS = [
+    '.gntc-anim{position:absolute;overflow:hidden;pointer-events:none;container-type:size}',
+    '.gntc-anim i,.gntc-anim span,.gntc-anim div{position:absolute;display:block}',
+    // paused unless the cabinet is on screen; frozen when the tab is hidden or a pop-up covers the room
+    '.gntc-anim,.gntc-anim *{animation-play-state:paused}',
+    '.gntc-live .gntc-anim,.gntc-live .gntc-anim *{animation-play-state:running}',
+    'html.gntc-tab-hidden .gntc-anim,html.gntc-tab-hidden .gntc-anim *,html.gntc-modal-open .gntc-mini .gntc-anim,html.gntc-modal-open .gntc-mini .gntc-anim *{animation-play-state:paused!important}',
+    'html.gntc-reduce-motion .gntc-anim,html.gntc-reduce-motion .gntc-anim *{animation:none!important}',
+    '.ga-scan{inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);animation:gaFlick 3s steps(2) infinite}',
+    '@keyframes gaFlick{0%,92%{opacity:1}96%{opacity:.75}}',
+    // crt-game: a little pong loop
+    '.ga-pong{inset:0;background:#06140a}',
+    '.ga-pad{width:4%;height:24%;background:currentColor;top:30%}.ga-l{left:6%;animation:gaPadL 1.1s linear infinite alternate}.ga-r{right:6%;animation:gaPadR 1.3s ease-in-out infinite alternate}',
+    '.ga-ball{width:5%;aspect-ratio:1;background:currentColor;left:12%;top:20%;animation:gaBx 1.6s linear infinite alternate,gaBy 1.1s linear infinite alternate}',
+    '.ga-net{left:49.5%;top:0;bottom:0;width:1%;background:repeating-linear-gradient(currentColor 0 6%,transparent 6% 12%);opacity:.5}',
+    '@keyframes gaPadL{from{top:4%}to{top:72%}}@keyframes gaPadR{from{top:62%}to{top:10%}}',
+    '@keyframes gaBx{from{left:10%}to{left:85%}}@keyframes gaBy{from{top:4%}to{top:88%}}',
+    // n64-tv: a road scrolling toward the viewer
+    '.ga-road{inset:0;background:linear-gradient(#7ec8ff 0 40%,#3fa34d 40%)}',
+    '.ga-stripes{left:0;right:0;top:40%;bottom:0;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);background:repeating-linear-gradient(180deg,#555 0 10%,#777 10% 20%);background-size:100% 200%;animation:gaRoad .6s linear infinite}',
+    '@keyframes gaRoad{from{background-position:0 0}to{background-position:0 40%}}',
+    '.ga-kart{width:16%;height:16%;left:42%;bottom:8%;background:#e74c3c;border-radius:30% 30% 15% 15%;box-shadow:inset 0 -.8cqh 0 #1b1208;animation:gaKart 1.8s ease-in-out infinite alternate}',
+    '@keyframes gaKart{from{left:30%}to{left:54%}}',
+    // computer: spinning wireframe cube
+    '.ga-cubebox{inset:0;background:#001b33;perspective:120cqmin}',
+    '.ga-cube{left:50%;top:50%;width:40cqmin;height:40cqmin;margin:-20cqmin 0 0 -20cqmin;transform-style:preserve-3d;animation:gaSpin 6s linear infinite}',
+    '.ga-face{inset:0;border:1.2cqmin solid currentColor;background:rgba(79,209,255,.08)}',
+    '.ga-cf{transform:translateZ(20cqmin)}.ga-cb{transform:rotateY(180deg) translateZ(20cqmin)}.ga-cl{transform:rotateY(-90deg) translateZ(20cqmin)}',
+    '.ga-cr{transform:rotateY(90deg) translateZ(20cqmin)}.ga-ct{transform:rotateX(90deg) translateZ(20cqmin)}.ga-cu{transform:rotateX(-90deg) translateZ(20cqmin)}',
+    '@keyframes gaSpin{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}',
+    // dvd-bounce: the logo changes color each time it hits a wall (x every 3s, y every 2s)
+    '.ga-dvd{width:30%;height:26%;left:8%;top:10%;color:#ff4fd8;animation:gaDx 3s linear infinite alternate,gaDy 2s linear infinite alternate,gaDc 6s step-end infinite}',
+    '.ga-dvd svg{width:100%;height:100%;display:block}',
+    '@keyframes gaDx{from{left:0}to{left:70%}}@keyframes gaDy{from{top:0}to{top:74%}}',
+    '@keyframes gaDc{0%{color:#ff4fd8}33.333%{color:#4fd1ff}50%{color:#F2C14E}66.667%{color:#7CFC9A}100%{color:#ff4fd8}}',
+    // lava-lamp
+    '.ga-lava{inset:0;border-radius:40% 40% 30% 30%/18% 18% 10% 10%}',
+    '.ga-blob{border-radius:50%;filter:blur(.6cqw)}',
+    '.ga-b1{width:46%;height:16%;left:22%;top:70%;animation:gaLava 9s ease-in-out infinite alternate}',
+    '.ga-b2{width:34%;height:12%;left:44%;top:40%;animation:gaLava 12s ease-in-out -4s infinite alternate-reverse}',
+    '.ga-b3{width:60%;height:12%;left:20%;bottom:0;border-radius:50% 50% 0 0}',
+    '@keyframes gaLava{0%{top:76%;transform:scale(1,1)}50%{transform:scale(.8,1.25)}100%{top:6%;transform:scale(1.1,.9)}}',
+    // record-player
+    '.ga-vinyl{inset:4%;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 1.2%,#2a2a2a 1.2% 2.4%);box-shadow:0 0 0 .6cqw #000;animation:gaRot 1.8s linear infinite}',
+    '.ga-vinyl i{left:35%;top:35%;width:30%;height:30%;border-radius:50%;box-shadow:inset 1.8cqw 0 0 rgba(255,255,255,.35)}',
+    '@keyframes gaRot{to{transform:rotate(360deg)}}',
+    // boombox: speakers pulse on the beat
+    '.ga-cone{width:34%;aspect-ratio:1;top:6%;border-radius:50%;background:radial-gradient(circle,#555b63 0 18%,#1b1208 19% 24%,#3d4148 25% 60%,#1b1208 61%);animation:gaBeat .5s ease-in-out infinite alternate}',
+    '.ga-c1{left:4.5%}.ga-c2{right:4.5%;animation-delay:-.25s}',
+    '@keyframes gaBeat{from{transform:scale(.94)}to{transform:scale(1.06)}}',
+    // xmas-lights
+    '.ga-bulb{width:5%;height:22%;margin-left:-2.5%;border-radius:45% 45% 50% 50%;border:.3cqw solid #1b1208;animation:gaTwinkle 2.2s ease-in-out infinite}',
+    '@keyframes gaTwinkle{0%,100%{filter:brightness(1.25);box-shadow:0 0 2cqw currentColor}50%{filter:brightness(.55)}}',
+    // ouija: the planchette drifts between letters
+    '.ga-planchette{width:16%;height:30%;left:42%;top:34%;background:radial-gradient(circle at 50% 42%,rgba(0,0,0,0) 0 16%,#f3e6c8 17%);border:.5cqw solid #1b1208;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:gaDrift 11s ease-in-out infinite}',
+    '@keyframes gaDrift{0%{left:42%;top:34%}20%{left:14%;top:12%}40%{left:62%;top:30%}60%{left:72%;top:10%}80%{left:30%;top:46%}100%{left:42%;top:34%}}',
+    // rotisserie
+    '.ga-oven{inset:0;background:radial-gradient(ellipse at 50% 60%,#ff9a3c,#7a2a08);animation:gaGlow 2.4s ease-in-out infinite alternate}',
+    '.ga-spit{left:4%;right:4%;top:48%;height:3%;background:#c9ced6}',
+    '.ga-chicken{left:30%;top:24%;width:40%;height:52%;border-radius:50%;background:linear-gradient(90deg,#8a4a1c,#d9893a 45%,#8a4a1c);border:.5cqw solid #1b1208;animation:gaTurn 2.6s linear infinite}',
+    '@keyframes gaTurn{0%{transform:scaleY(1);filter:brightness(1)}50%{transform:scaleY(.72);filter:brightness(.82)}100%{transform:scaleY(1);filter:brightness(1)}}',
+    '@keyframes gaGlow{from{filter:brightness(.92)}to{filter:brightness(1.1)}}',
+    // arcade
+    '.ga-stars{inset:0;background:#05070a radial-gradient(circle,#fff 0 1px,transparent 1.5px) 0 0/22% 30%;animation:gaStars 2s linear infinite}',
+    '@keyframes gaStars{to{background-position:0 30%}}',
+    '.ga-ship{width:14%;height:16%;left:43%;bottom:22%;background:#4fd1ff;clip-path:polygon(50% 0,100% 100%,0 100%);animation:gaShip 2.4s ease-in-out infinite alternate}',
+    '@keyframes gaShip{from{left:14%}to{left:72%}}',
+    '.ga-coin{left:0;right:0;bottom:4%;text-align:center;font:700 11cqh/1 Oswald,sans-serif;color:#F2C14E;letter-spacing:.08em;animation:gaBlink 1.2s steps(2) infinite}',
+    '@keyframes gaBlink{50%{opacity:0}}',
+    // neon-sign flicker
+    '.ga-neon{inset:0;display:flex!important;align-items:center;justify-content:center;font:700 46cqh/1 \'Brush Script MT\',\'Segoe Script\',cursive;white-space:nowrap;animation:gaNeon 5s linear infinite}',
+    '@keyframes gaNeon{0%,18%,22%,25%,53%,57%,100%{opacity:1}20%,24%,55%{opacity:.35}}',
+    // laptop: code scrolling up, blinking cursor
+    '.ga-laptop{background:#0b1220}',
+    '.ga-code{left:7%;right:7%;top:0;animation:gaCode 7s linear infinite}',
+    '.gntc-anim .ga-code i{position:relative;height:4.5cqh;margin:3.5cqh 0;border-radius:1cqh;background:currentColor;opacity:.75}',
+    '@keyframes gaCode{from{transform:translateY(0)}to{transform:translateY(-50%)}}',
+    '.ga-cursor{width:3.5%;height:9%;right:9%;bottom:7%;background:#fff;animation:gaBlink 1s steps(2) infinite}',
+    // tv-infomercial: a figure doing reps, a flashing CALL NOW and a ticker
+    '.ga-gym{inset:0;background:linear-gradient(#ff7ac8,#ffb86b 70%,#5a3a8a 70%)}',
+    '.ga-fig{position:absolute;left:38%;top:6%;width:24%;height:66%;overflow:visible;animation:gaReps .9s ease-in-out infinite alternate;transform-origin:50% 100%}',
+    '.ga-arm{transform-box:view-box;animation:gaArms .9s ease-in-out infinite alternate}.ga-arm-l{transform-origin:20px 20px}.ga-arm-r{transform-origin:20px 20px;animation-name:gaArmsR}',
+    '@keyframes gaReps{from{transform:translateY(0) scaleY(1)}to{transform:translateY(8%) scaleY(.86)}}',
+    '@keyframes gaArms{from{transform:rotate(0)}to{transform:rotate(80deg)}}@keyframes gaArmsR{from{transform:rotate(0)}to{transform:rotate(-80deg)}}',
+    '.ga-callnow{left:8%;top:6%;padding:0 3%;font:700 13cqh/1.3 Oswald,sans-serif;color:#fff;background:#e0182d;transform:rotate(-6deg);animation:gaCall .8s steps(2) infinite}',
+    '@keyframes gaCall{50%{background:#F2C14E;color:#1b1208}}',
+    '.ga-ticker{left:0;right:0;bottom:0;height:20%;background:#1b1208;overflow:hidden}',
+    '.gntc-anim .ga-ticker span{left:0;top:10%;white-space:nowrap;font:700 12cqh/1.2 Oswald,sans-serif;color:#F2C14E;animation:gaTicker 9s linear infinite}',
+    '@keyframes gaTicker{from{transform:translateX(100cqw)}to{transform:translateX(-100%)}}',
+    // chainsaw: chain teeth run around the bar, the bar judders, exhaust puffs
+    '.ga-chainsaw{overflow:visible}',
+    '.ga-chain{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:gaJudder .14s steps(2) infinite}',
+    '.ga-chain rect{animation:gaTeeth .35s linear infinite}',
+    '@keyframes gaTeeth{to{stroke-dashoffset:-12}}@keyframes gaJudder{50%{transform:translate(.4%,-1.5%)}}',
+    '.ga-puff{left:-48%;top:-12%;width:10%;aspect-ratio:1;border-radius:50%;background:rgba(200,200,200,.75);opacity:0;animation:gaPuff 3.2s ease-out infinite}',
+    '.ga-puff2{animation-delay:-1.6s;left:-46%}',
+    '@keyframes gaPuff{0%,70%{opacity:0;transform:translate(0,0) scale(.4)}76%{opacity:.8}100%{opacity:0;transform:translate(-60%,-160%) scale(1.8)}}',
+    // grill: smoke wisps rise and drift, the grate flickers
+    '.ga-smoke{bottom:6%;width:26%;height:30%;border-radius:50%;background:radial-gradient(ellipse,rgba(225,225,225,.55),rgba(225,225,225,0) 70%);filter:blur(.5cqw);animation:gaSmoke 4.5s ease-in infinite}',
+    '.ga-s1{left:18%}.ga-s2{left:42%;animation-delay:-1.5s}.ga-s3{left:62%;animation-delay:-3s}',
+    '@keyframes gaSmoke{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.9}50%{transform:translate(12%,-90%) scale(1)}100%{transform:translate(-10%,-200%) scale(1.5);opacity:0}}',
+    '.ga-sizzle{left:6%;right:6%;bottom:0;height:9%;background:linear-gradient(rgba(255,140,40,0),rgba(255,120,30,.75));animation:gaSizzle .7s steps(3) infinite}',
+    '@keyframes gaSizzle{0%{opacity:.45}33%{opacity:.9}66%{opacity:.6}}',
+    // neon hot dog: the sign flickers and the mustard flashes
+    '.ga-hotdog{position:absolute;left:6%;top:8%;width:88%;height:84%;animation:gaNeon 5s linear infinite}',
+    '.ga-mustard{animation:gaBlink 1.1s steps(2) infinite}',
+    // custom sprite sheet
+    '.ga-sprite{inset:0;background-repeat:no-repeat;animation-name:gaSprite;animation-iteration-count:infinite}',
+    '@keyframes gaSprite{from{background-position:0 0}to{background-position:100% 0}}'
+  ].join('\n');
+
+  // One observer for every cabinet that holds an animated item: only those on
+  // screen animate (the Trophy Room shows ten at once).
+  var animIO = null;
+  function watchAnims(root) {
+    var stages = root.querySelectorAll('.gntc-stage.gntc-has-anim');
+    if (!stages.length) return;
+    if (!('IntersectionObserver' in window)) { stages.forEach(function (s) { s.classList.add('gntc-live'); }); return; }
+    animIO = animIO || new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle('gntc-live', e.isIntersecting); });
+    }, { threshold: 0.05 });
+    stages.forEach(function (s) { animIO.observe(s); });
+  }
+  function unwatchAnims(root) {
+    if (!animIO || !root) return;
+    root.querySelectorAll('.gntc-stage.gntc-has-anim').forEach(function (s) { animIO.unobserve(s); });
+  }
+  (function motionFlags() {
+    var html = document.documentElement;
+    var vis = function () { html.classList.toggle('gntc-tab-hidden', document.hidden); };
+    document.addEventListener('visibilitychange', vis);
+    vis();
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var rm = function () { html.classList.toggle('gntc-reduce-motion', mq.matches); };
+      if (mq.addEventListener) mq.addEventListener('change', rm); else if (mq.addListener) mq.addListener(rm);
+      rm();
+    }
+  })();
+
+  // ---------------------------------------------------------------------------
   // Building one cabinet: items, sizes, positions
   // ---------------------------------------------------------------------------
   // Each item ends up with:
@@ -518,13 +980,22 @@
         claimed[ck] = true;
         earned = autos.filter(function (a) { return a.auto + '|' + (a.auto === 'weeklyHigh' ? '' : a.year) === ck; })[0] || null;
       }
-      var place = normPlace(it.place || (award && award.place));
-      var rows = (it.rows || (award && award.rows)) === 2 ? 2 : 1;
+      var isJersey = it.kind === 'jersey';
+      var anim = it.anim && ANIMS[it.anim] ? it.anim : null;
+      if (it.anim && !anim) console.warn('Trophy case: unknown anim "' + it.anim + '" for ' + slug);
+      var A = anim ? ANIMS[anim] : null;
+      var place = normPlace(it.place || (award && award.place) || (A && A.place));
+      var rows = (it.rows || (award && award.rows) || (A && A.rows) || (isJersey ? 2 : 1)) === 2 ? 2 : 1;
+      var jName = isJersey ? [String(it.player || '').trim(), it.number != null && it.number !== '' ? '#' + it.number : ''].filter(Boolean).join(' ') : '';
       items.push({
+        jersey: isJersey ? it : null,
+        anim: anim, params: it.params || null, frames: it.frames, fps: it.fps,
+        screen: it.screen || null,
+        meta: isJersey ? [it.team, it.sport ? titleCase(String(it.sport)) + ' jersey' : 'Jersey'].filter(Boolean) : null,
         key: 'l' + i,
         awardId: award ? award.id : null,
-        img: it.custom || (award && award.img) || '',
-        name: it.label || (award && award.name) || 'Keepsake',
+        img: it.custom || it.img || (award && award.img) || '',
+        name: it.label || jName || (award && award.name) || 'Keepsake',
         year: year,
         count: autoType === 'weeklyHigh' ? (earned ? earned.count : it.count || null) : (it.count || null),
         story: it.story || (earned && earned.story) || '',
@@ -532,11 +1003,14 @@
         plate: !!(award && award.plate && year),
         place: rows === 2 ? 'front' : place, rows: rows,
         stack: Math.max(1, Math.min(12, parseInt(it.stack, 10) || 1)),
-        shelf: it.shelf, x: it.x, w: it.w || (award && award.defaultWidth) || 12, z: it.z,
+        shelf: it.shelf, x: it.x, w: it.w || (award && award.defaultWidth) || (isJersey ? 28 : A ? A.w : 12), z: it.z,
         handPlaced: typeof it.shelf === 'number' && typeof it.x === 'number',
         placed: false
       });
     });
+
+    var nAnim = items.filter(function (it) { return it.anim; }).length;
+    if (nAnim > 1) console.warn('Trophy case (' + slug + '): ' + nAnim + ' animated items; each cabinet should have one.');
 
     autos.forEach(function (a) {
       var ck = a.auto + '|' + (a.auto === 'weeklyHigh' ? '' : a.year);
@@ -771,6 +1245,7 @@
     '.gntc-item{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;border-radius:4px;transition:transform .15s ease,filter .15s ease;transform-origin:50% 100%}',
     '.gntc-item img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.45))}',
     '.gntc-item .gntc-copy{position:absolute;height:auto}',
+    '.gntc-item>.gntc-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.45))}',
     '.gntc-hang{transform-origin:50% 0}.gntc-hang img{object-position:50% 0}',
     '.gntc-back{filter:brightness(.8) saturate(.9)}',
     '.gntc-item:hover,.gntc-item.is-active{transform:translateY(-1.5%) scale(1.04);filter:brightness(1.08)}',
@@ -794,7 +1269,7 @@
     if (document.getElementById('gntc-css')) return;
     var st = document.createElement('style');
     st.id = 'gntc-css';
-    st.textContent = CSS;
+    st.textContent = CSS + '\n' + ANIM_CSS;
     document.head.appendChild(st);
   }
 
@@ -804,6 +1279,14 @@
       var files = r[0];
       var items = buildCabinet(slug, files);
       return Promise.all([resolveImage(CABINET_PNG, 'cabinet')].concat(items.map(function (it) {
+        if (it.jersey) return Promise.resolve({ src: '', aspect: 0.75, real: false });
+        if (it.anim === 'custom') {
+          return resolveImage(it.img, null).then(function (r) {
+            var f = Math.max(2, parseInt(it.frames, 10) || 2);
+            return r.real ? { src: r.src, aspect: r.aspect / f, real: true } : r;
+          });
+        }
+        if (it.anim) return resolveImage(it.img, null, ANIMS[it.anim].svg);
         return resolveImage(it.img, it.awardId);
       }))).then(function (imgs) {
         var cab = imgs[0];
@@ -822,7 +1305,8 @@
 
   function stageHtml(model, opts) {
     var L = model.layout, m = managerBySlug(model.slug);
-    var html = '<div class="gntc-stage' + (opts.mini ? ' gntc-mini' : '') + '" style="aspect-ratio:' + L.aspect + '">' +
+    var hasAnim = model.items.some(function (it) { return it.anim; });
+    var html = '<div class="gntc-stage' + (opts.mini ? ' gntc-mini' : '') + (hasAnim ? ' gntc-has-anim' : '') + '" style="aspect-ratio:' + L.aspect + '">' +
       '<img class="gntc-bg" src="' + esc(model.cabinet.src) + '" alt="" draggable="false">';
     if (L.namePlate && m) {
       var np = L.namePlate;
@@ -841,7 +1325,17 @@
       var cls = 'gntc-item' + (it.place !== 'front' ? ' gntc-' + it.place : '');
       html += '<' + tag + ' class="' + cls + '" data-key="' + esc(it.key) + '" style="' + style + '"' +
         (opts.mini ? ' aria-hidden="true"' : ' type="button" aria-label="' + esc(itemLabel(it)) + '"') + '>';
-      if (it.stackLayout) {
+      if (it.jersey) {
+        html += jerseySvg(it.jersey, ++uidSeq);
+      } else if (it.anim) {
+        var A = ANIMS[it.anim];
+        if (it.anim !== 'custom' || !img.real) html += '<img src="' + esc(img.src) + '" alt="" draggable="false" decoding="async">';
+        // The art's own screen rectangle when given; the stand-in's otherwise.
+        var sc = Object.assign({}, A.screen, img.real && it.screen ? it.screen : {});
+        if (it.anim !== 'custom' || img.real) {
+          html += '<div class="gntc-anim ga-' + it.anim + '" aria-hidden="true" style="left:' + sc.left + '%;top:' + sc.top + '%;width:' + sc.width + '%;height:' + sc.height + '%">' + animInner(it) + '</div>';
+        }
+      } else if (it.stackLayout) {
         it.stackLayout.copies.forEach(function (c) {
           html += '<img class="gntc-copy" src="' + esc(img.src) + '" alt="" draggable="false" loading="lazy" decoding="async" style="left:' +
             c.left.toFixed(2) + '%;bottom:' + c.bottom.toFixed(2) + '%;width:' + c.w.toFixed(2) + '%;height:' + c.h.toFixed(2) + '%">';
@@ -902,7 +1396,7 @@
       active = btn;
       btn.classList.add('is-active');
       btn.setAttribute('aria-describedby', 'gntc-card');
-      var meta = [];
+      var meta = (it.meta || []).slice();
       if (it.year) meta.push(it.year);
       if (it.count) meta.push(it.count + ' time' + (it.count === 1 ? '' : 's'));
       card.innerHTML =
@@ -1011,6 +1505,7 @@
 
     openState = { overlay: overlay, onKey: onKey, prevFocus: prevFocus, prev: prev };
     exitBtn.focus();
+    document.documentElement.classList.add('gntc-modal-open');
 
     var token = openState;
     prepare(m.slug).then(function (model) {
@@ -1022,6 +1517,7 @@
       bodyEl.innerHTML = '<div class="mx-auto" style="width:min(100%,calc((100dvh - 13rem) * ' + model.layout.aspect + '));min-width:min(100%,280px)">' +
         stageHtml(model, { mini: false }) + '</div>';
       wireCard(bodyEl.querySelector('.gntc-stage'), model);
+      watchAnims(bodyEl);
     }).catch(function (err) {
       console.error('Trophy case failed to open', err);
       var bodyEl = overlay.querySelector('.gntc-body');
@@ -1034,7 +1530,9 @@
     var s = openState;
     openState = null;
     document.removeEventListener('keydown', s.onKey, true);
+    unwatchAnims(s.overlay);
     s.overlay.remove();
+    document.documentElement.classList.remove('gntc-modal-open');
     var html = document.documentElement, body = document.body;
     html.style.overflow = s.prev.htmlOverflow;
     body.style.overflow = s.prev.bodyOverflow;
@@ -1064,6 +1562,7 @@
         return (b.c.champion || 0) - (a.c.champion || 0) || (b.c.runnerUp || 0) - (a.c.runnerUp || 0) ||
           (b.c.third || 0) - (a.c.third || 0) || a.m.name.localeCompare(b.m.name);
       });
+      unwatchAnims(containerEl);
       containerEl.querySelector('.gntc-room').innerHTML = rows.map(function (r) {
         var pal = palette(r.m) || { primary: '#005A2B', secondary: '#0B6836' };
         return '<button type="button" class="gntc-room-card group block w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-0 text-left transition-colors hover:border-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2C14E]" data-slug="' + esc(r.m.slug) + '" aria-label="Open ' + esc(r.m.name) + '\u2019s trophy case">' +
@@ -1076,6 +1575,7 @@
           '<div class="p-3">' + stageHtml(r.model, { mini: true }) + '</div>' +
         '</button>';
       }).join('');
+      watchAnims(containerEl);
       containerEl.querySelectorAll('.gntc-room-card').forEach(function (btn) {
         btn.addEventListener('click', function () { open(btn.getAttribute('data-slug')); });
       });
