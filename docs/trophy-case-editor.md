@@ -103,3 +103,25 @@ Each manager's Trophy Room card and pop-up now shows their finished locker image
 (cropped from `docs/design-handoff/mockups/<slug>.jpg`). Under the picture the pop-up lists what is inside, with years and counts from the data.
 The built, interactive cabinet is unchanged: add `?built=1` (the editor, `?v2=1` and `?cabinet=classic` also use it).
 To change one locker, replace its webp and, if the picture's shape changes, its `[width, height]` in `LOCKER_ART` in `js/trophy-case.js`.
+
+## Live motion on the locker pictures
+
+The Gemini locker pictures are still images, so `ART_LIVE` in `GN-site/js/trophy-case.js` lays the built cabinet's animations back over them:
+
+| Locker | Motion |
+|---|---|
+| Trey | laptop screen scrolls code |
+| Potter | DVD logo bounces on the TV |
+| Taylor | infomercial (figure, CALL NOW, ticker) |
+| Waivers | spinning cube on the iMac |
+| T Wood, Shain | lava lamps (colours match the painted lamps) |
+| Cody | record sheen and label spin |
+| Galt | chainsaw chain runs, exhaust puffs |
+| Hudson | neon hot dog glow flickers |
+| Ian | live fish tank (replaces the grill) |
+
+Each entry is `{ anim, box: [left, top, width, height], ... }` in pixels of the picture it was measured on (`base`), so a larger render of the same picture keeps working. `squash` flattens a circle into an ellipse, `clip` is a CSS clip-path for tapered shapes, `rot` rotates the box. Animations pause when off screen, when the tab is hidden, while a pop-up covers the room, and with reduced motion.
+
+**Fish tank.** `js/trophy-live.js` wraps the approved prototype (`docs/design-handoff/live/fish-tank-source.html`). The small tank in Ian's locker is a live canvas; tapping it opens the full tank with Feed, Bubble Burst, Add Fish, Tap Glass, Night Lamp and Sound. Esc goes back to the locker first, then closes it.
+
+**Ian's grill.** It is painted out of `ian.webp` by `tools/remove_ian_grill.py` (it rebuilds the wall and floor behind it). If you install a larger render of Ian's locker with `tools/install_lockers.py`, run that script on the new `ian.webp` afterwards. The grill item is also removed from `lockers.json` and `lockers.classic.json`.

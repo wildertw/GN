@@ -839,6 +839,16 @@
         }
         var nc = hexOk(P.color, '#ff4fd8');
         return '<span class="ga-neon" style="color:' + nc + ';text-shadow:0 0 .6cqh ' + nc + ',0 0 3cqh ' + nc + ',0 0 7cqh ' + nc + '">' + esc(String(P.text || 'OPEN').slice(0, 14)) + '</span>';
+      // The cases below are drawn over the finished locker pictures (ART_LIVE). They add motion to what is
+      // already painted instead of replacing it: a sheen on the record, a glow on the neon sign.
+      case 'record-art':
+        return '<i class="ga-sheen"></i><i class="ga-reclabel"></i><i class="ga-spindle"></i>';
+      case 'neon-art':
+        return '<i class="ga-neonglow"></i>';
+      case 'chainsaw-art':
+        return '<svg class="ga-chain" viewBox="0 0 100 30" preserveAspectRatio="none"><rect x="3" y="4" width="94" height="22" rx="11" fill="none" stroke="#1b1208" stroke-width="3" stroke-dasharray="3.5 2.5"/></svg>';
+      case 'exhaust-art':
+        return '<i class="ga-puff"></i><i class="ga-puff ga-puff2"></i><i class="ga-puff ga-puff3"></i>';
       case 'custom':
         var frames = Math.max(2, parseInt(it.frames, 10) || 2), fps = Math.max(1, Math.min(30, num(it.fps) || 8));
         return '<i class="ga-sprite" style="background-image:url(\'' + esc(it.img) + '\');background-size:' + frames * 100 + '% 100%;animation-duration:' +
@@ -953,6 +963,34 @@
     // neon hot dog: the sign flickers and the mustard flashes
     '.ga-hotdog{position:absolute;left:6%;top:8%;width:88%;height:84%;animation:gaNeon 5s linear infinite}',
     '.ga-mustard{animation:gaBlink 1.1s steps(2) infinite}',
+    // finished-picture overlays (ART_LIVE)
+    '.ga-dvd-bounce{background:#0e1a1b}',
+    '.ga-record-art{overflow:hidden}',
+    '.ga-sheen{inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,0) 0 5%,rgba(255,255,255,.55) 9%,rgba(255,255,255,0) 14% 50%,rgba(255,255,255,.34) 54%,rgba(255,255,255,0) 59%);mix-blend-mode:screen;-webkit-mask:radial-gradient(circle,transparent 0 21%,#000 22%);mask:radial-gradient(circle,transparent 0 21%,#000 22%);animation:gaRot 1.8s linear infinite}',
+    '.ga-reclabel{left:32%;top:32%;width:36%;height:36%;border-radius:50%;background:conic-gradient(#f08a24 0 25%,#d9431c 25% 50%,#f6c13e 50% 75%,#d9431c 75%);opacity:.9;animation:gaRot 1.8s linear infinite}',
+    '.ga-spindle{left:47%;top:47%;width:6%;height:6%;border-radius:50%;background:#1b1208}',
+    '.ga-neon-art{overflow:visible}',
+    '.ga-neonglow{inset:0;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(255,196,96,.62),rgba(255,128,64,.26) 55%,rgba(255,128,64,0) 74%);mix-blend-mode:screen;animation:gaNeon 5s linear infinite}',
+    '.ga-chainsaw-art{overflow:visible}',
+    '.ga-exhaust-art{overflow:visible}',
+    '.ga-exhaust-art .ga-puff{left:15%;top:45%;width:55%;animation-name:gaExh}',
+    '.ga-exhaust-art .ga-puff2{animation-delay:-1.1s}.ga-exhaust-art .ga-puff3{animation-delay:-2.2s}',
+    '@keyframes gaExh{0%,55%{opacity:0;transform:translate(0,0) scale(.4)}65%{opacity:.8}100%{opacity:0;transform:translate(60%,-190%) scale(1.9)}}',
+    // fish tank (js/trophy-live.js)
+    '.gntc-livelayer{position:absolute;pointer-events:none}',
+    '.gntc-live-tank{position:absolute}.gntc-live-tank canvas{display:block;width:100%;height:100%}',
+    '.gntc-tank-hit{position:absolute;inset:-3%;padding:0;border:0;border-radius:10px;background:transparent;cursor:pointer;pointer-events:auto}',
+    '.gntc-tank-hit:hover,.gntc-tank-hit:focus-visible{outline:3px solid #F2C14E;outline-offset:1px}',
+    '.gntc-tankview{position:fixed;inset:0;z-index:3100;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,10,5,.96);overflow-y:auto;overscroll-behavior:contain}',
+    '.gntc-tankbox{width:min(100%,960px);display:flex;flex-direction:column;gap:12px}',
+    '.gntc-tankbox canvas{display:block;width:100%;height:auto;border-radius:16px;cursor:pointer;touch-action:manipulation}',
+    '.gntc-tankbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:#7A5E48;border:3px solid #1B1208;border-radius:14px;box-shadow:inset 0 -5px 0 #574131;padding:10px 12px}',
+    '.gntc-tb{appearance:none;cursor:pointer;background:#E8B238;color:#1B1208;border:3px solid #1B1208;border-radius:10px;box-shadow:inset 0 -3px 0 #B8821B;padding:6px 12px;font:800 13px/1.2 Inter,system-ui,sans-serif}',
+    '.gntc-tb:active{transform:translateY(2px)}.gntc-tb:focus-visible{outline:3px solid #F7F1E3;outline-offset:2px}',
+    '.gntc-tb.b{background:#2E6BB0;color:#F7F1E3;box-shadow:inset 0 -3px 0 #1F4E84}.gntc-tb.g{background:#3B7A52;color:#F7F1E3;box-shadow:inset 0 -3px 0 #285739}',
+    '.gntc-tb.p{background:#6E468F;color:#F7F1E3;box-shadow:inset 0 -3px 0 #4D2F66}.gntc-tb.s{background:#4B525A;color:#F7F1E3;box-shadow:inset 0 -3px 0 #32373D}',
+    '.gntc-tankstat{margin-left:auto;background:#4B525A;color:#F7F1E3;border:3px solid #1B1208;border-radius:10px;padding:5px 10px;font:700 12px/1.2 Inter,system-ui,sans-serif}',
+    '.gntc-tankhint{margin:0;text-align:center;font-size:12px;color:#EAE6DC;opacity:.85}',
     // custom sprite sheet
     '.ga-sprite{inset:0;background-repeat:no-repeat;animation-name:gaSprite;animation-iteration-count:infinite}',
     '@keyframes gaSprite{from{background-position:0 0}to{background-position:100% 0}}'
@@ -1620,8 +1658,10 @@
     var art = lockerArt(model.slug);
     if (art) {
       var who = managerBySlug(model.slug);
-      return '<div class="gntc-stage gntc-static' + (opts.mini ? ' gntc-mini' : '') + '" style="aspect-ratio:' + (opts.mini ? MINI_ASPECT : art[0] / art[1]) + '">' +
-        '<img class="gntc-lockerimg" src="img/trophy-case/lockers/' + esc(model.slug) + '.webp" width="' + art[0] + '" height="' + art[1] + '" alt="' + esc((who ? who.name + '\u2019s ' : '') + 'trophy case') + '" draggable="false" decoding="async"></div>';
+      var live = liveHtml(model.slug, art, opts.mini);
+      return '<div class="gntc-stage gntc-static' + (opts.mini ? ' gntc-mini' : '') + (live.anim ? ' gntc-has-anim' : '') + '" style="aspect-ratio:' + (opts.mini ? MINI_ASPECT : art[0] / art[1]) + '">' +
+        '<img class="gntc-lockerimg" src="img/trophy-case/lockers/' + esc(model.slug) + '.webp" width="' + art[0] + '" height="' + art[1] + '" alt="' + esc((who ? who.name + '\u2019s ' : '') + 'trophy case') + '" draggable="false" decoding="async">' +
+        live.html + '</div>';
     }
     var L = model.layout, m = managerBySlug(model.slug);
     var hasAnim = model.items.some(function (it) { return it.anim; });
@@ -1801,6 +1841,188 @@
   var USE_LOCKER_ART = !EDIT_MODE && !V2 && !CLASSIC && !/[?&]built=1(&|$)/.test(location.search || '');
   var MINI_ASPECT = 518 / 1118;
   function lockerArt(slug) { return USE_LOCKER_ART && LOCKER_ART[slug] ? LOCKER_ART[slug] : null; }
+
+  // Motion laid over the finished locker pictures. `base` is the picture size the boxes were measured on, and
+  // each box is [left, top, width, height] in those pixels, so they stay put if a larger render of the same
+  // picture is installed. `anim` names a drawing from animInner(); `squash` flattens a circle into the
+  // ellipse a round object makes in the picture; `clip` is a CSS clip-path for tapered shapes.
+  // type 'fishtank' is the live canvas from js/trophy-live.js (tap it to open the full tank).
+  var ART_LIVE = {
+    trey:    { base: [517, 1118], items: [{ anim: 'laptop', box: [91, 957, 109, 70], radius: '3%', params: { color: '#7CFC9A' } }] },
+    potter:  { base: [518, 1118], items: [{ anim: 'dvd-bounce', box: [121, 885, 134, 101], radius: '10% / 12%' }] },
+    taylor:  { base: [672, 1192], items: [{ anim: 'tv-infomercial', box: [152, 1005, 112, 93], radius: '9% / 8%' }] },
+    waivers: { base: [517, 1118], items: [{ anim: 'computer', box: [97, 885, 180, 101], radius: '1.5%' }] },
+    twood:   { base: [518, 1118], items: [{ anim: 'lava-lamp', box: [401, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
+    shain:   { base: [518, 1118], items: [{ anim: 'lava-lamp', box: [394, 160, 49, 80], clip: 'polygon(27% 0,70% 0,100% 90%,94% 100%,6% 100%,0 90%)', params: { colors: ['#e0453a', '#ffb02e'] } }] },
+    cody:    { base: [518, 1118], items: [{ anim: 'record-art', box: [161, 978, 84, 84], squash: 0.43 }] },
+    galt:    { base: [518, 1118], items: [
+      { anim: 'chainsaw-art', box: [133, 1011, 122, 42], rot: -3.2 },
+      { anim: 'exhaust-art', box: [262, 978, 26, 24] }
+    ] },
+    hudson:  { base: [518, 1118], items: [{ anim: 'neon-art', box: [267, 435, 170, 66], rot: -21 }] },
+    ian:     { base: [518, 1118], items: [{ type: 'fishtank', label: 'Live fish tank', box: [176, 971, 160, 95] }] }
+  };
+  function liveLabels(slug) { return ((ART_LIVE[slug] && ART_LIVE[slug].items) || []).map(function (it) { return it.label; }).filter(Boolean); }
+  function hasFishTank(slug) { return !!(ART_LIVE[slug] && ART_LIVE[slug].items.some(function (it) { return it.type === 'fishtank'; })); }
+
+  function liveHtml(slug, art, mini) {
+    var L = ART_LIVE[slug], out = { html: '', anim: false };
+    if (!L) return out;
+    var bw = L.base[0], bh = L.base[1], pct = function (v, of) { return (v / of * 100).toFixed(3) + '%'; };
+    var inner = '';
+    L.items.forEach(function (it) {
+      var b = it.box, pos = 'left:' + pct(b[0], bw) + ';top:' + pct(b[1], bh) + ';width:' + pct(b[2], bw) + ';height:' + pct(b[3], bh);
+      if (it.type === 'fishtank') {
+        inner += '<div class="gntc-live-tank" data-live="fishtank" style="' + pos + '"><canvas aria-hidden="true"></canvas>' +
+          (mini ? '' : '<button type="button" class="gntc-tank-hit" aria-label="Open the fish tank: feed the fish, make bubbles, tap the glass"></button>') + '</div>';
+        return;
+      }
+      out.anim = true;
+      var st = pos;
+      if (it.radius) st += ';border-radius:' + it.radius;
+      if (it.clip) st += ';clip-path:' + it.clip;
+      var tf = (it.rot ? 'rotate(' + it.rot + 'deg) ' : '') + (it.squash ? 'scaleY(' + it.squash + ')' : '');
+      if (tf) st += ';transform:' + tf.trim();
+      inner += '<div class="gntc-anim ga-' + it.anim + '" aria-hidden="true" style="' + st + '">' + animInner({ anim: it.anim, params: it.params || {} }) + '</div>';
+    });
+    // The room cards letterbox a wider picture (Taylor's); the layer follows the picture, not the card.
+    var a = art[0] / art[1], layer = 'left:0;top:0;width:100%;height:100%';
+    if (mini && a > MINI_ASPECT) {
+      var h = MINI_ASPECT / a * 100;
+      layer = 'left:0;top:' + ((100 - h) / 2).toFixed(3) + '%;width:100%;height:' + h.toFixed(3) + '%';
+    }
+    out.html = '<div class="gntc-livelayer" style="' + layer + '">' + inner + '</div>';
+    return out;
+  }
+
+  // ---- live canvases (the fish tank) ----
+  var liveScript = null, roomTanks = [], openTanks = [];
+  function loadLive() {
+    if (window.GNLive && window.GNLive.createFishTank) return Promise.resolve();
+    if (!liveScript) liveScript = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = 'js/trophy-live.js';
+      sc.onload = resolve;
+      sc.onerror = function () { liveScript = null; reject(new Error('js/trophy-live.js did not load')); };
+      document.head.appendChild(sc);
+    });
+    return liveScript;
+  }
+  var reduceMotion = function () { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); };
+
+  // Finds the tanks inside `root`, draws them, and keeps them running only while they are on screen.
+  // `list` collects them so the caller can destroy them; `mini` tanks pause while a pop-up covers the room.
+  function mountLive(root, list, mini) {
+    var holders = root.querySelectorAll('.gntc-live-tank');
+    if (!holders.length) return;
+    loadLive().then(function () {
+      holders.forEach(function (h) {
+        if (!document.body.contains(h) || h._tank) return;
+        var cv = h.querySelector('canvas');
+        var cssW = h.getBoundingClientRect().width || 160;
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var scale = Math.max(0.25, Math.min(1, cssW * dpr / window.GNLive.CABINET_CROP.w));
+        var tank = window.GNLive.createFishTank(cv, { crop: window.GNLive.CABINET_CROP, scale: scale, transparent: true });
+        h._tank = tank;
+        list.push({ holder: h, tank: tank });
+        var visible = true;
+        var sync = function () {
+          var html = document.documentElement;
+          var go = visible && !document.hidden && !reduceMotion() && !(mini && html.classList.contains('gntc-modal-open')) && !h._expanded;
+          if (go) tank.start(); else tank.stop();
+        };
+        h._sync = sync;
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (es) { visible = es[es.length - 1].isIntersecting; sync(); }, { threshold: 0.05 });
+          io.observe(h);
+          h._io = io;
+        }
+        document.addEventListener('visibilitychange', sync);
+        h._vis = sync;
+        // the room pauses while a pop-up is open and resumes when it closes
+        if (mini) { h._poll = setInterval(sync, 700); }
+        sync();
+        var hit = h.querySelector('.gntc-tank-hit');
+        if (hit) hit.addEventListener('click', function () { openTankView(h, tank); });
+      });
+    }).catch(function (err) { console.warn('Trophy case: the fish tank did not load', err); });
+  }
+  function destroyLive(list) {
+    list.splice(0).forEach(function (e) {
+      var h = e.holder;
+      if (h._io) h._io.disconnect();
+      if (h._vis) document.removeEventListener('visibilitychange', h._vis);
+      if (h._poll) clearInterval(h._poll);
+      e.tank.destroy();
+      h._tank = null;
+    });
+  }
+
+  // The full tank: big canvas, feed / bubbles / add fish / tap glass / night lamp / sound.
+  function openTankView(holder, tank) {
+    if (!openState || openState.tankView) return;
+    var cabinetCv = holder.querySelector('canvas');
+    var view = document.createElement('div');
+    view.className = 'gntc-tankview';
+    view.innerHTML =
+      '<div class="gntc-tankbox" role="dialog" aria-modal="true" aria-label="Fish tank">' +
+        '<canvas width="960" height="580" aria-label="Animated fish tank. Click or tap to drop food."></canvas>' +
+        '<div class="gntc-tankbar">' +
+          '<button type="button" class="gntc-tb" data-a="feed">Feed Fish</button>' +
+          '<button type="button" class="gntc-tb b" data-a="burst">Bubble Burst</button>' +
+          '<button type="button" class="gntc-tb g" data-a="add">+ Add Fish</button>' +
+          '<button type="button" class="gntc-tb p" data-a="tap">Tap Glass</button>' +
+          '<button type="button" class="gntc-tb s" data-a="night" aria-pressed="false">Night Lamp</button>' +
+          '<button type="button" class="gntc-tb s" data-a="sound" aria-pressed="false">Sound: Off</button>' +
+          '<button type="button" class="gntc-tb" data-a="back">Back to locker</button>' +
+          '<span class="gntc-tankstat" aria-live="polite"></span>' +
+        '</div>' +
+        '<p class="gntc-tankhint">Click or tap anywhere inside the tank to drop fish food. Esc goes back to the locker.</p>' +
+      '</div>';
+    openState.overlay.appendChild(view);
+    openState.tankView = view;
+    // everything behind the tank is out of reach while it is open
+    var dlg = openState.overlay.querySelector('[role="dialog"]');
+    if (dlg) { dlg.setAttribute('inert', ''); dlg.setAttribute('aria-hidden', 'true'); }
+    holder._expanded = true;
+    tank.stop();
+    var big = view.querySelector('canvas');
+    tank.attach(big, window.GNLive.FULL_CROP, 1, false);
+    var stat = view.querySelector('.gntc-tankstat');
+    var showCounts = function (c) { stat.textContent = c.fish + ' Fish \u00b7 ' + c.fed + ' Fed'; };
+    tank.setOnChange(showCounts);
+    showCounts(tank.counts());
+    if (reduceMotion()) tank.renderOnce(); else tank.start();
+    big.addEventListener('click', function (e) { tank.dropAt(e.clientX, e.clientY); });
+    var closeView = function () {
+      if (openState && openState.tankView === view) openState.tankView = null;
+      tank.stop();
+      tank.setOnChange(null);
+      tank.attach(cabinetCv, window.GNLive.CABINET_CROP, Math.max(0.25, Math.min(1, (holder.getBoundingClientRect().width || 160) * Math.min(2, window.devicePixelRatio || 1) / window.GNLive.CABINET_CROP.w)), true);
+      holder._expanded = false;
+      tank.renderOnce();
+      view.remove();
+      if (dlg) { dlg.removeAttribute('inert'); dlg.removeAttribute('aria-hidden'); }
+      if (holder._sync) holder._sync();
+      var hit = holder.querySelector('.gntc-tank-hit');
+      if (hit) hit.focus();
+    };
+    view._close = closeView;
+    view.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-a]');
+      if (!b) { if (e.target === view) closeView(); return; }
+      var a = b.getAttribute('data-a');
+      if (a === 'feed') tank.feed();
+      else if (a === 'burst') tank.burst();
+      else if (a === 'add') { var capped = tank.addFish(); b.textContent = capped ? 'Reset (6 Fish)' : '+ Add Fish'; }
+      else if (a === 'tap') tank.tap();
+      else if (a === 'night') { var n = tank.toggleNight(); b.textContent = n ? 'Day Lamp' : 'Night Lamp'; b.setAttribute('aria-pressed', n); }
+      else if (a === 'sound') { var so = tank.toggleSound(); b.textContent = so ? 'Sound: On' : 'Sound: Off'; b.setAttribute('aria-pressed', so); }
+      else if (a === 'back') closeView();
+      if (!tank.isRunning()) tank.renderOnce();
+    });
+    view.querySelector('[data-a="feed"]').focus();
+  }
   var editorLoading = null;
   function loadEditor() {
     if (window.GNTrophyEditor) return Promise.resolve();
@@ -1858,17 +2080,19 @@
     function onKey(e) {
       if (e.key === 'Escape') {
         e.preventDefault();
+        if (openState && openState.tankView) { openState.tankView._close(); return; }
         close();
         return;
       }
       if (e.key !== 'Tab') return;
-      var f = Array.prototype.filter.call(dialog.querySelectorAll(FOCUSABLE), function (el) {
+      var scope = (openState && openState.tankView) || dialog;
+      var f = Array.prototype.filter.call(scope.querySelectorAll(FOCUSABLE), function (el) {
         return el.offsetParent !== null || el === document.activeElement;
       });
       if (!f.length) { e.preventDefault(); return; }
       var first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+      if (e.shiftKey && (document.activeElement === first || !scope.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !scope.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
     }
     document.addEventListener('keydown', onKey, true);
 
@@ -1887,13 +2111,15 @@
         stageHtml(model, { mini: false }) + '</div>';
       if (lockerArt(model.slug)) {
         // Words and years come from the data, so they stay exact even though the picture is artwork.
-        var seen = {}, names = model.items.map(function (it) { return itemLabel(it); }).filter(function (t) { return t && !seen[t] && (seen[t] = 1); });
+        var seen = {}, names = model.items.map(function (it) { return itemLabel(it); }).concat(liveLabels(model.slug)).filter(function (t) { return t && !seen[t] && (seen[t] = 1); });
         bodyEl.insertAdjacentHTML('beforeend',
-          '<p class="gntc-contents-h">What\u2019s inside</p><ul class="gntc-contents">' + names.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>');
+          '<p class="gntc-contents-h">What\u2019s inside</p><ul class="gntc-contents">' + names.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+          (hasFishTank(model.slug) ? '<p class="gntc-contents-h" style="margin-top:.6rem">Tap the fish tank to feed the fish.</p>' : ''));
       } else {
         wireCard(bodyEl.querySelector('.gntc-stage'), model);
       }
       watchAnims(bodyEl);
+      mountLive(bodyEl, openTanks, false);
       overlay.scrollTop = 0;
     }).catch(function (err) {
       console.error('Trophy case failed to open', err);
@@ -1908,6 +2134,7 @@
     openState = null;
     document.removeEventListener('keydown', s.onKey, true);
     unwatchAnims(s.overlay);
+    destroyLive(openTanks);
     s.overlay.remove();
     document.documentElement.classList.remove('gntc-modal-open');
     var html = document.documentElement, body = document.body;
@@ -1940,6 +2167,7 @@
           (b.c.third || 0) - (a.c.third || 0) || a.m.name.localeCompare(b.m.name);
       });
       unwatchAnims(containerEl);
+      destroyLive(roomTanks);
       containerEl.querySelector('.gntc-room').innerHTML = rows.map(function (r) {
         var pal = palette(r.m) || { primary: '#005A2B', secondary: '#0B6836' };
         return '<button type="button" class="gntc-room-card group block w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-0 text-left transition-colors hover:border-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2C14E]" data-slug="' + esc(r.m.slug) + '" aria-label="Open ' + esc(r.m.name) + '\u2019s trophy case">' +
@@ -1953,6 +2181,7 @@
         '</button>';
       }).join('');
       watchAnims(containerEl);
+      mountLive(containerEl, roomTanks, true);
       containerEl.querySelectorAll('.gntc-room-card').forEach(function (btn) {
         btn.addEventListener('click', function () { open(btn.getAttribute('data-slug')); });
       });

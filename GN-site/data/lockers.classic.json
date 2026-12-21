@@ -661,18 +661,6 @@
         "primary": "#001A57",
         "secondary": "#FFFFFF",
         "inches": 24
-      },
-      {
-        "anim": "grill",
-        "label": "Sizzling grill",
-        "screen": {
-          "left": 3.98,
-          "top": 3.81,
-          "width": 92.25,
-          "height": 49
-        },
-        "img": "img/trophy-case/decor/ian-grill.png",
-        "inches": 16
       }
     ]
   },
