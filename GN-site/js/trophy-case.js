@@ -988,7 +988,7 @@
     '.gntc-tb{appearance:none;cursor:pointer;background:#E8B238;color:#1B1208;border:3px solid #1B1208;border-radius:10px;box-shadow:inset 0 -3px 0 #B8821B;padding:6px 12px;font:800 13px/1.2 Inter,system-ui,sans-serif}',
     '.gntc-tb:active{transform:translateY(2px)}.gntc-tb:focus-visible{outline:3px solid #F7F1E3;outline-offset:2px}',
     '.gntc-tb.b{background:#2E6BB0;color:#F7F1E3;box-shadow:inset 0 -3px 0 #1F4E84}.gntc-tb.g{background:#3B7A52;color:#F7F1E3;box-shadow:inset 0 -3px 0 #285739}',
-    '.gntc-tb.p{background:#6E468F;color:#F7F1E3;box-shadow:inset 0 -3px 0 #4D2F66}.gntc-tb.s{background:#4B525A;color:#F7F1E3;box-shadow:inset 0 -3px 0 #32373D}',
+    '.gntc-tb.p{background:#6E468F;color:#F7F1E3;box-shadow:inset 0 -3px 0 #4D2F66}.gntc-tb.r{background:#C83E37;color:#F7F1E3;box-shadow:inset 0 -3px 0 #962B26}.gntc-tb.s{background:#4B525A;color:#F7F1E3;box-shadow:inset 0 -3px 0 #32373D}',
     '.gntc-tankstat{margin-left:auto;background:#4B525A;color:#F7F1E3;border:3px solid #1B1208;border-radius:10px;padding:5px 10px;font:700 12px/1.2 Inter,system-ui,sans-serif}',
     '.gntc-tankhint{margin:0;text-align:center;font-size:12px;color:#EAE6DC;opacity:.85}',
     // custom sprite sheet
@@ -1846,12 +1846,12 @@
   // each box is [left, top, width, height] in those pixels, so they stay put if a larger render of the same
   // picture is installed. `anim` names a drawing from animInner(); `squash` flattens a circle into the
   // ellipse a round object makes in the picture; `clip` is a CSS clip-path for tapered shapes.
-  // type 'fishtank' is the live canvas from js/trophy-live.js (tap it to open the full tank).
+  // `type` ('fishtank', 'doompc') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
   var ART_LIVE = {
     trey:    { base: [517, 1118], items: [{ anim: 'laptop', box: [91, 957, 109, 70], radius: '3%', params: { color: '#7CFC9A' } }] },
     potter:  { base: [518, 1118], items: [{ anim: 'dvd-bounce', box: [121, 885, 134, 101], radius: '10% / 12%' }] },
     taylor:  { base: [672, 1192], items: [{ anim: 'tv-infomercial', box: [152, 1005, 112, 93], radius: '9% / 8%' }] },
-    waivers: { base: [517, 1118], items: [{ anim: 'computer', box: [97, 885, 180, 101], radius: '1.5%' }] },
+    waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }] },
     twood:   { base: [518, 1118], items: [{ anim: 'lava-lamp', box: [401, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
     shain:   { base: [518, 1118], items: [{ anim: 'lava-lamp', box: [394, 160, 49, 80], clip: 'polygon(27% 0,70% 0,100% 90%,94% 100%,6% 100%,0 90%)', params: { colors: ['#e0453a', '#ffb02e'] } }] },
     cody:    { base: [518, 1118], items: [{ anim: 'record-art', box: [161, 978, 84, 84], squash: 0.43 }] },
@@ -1863,7 +1863,13 @@
     ian:     { base: [518, 1118], items: [{ type: 'fishtank', label: 'Live fish tank', box: [176, 971, 160, 95] }] }
   };
   function liveLabels(slug) { return ((ART_LIVE[slug] && ART_LIVE[slug].items) || []).map(function (it) { return it.label; }).filter(Boolean); }
-  function hasFishTank(slug) { return !!(ART_LIVE[slug] && ART_LIVE[slug].items.some(function (it) { return it.type === 'fishtank'; })); }
+  var LIVE_TEXT = {
+    fishtank: { open: 'Open the fish tank: feed the fish, make bubbles, tap the glass', hint: 'Tap the fish tank to feed the fish.' },
+    doompc: { open: 'Open the 1998 PC: play the shooter on its screen', hint: 'Tap the old PC to play.' }
+  };
+  function liveHints(slug) {
+    return ((ART_LIVE[slug] && ART_LIVE[slug].items) || []).filter(function (it) { return it.type; }).map(function (it) { return LIVE_TEXT[it.type].hint; });
+  }
 
   function liveHtml(slug, art, mini) {
     var L = ART_LIVE[slug], out = { html: '', anim: false };
@@ -1872,9 +1878,9 @@
     var inner = '';
     L.items.forEach(function (it) {
       var b = it.box, pos = 'left:' + pct(b[0], bw) + ';top:' + pct(b[1], bh) + ';width:' + pct(b[2], bw) + ';height:' + pct(b[3], bh);
-      if (it.type === 'fishtank') {
-        inner += '<div class="gntc-live-tank" data-live="fishtank" style="' + pos + '"><canvas aria-hidden="true"></canvas>' +
-          (mini ? '' : '<button type="button" class="gntc-tank-hit" aria-label="Open the fish tank: feed the fish, make bubbles, tap the glass"></button>') + '</div>';
+      if (it.type) {
+        inner += '<div class="gntc-live-tank" data-live="' + it.type + '" style="' + pos + '"><canvas aria-hidden="true"></canvas>' +
+          (mini ? '' : '<button type="button" class="gntc-tank-hit" aria-label="' + esc(LIVE_TEXT[it.type].open) + '"></button>') + '</div>';
         return;
       }
       out.anim = true;
@@ -1919,10 +1925,10 @@
       holders.forEach(function (h) {
         if (!document.body.contains(h) || h._tank) return;
         var cv = h.querySelector('canvas');
-        var cssW = h.getBoundingClientRect().width || 160;
-        var dpr = Math.min(2, window.devicePixelRatio || 1);
-        var scale = Math.max(0.25, Math.min(1, cssW * dpr / window.GNLive.CABINET_CROP.w));
-        var tank = window.GNLive.createFishTank(cv, { crop: window.GNLive.CABINET_CROP, scale: scale, transparent: true });
+        var kind = window.GNLive.kinds[h.getAttribute('data-live')];
+        if (!kind) return;
+        h._kind = kind;
+        var tank = kind.create(cv, { crop: kind.crop, scale: liveScale(h, kind), transparent: true });
         h._tank = tank;
         list.push({ holder: h, tank: tank });
         var visible = true;
@@ -1943,9 +1949,13 @@
         if (mini) { h._poll = setInterval(sync, 700); }
         sync();
         var hit = h.querySelector('.gntc-tank-hit');
-        if (hit) hit.addEventListener('click', function () { openTankView(h, tank); });
+        if (hit) hit.addEventListener('click', function () { openTankView(h, tank, h._kind); });
       });
     }).catch(function (err) { console.warn('Trophy case: the fish tank did not load', err); });
+  }
+  function liveScale(holder, kind) {
+    var cssW = holder.getBoundingClientRect().width || 160;
+    return Math.max(0.25, Math.min(1, cssW * Math.min(2, window.devicePixelRatio || 1) / kind.crop.w));
   }
   function destroyLive(list) {
     list.splice(0).forEach(function (e) {
@@ -1958,47 +1968,44 @@
     });
   }
 
-  // The full tank: big canvas, feed / bubbles / add fish / tap glass / night lamp / sound.
-  function openTankView(holder, tank) {
+  // The full view of a live widget: big canvas plus its buttons (fish tank: feed, bubbles...; PC: fire, weapon...).
+  function openTankView(holder, tank, kind) {
     if (!openState || openState.tankView) return;
     var cabinetCv = holder.querySelector('canvas');
     var view = document.createElement('div');
     view.className = 'gntc-tankview';
     view.innerHTML =
-      '<div class="gntc-tankbox" role="dialog" aria-modal="true" aria-label="Fish tank">' +
-        '<canvas width="960" height="580" aria-label="Animated fish tank. Click or tap to drop food."></canvas>' +
+      '<div class="gntc-tankbox" role="dialog" aria-modal="true" aria-label="' + esc(kind.title) + '">' +
+        '<canvas width="' + kind.full.w + '" height="' + kind.full.h + '" aria-label="' + esc(kind.canvasLabel) + '"></canvas>' +
         '<div class="gntc-tankbar">' +
-          '<button type="button" class="gntc-tb" data-a="feed">Feed Fish</button>' +
-          '<button type="button" class="gntc-tb b" data-a="burst">Bubble Burst</button>' +
-          '<button type="button" class="gntc-tb g" data-a="add">+ Add Fish</button>' +
-          '<button type="button" class="gntc-tb p" data-a="tap">Tap Glass</button>' +
-          '<button type="button" class="gntc-tb s" data-a="night" aria-pressed="false">Night Lamp</button>' +
-          '<button type="button" class="gntc-tb s" data-a="sound" aria-pressed="false">Sound: Off</button>' +
+          kind.buttons.map(function (b) { return '<button type="button" class="gntc-tb ' + b[2] + '" data-a="' + b[0] + '">' + esc(b[1]) + '</button>'; }).join('') +
           '<button type="button" class="gntc-tb" data-a="back">Back to locker</button>' +
           '<span class="gntc-tankstat" aria-live="polite"></span>' +
         '</div>' +
-        '<p class="gntc-tankhint">Click or tap anywhere inside the tank to drop fish food. Esc goes back to the locker.</p>' +
+        '<p class="gntc-tankhint">' + esc(kind.hint) + '</p>' +
       '</div>';
     openState.overlay.appendChild(view);
     openState.tankView = view;
-    // everything behind the tank is out of reach while it is open
+    // everything behind the view is out of reach while it is open
     var dlg = openState.overlay.querySelector('[role="dialog"]');
     if (dlg) { dlg.setAttribute('inert', ''); dlg.setAttribute('aria-hidden', 'true'); }
     holder._expanded = true;
     tank.stop();
     var big = view.querySelector('canvas');
-    tank.attach(big, window.GNLive.FULL_CROP, 1, false);
+    tank.attach(big, kind.full, 1, false);
     var stat = view.querySelector('.gntc-tankstat');
-    var showCounts = function (c) { stat.textContent = c.fish + ' Fish \u00b7 ' + c.fed + ' Fed'; };
+    var showCounts = function (c) { stat.textContent = kind.status(c); };
     tank.setOnChange(showCounts);
     showCounts(tank.counts());
+    tank.enableKeys(true);
     if (reduceMotion()) tank.renderOnce(); else tank.start();
     big.addEventListener('click', function (e) { tank.dropAt(e.clientX, e.clientY); });
     var closeView = function () {
       if (openState && openState.tankView === view) openState.tankView = null;
       tank.stop();
+      tank.enableKeys(false);
       tank.setOnChange(null);
-      tank.attach(cabinetCv, window.GNLive.CABINET_CROP, Math.max(0.25, Math.min(1, (holder.getBoundingClientRect().width || 160) * Math.min(2, window.devicePixelRatio || 1) / window.GNLive.CABINET_CROP.w)), true);
+      tank.attach(cabinetCv, kind.crop, liveScale(holder, kind), true);
       holder._expanded = false;
       tank.renderOnce();
       view.remove();
@@ -2012,16 +2019,13 @@
       var b = e.target.closest && e.target.closest('[data-a]');
       if (!b) { if (e.target === view) closeView(); return; }
       var a = b.getAttribute('data-a');
-      if (a === 'feed') tank.feed();
-      else if (a === 'burst') tank.burst();
-      else if (a === 'add') { var capped = tank.addFish(); b.textContent = capped ? 'Reset (6 Fish)' : '+ Add Fish'; }
-      else if (a === 'tap') tank.tap();
-      else if (a === 'night') { var n = tank.toggleNight(); b.textContent = n ? 'Day Lamp' : 'Night Lamp'; b.setAttribute('aria-pressed', n); }
-      else if (a === 'sound') { var so = tank.toggleSound(); b.textContent = so ? 'Sound: On' : 'Sound: Off'; b.setAttribute('aria-pressed', so); }
-      else if (a === 'back') closeView();
+      if (a === 'back') { closeView(); return; }
+      var r = tank.act(a) || {};
+      if (r.label) b.textContent = r.label;
+      if (r.pressed !== undefined) b.setAttribute('aria-pressed', r.pressed);
       if (!tank.isRunning()) tank.renderOnce();
     });
-    view.querySelector('[data-a="feed"]').focus();
+    view.querySelector('[data-a]').focus();
   }
   var editorLoading = null;
   function loadEditor() {
@@ -2114,7 +2118,7 @@
         var seen = {}, names = model.items.map(function (it) { return itemLabel(it); }).concat(liveLabels(model.slug)).filter(function (t) { return t && !seen[t] && (seen[t] = 1); });
         bodyEl.insertAdjacentHTML('beforeend',
           '<p class="gntc-contents-h">What\u2019s inside</p><ul class="gntc-contents">' + names.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-          (hasFishTank(model.slug) ? '<p class="gntc-contents-h" style="margin-top:.6rem">Tap the fish tank to feed the fish.</p>' : ''));
+          liveHints(model.slug).map(function (t) { return '<p class="gntc-contents-h" style="margin-top:.6rem">' + esc(t) + '</p>'; }).join(''));
       } else {
         wireCard(bodyEl.querySelector('.gntc-stage'), model);
       }
