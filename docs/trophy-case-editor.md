@@ -112,7 +112,8 @@ Each of these tools edits the 1560 px picture in place (give it a copy of the or
 
 | Tool | What it does |
 |---|---|
-| `tools/make_locker_props.py` | Draws the cartoon props into `img/trophy-case/props/` (Rumple Minze, Tito's, Bud Light, Maker's Mark, generic Kentucky Bourbon, Natural Light can, two fishing poles). These are procedural, simplified labels, not Gemini art. |
+| `tools/install_bottle_props.py` | Installs the supplied Gemini bottle and can sprites (label text removed) into `img/trophy-case/props/`: Rumple Minze, Tito's, Bud Light bottle, Maker's Mark, Natural Light can, and Jim Beam (Galt's bourbon). The zip also had Crown Royal, Evan Williams, Fireball, Goose IPA, Jose Cuervo, Miller Lite and Woodford Reserve, which are not in any picture yet. Re-run the Galt, Hudson and Cody tools (then `pennants_flags.py` for Galt and Hudson) after changing a sprite. |
+| `tools/make_locker_props.py` | Draws the only procedural prop left: Ian's fishing poles (`props/fishing-poles.png`). |
 | `tools/galt_cleanup.py` | Galt: poster and sneakers painted out, bourbon bottle on the shelf. The built-cabinet guitar sprite still has sneakers; the standalone LeBron and Harbaugh poster items are gone from both JSON files. |
 | `tools/ian_cleanup.py` | Ian: caveman outfit and club painted out, two fishing poles leaning on the wall. |
 | `tools/hudson_cleanup.py` | Hudson: Ouija board and planchette painted out; Rumple Minze, Tito's and two Bud Light bottles on the floor. |

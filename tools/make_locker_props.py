@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Draw the cartoon props that were added to the locker pictures after the Gemini round.
+"""Draw the one cartoon prop that is not Gemini art: the fishing poles in Ian's locker.
 
-    python3 tools/make_locker_props.py            # writes GN-site/img/trophy-case/props/*.png
+    python3 tools/make_locker_props.py            # writes GN-site/img/trophy-case/props/fishing-poles.png
+
+The bottles and cans come from the supplied Gemini set: tools/install_bottle_props.py.
 
 Each prop is a transparent PNG, 960 px tall, drawn at 4x and shrunk: thin dark outline, flat colours,
 one soft highlight, like the objects in the Gemini pictures. The locker tools (tools/add_*.py, tools/swap_*.py)
@@ -59,23 +61,6 @@ def shaded(color, mask, light=0.16, dark=0.24):
     return im
 
 
-def fit_text(d, box, text, font, fill, pad=0.08, spacing=1.1):
-    x0, y0, x1, y1 = box
-    lines = text.split("\n")
-    bw, bh = (x1 - x0) * (1 - 2 * pad), (y1 - y0) * (1 - 2 * pad)
-    size = int(bh)
-    while size > 8:
-        f = ImageFont.truetype(font, size)
-        if max(d.textlength(l, font=f) for l in lines) <= bw and size * spacing * len(lines) <= bh:
-            break
-        size -= 2
-    f = ImageFont.truetype(font, size)
-    y = y0 + ((y1 - y0) - size * spacing * len(lines)) / 2
-    for l in lines:
-        d.text(((x0 + x1) / 2 - d.textlength(l, font=f) / 2, y), l, font=f, fill=fill)
-        y += size * spacing
-
-
 def finish(img, name):
     img = img.crop(img.getchannel("A").getbbox())
     s = H / img.height
@@ -83,156 +68,6 @@ def finish(img, name):
     os.makedirs(OUT, exist_ok=True)
     img.save(os.path.join(OUT, name + ".png"))
     print("wrote", name, img.size)
-
-
-def bottle(W, Ht, glass, cap, glass_col, liquid_col, liquid_top, cap_col, label, label_col, label_draw, extras=None):
-    """glass / cap: [(y, half_width)] profiles (fractions). label: (x0, y0, x1, y1) fractions. label_draw(draw, box_px)."""
-    w, h = W * SS, Ht * SS
-    gm = round_mask(profile_mask(glass, w, h), 5 * SS)
-    cm = round_mask(profile_mask(cap, w, h), 2.5 * SS)
-    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    out.alpha_composite(flat(INK, dilate(ImageChops.lighter(gm, cm), OUTLINE * SS)))
-    out.alpha_composite(shaded(glass_col, gm))
-    lm = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(lm).rectangle([0, int(liquid_top * h), w, h], fill=255)
-    liq = ImageChops.multiply(lm, gm.filter(ImageFilter.MinFilter(4 * SS + 1)))
-    out.alpha_composite(shaded(liquid_col, liq, 0.22, 0.30))
-    box = [int(label[0] * w), int(label[1] * h), int(label[2] * w), int(label[3] * h)]
-    lab = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ld = ImageDraw.Draw(lab)
-    ld.rectangle(box, fill=label_col)
-    ld.line([box[0], box[1], box[2], box[1]], fill=INK, width=5 * SS)
-    ld.line([box[0], box[3], box[2], box[3]], fill=INK, width=5 * SS)
-    label_draw(ld, box)
-    lab.putalpha(ImageChops.multiply(lab.getchannel("A"), gm))
-    out.alpha_composite(shaded((255, 255, 255, 255), gm, 0, 0.0) if False else lab)
-    out.alpha_composite(shaded(cap_col, cm))
-    if extras:
-        extras(out, w, h)
-    # soft highlight on the left of the glass
-    hm = Image.new("L", (w, h), 0)
-    top = int(glass[len(glass) // 2 - 1][0] * h)
-    hw = glass[-2][1]
-    ImageDraw.Draw(hm).rounded_rectangle([int(w / 2 - hw * 0.78 * w), top, int(w / 2 - hw * 0.55 * w), int(h * 0.94)], radius=4 * SS, fill=255)
-    out.alpha_composite(flat((255, 255, 255, 110), ImageChops.multiply(hm, gm)))
-    return out
-
-
-def ease(y0, hw0, y1, hw1, n=10):
-    """A smooth shoulder from (y0, hw0) down to (y1, hw1)."""
-    return [(y0 + (y1 - y0) * t / n, hw0 + (hw1 - hw0) * (1 - math.cos(math.pi * t / n)) / 2) for t in range(n + 1)]
-
-
-def snowflake(d, cx, cy, r, col, wd):
-    for a in range(0, 180, 60):
-        dx, dy = math.cos(math.radians(a)) * r, math.sin(math.radians(a)) * r
-        d.line([cx - dx, cy - dy, cx + dx, cy + dy], fill=col, width=wd)
-    for a in range(0, 360, 60):
-        dx, dy = math.cos(math.radians(a)) * r, math.sin(math.radians(a)) * r
-        for s in (-1, 1):
-            a2 = math.radians(a + s * 40)
-            d.line([cx + dx * .62, cy + dy * .62, cx + dx * .62 + math.cos(a2) * r * .34, cy + dy * .62 + math.sin(a2) * r * .34], fill=col, width=max(2, wd - SS))
-
-
-def rumple():
-    def lab(d, b):
-        x0, y0, x1, y1 = b
-        snowflake(d, (x0 + x1) / 2, y0 + (y1 - y0) * .26, (x1 - x0) * .17, (225, 244, 255, 255), 3 * SS)
-        fit_text(d, (x0, y0 + (y1 - y0) * .46, x1, y1 - (y1 - y0) * .05), "RUMPLE\nMINZE", F_BOLD, (255, 255, 255, 255), pad=0.17)
-    glass = [(0, .10), (.12, .10)] + ease(.12, .10, .30, .44) + [(.985, .44), (1, .38)]
-    img = bottle(240, 720, glass, [(0, .125), (.10, .125)], (208, 232, 244, 255), (188, 226, 246, 255), .30, (240, 244, 248, 255),
-                 (0, .50, 1, .90), (28, 86, 170, 255), lab)
-    finish(img, "rumple-minze-bottle")
-
-
-def bud_light_bottle():
-    def lab(d, b):
-        x0, y0, x1, y1 = b
-        fit_text(d, (x0, y0 + (y1 - y0) * .08, x1, y1 - (y1 - y0) * .08), "BUD\nLIGHT", F_BOLD, (255, 255, 255, 255), pad=0.2)
-        d.line([x0, y0 + (y1 - y0) * .05, x1, y0 + (y1 - y0) * .05], fill=(225, 232, 240, 255), width=4 * SS)
-        d.line([x0, y1 - (y1 - y0) * .05, x1, y1 - (y1 - y0) * .05], fill=(225, 232, 240, 255), width=4 * SS)
-    glass = [(0, .09), (.30, .09), (.34, .10)] + ease(.34, .10, .52, .36) + [(.985, .36), (1, .30)]
-    img = bottle(200, 720, glass, [(0, .105), (.045, .105)], (232, 226, 190, 255), (236, 188, 66, 255), .12, (170, 178, 188, 255),
-                 (0, .64, 1, .92), (24, 70, 160, 255), lab)
-    finish(img, "bud-light-bottle")
-
-
-def makers_mark():
-    def lab(d, b):
-        x0, y0, x1, y1 = b
-        fit_text(d, (x0, y0 + (y1 - y0) * .08, x1, y1 - (y1 - y0) * .08), "MAKER'S\nMARK", F_SERIF, (110, 24, 20, 255), pad=0.1)
-    def wax(out, w, h):
-        m = Image.new("L", (w, h), 0)
-        d = ImageDraw.Draw(m)
-        d.rounded_rectangle([w * .5 - w * .17, h * .03, w * .5 + w * .17, h * .15], radius=int(w * .05), fill=255)
-        for cx, ln in ((-.12, .045), (-.02, .10), (.07, .06), (.13, .03)):
-            d.rounded_rectangle([w * (.5 + cx) - w * .03, h * .10, w * (.5 + cx) + w * .03, h * (.15 + ln)], radius=int(w * .03), fill=255)
-        m = round_mask(m, 2 * SS)
-        out.alpha_composite(flat(INK, dilate(m, OUTLINE * SS * .8)))
-        out.alpha_composite(shaded((200, 30, 36, 255), m, 0.2, 0.3))
-        hl = Image.new("L", (w, h), 0)
-        ImageDraw.Draw(hl).rounded_rectangle([w * .38, h * .045, w * .44, h * .12], radius=3 * SS, fill=255)
-        out.alpha_composite(flat((255, 255, 255, 120), ImageChops.multiply(hl, m)))
-    glass = [(.10, .10), (.20, .10)] + ease(.20, .10, .32, .45) + [(.985, .45), (1, .39)]
-    img = bottle(260, 720, glass, [(.10, .125), (.17, .125)], (230, 200, 150, 255), (176, 92, 24, 255), .33, (150, 20, 24, 255),
-                 (0, .50, 1, .90), (238, 222, 184, 255), lab, extras=wax)
-    finish(img, "makers-mark-bottle")
-
-
-def bourbon():
-    def lab(d, b):
-        x0, y0, x1, y1 = b
-        fit_text(d, (x0, y0 + (y1 - y0) * .08, x1, y1 - (y1 - y0) * .08), "KENTUCKY\nBOURBON", F_SERIF, (70, 40, 16, 255), pad=0.1)
-    glass = [(0, .085), (.12, .085)] + ease(.12, .085, .30, .45) + [(.985, .45), (1, .39)]
-    img = bottle(260, 720, glass, [(0, .11), (.08, .11)], (234, 190, 120, 255), (190, 96, 20, 255), .34, (30, 26, 24, 255),
-                 (0, .52, 1, .90), (238, 224, 188, 255), lab)
-    finish(img, "bourbon-bottle")
-
-
-def titos():
-    def lab(d, b):
-        x0, y0, x1, y1 = b
-        fit_text(d, (x0, y0 + (y1 - y0) * .10, x1, y0 + (y1 - y0) * .55), "TITO'S", F_BOLD, (30, 30, 34, 255), pad=0.12)
-        d.rectangle([x0, y0 + (y1 - y0) * .60, x1, y0 + (y1 - y0) * .72], fill=(220, 60, 40, 255))
-        fit_text(d, (x0, y0 + (y1 - y0) * .72, x1, y1 - (y1 - y0) * .04), "HANDMADE\nVODKA", F_BOLD, (60, 60, 66, 255), pad=0.12, spacing=1.0)
-    glass = [(0, .095), (.10, .095)] + ease(.10, .095, .30, .42) + [(.985, .42), (1, .36)]
-    img = bottle(250, 720, glass, [(0, .115), (.08, .115)], (222, 238, 244, 255), (206, 230, 240, 255), .24, (44, 44, 50, 255),
-                 (0, .46, 1, .90), (244, 242, 232, 255), lab)
-    finish(img, "titos-bottle")
-
-
-def natty_can():
-    """Natural Light can: silver rims, blue body, a white diagonal band."""
-    W, Ht = 250, 480
-    w, h = W * SS, Ht * SS
-    body = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(body).rounded_rectangle([int(w * .08), int(h * .07), int(w * .92), int(h * .94)], radius=int(w * .09), fill=255)
-    top = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(top).ellipse([int(w * .08), int(h * .01), int(w * .92), int(h * .13)], fill=255)
-    bot = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(bot).ellipse([int(w * .08), int(h * .88), int(w * .92), int(h * 1.0)], fill=255)
-    union = ImageChops.lighter(ImageChops.lighter(body, top), bot)
-    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    out.alpha_composite(flat(INK, dilate(union, OUTLINE * SS)))
-    out.alpha_composite(shaded((36, 92, 190, 255), body))
-    band = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(band)
-    bd.rectangle([0, int(h * .50), w, int(h * .72)], fill=(244, 246, 248, 255))
-    band.putalpha(ImageChops.multiply(band.getchannel("A"), body))
-    out.alpha_composite(shaded((244, 246, 248, 255), ImageChops.multiply(band.getchannel("A"), body), 0.0, 0.18))
-    d = ImageDraw.Draw(out)
-    out.alpha_composite(shaded((176, 184, 192, 255), top))
-    out.alpha_composite(shaded((176, 184, 192, 255), bot))
-    ring = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(ring).ellipse([int(w * .22), int(h * .035), int(w * .78), int(h * .105)], fill=255)
-    out.alpha_composite(flat((120, 128, 138, 255), ring))
-    out.alpha_composite(flat((255, 255, 255, 120), ImageChops.multiply(Image.new("L", (w, h), 0).point(lambda v: 0), body)))
-    hm = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(hm).rounded_rectangle([int(w * .17), int(h * .18), int(w * .27), int(h * .82)], radius=4 * SS, fill=255)
-    out.alpha_composite(flat((255, 255, 255, 110), ImageChops.multiply(hm, body)))
-    fit_text(ImageDraw.Draw(out), (w * .14, h * .26, w * .86, h * .44), "NATURAL", F_BOLD, (255, 255, 255, 255), pad=0.04)
-    fit_text(ImageDraw.Draw(out), (w * .20, h * .525, w * .80, h * .70), "LIGHT", F_BOLD, (30, 70, 160, 255), pad=0.04)
-    finish(out, "natty-light-can")
 
 
 def _bez(p0, p1, p2, n=60):
@@ -333,4 +168,4 @@ def fishing_poles():
 
 
 if __name__ == "__main__":
-    rumple(); bud_light_bottle(); makers_mark(); bourbon(); titos(); natty_can(); fishing_poles()
+    fishing_poles()
