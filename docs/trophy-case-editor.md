@@ -112,7 +112,8 @@ Each of these tools edits the 1560 px picture in place (give it a copy of the or
 
 | Tool | What it does |
 |---|---|
-| `tools/install_bottle_props.py` | Installs the supplied Gemini bottle and can sprites (label text removed) into `img/trophy-case/props/`: Rumple Minze, Tito's, Bud Light bottle, Maker's Mark, Natural Light can, and Jim Beam (Galt's bourbon). The zip also had Crown Royal, Evan Williams, Fireball, Goose IPA, Jose Cuervo, Miller Lite and Woodford Reserve, which are not in any picture yet. Re-run the Galt, Hudson and Cody tools (then `pennants_flags.py` for Galt and Hudson) after changing a sprite. |
+| `tools/install_bottle_props.py` | Installs the supplied Gemini bottle and can sprites (label text removed) into `img/trophy-case/props/`: Rumple Minze, Tito's, Bud Light, Maker's Mark, Natural Light, Jim Beam (Galt's bourbon), Evan Williams, Crown Royal, Miller Lite, Goose IPA, Fireball, Jose Cuervo and Woodford Reserve. Re-run the Galt, Hudson and Cody tools (then `pennants_flags.py` for Galt and Hudson) after changing a sprite. |
+| `tools/place_bottles.py` | Swaps the plain blank-label bottles and cans in the finished pictures for those sprites: Taylor Evan Williams, T Wood Crown Royal, Waivers Miller Lite cans, Shain Goose IPA + Fireball, Ian Jose Cuervo + Woodford Reserve. Rebuilds the wall behind the old bottle, then places the sprite with a soft shadow. Run it once on a clean copy of the pictures (`--src`). |
 | `tools/make_locker_props.py` | Draws the only procedural prop left: Ian's fishing poles (`props/fishing-poles.png`). |
 | `tools/galt_cleanup.py` | Galt: poster and sneakers painted out, bourbon bottle on the shelf. The built-cabinet guitar sprite still has sneakers; the standalone LeBron and Harbaugh poster items are gone from both JSON files. |
 | `tools/ian_cleanup.py` | Ian: caveman outfit and club painted out, two fishing poles leaning on the wall. |
