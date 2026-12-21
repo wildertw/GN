@@ -19,11 +19,11 @@ For EACH object output ONE image:
 - Name each result exactly as listed.
 
 file | description | real inches (longest side) | outline %
-potter-three-peat-banner.png | "2013–2015 Three-Peat" Championship Banner | 18 | 2.4%
+potter-three-peat-banner.png | hanging championship banner with three gold stars, blank (the "2013–2015 THREE-PEAT" words are added later) | 18 | 2.4%
 potter-ricky-bobby-ribbons.png | Three-Time "Ricky Bobby" Silver Ribbon | 3 | 8.0%
 potter-pout-cup.png | Gold Pacifier ("Po(u)tter's Pout Cup") | 5 | 8.0%
-potter-george-strait-poster.png | George Strait poster | 18 | 2.4%
+potter-george-strait-poster.png | George Strait poster: cowboy in a hat against a sunset, picture only, NO lettering | 18 | 2.4%
 potter-airpods.png | AirPods | 3 | 8.0%
-potter-dvd-book.png | DVD stack: Joe Dirt, Rounders, Zoolander, Get Rich or Die Tryin', Dodgeball | 8 | 5.4%
+potter-dvd-book.png | stack of 5 DVD cases in different colors, spines and covers blank, no titles | 8 | 5.4%
 potter-four-loko-can.png | Four Loko cans (a couple) | 2.6 | 8.0%
 ```
