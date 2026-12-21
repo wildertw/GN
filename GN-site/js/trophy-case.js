@@ -1853,13 +1853,12 @@
     taylor:  { base: [672, 1192], items: [{ type: 'trex', label: 'Wind-up T-Rex toy', box: [75, 1007, 310, 134] }] },
     waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }] },
     twood:   { base: [518, 1118], items: [{ type: 'ncaatv', label: 'Live NCAA Football on an Xbox 360', box: [203, 916, 238, 155] }, { anim: 'lava-lamp', box: [401, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
-    shain:   { base: [518, 1118], items: [{ type: 'tubeman', label: 'Live inflatable tube man', box: [76, 872, 153, 190] }, { anim: 'lava-lamp', box: [394, 160, 49, 80], clip: 'polygon(27% 0,70% 0,100% 90%,94% 100%,6% 100%,0 90%)', params: { colors: ['#e0453a', '#ffb02e'] } }] },
-    cody:    { base: [518, 1118], items: [{ type: 'bass', label: 'Live singing bass mount', box: [116, 925, 176, 92] }] },
+    shain:   { base: [518, 1118], items: [{ type: 'tubeman', label: 'Live inflatable tube man', box: [32, 860, 240, 202] }, { anim: 'lava-lamp', box: [394, 160, 49, 80], clip: 'polygon(27% 0,70% 0,100% 90%,94% 100%,6% 100%,0 90%)', params: { colors: ['#e0453a', '#ffb02e'] } }] },
+    cody:    { base: [518, 1118], items: [{ type: 'bass', label: 'Live singing bass mount', box: [171, 906, 176, 92] }] },
     galt:    { base: [518, 1118], items: [{ type: 'sawmill', label: 'Bonsai lumberjack sawmill', box: [146, 975, 229, 90] }] },
     hudson:  { base: [518, 1118], items: [{ anim: 'neon-art', box: [267, 435, 170, 66], rot: -21 }, { type: 'golf', label: 'Trackball arcade golf cabinet', box: [291, 867, 178, 202] }] },
     ian:     { base: [518, 1118], items: [{ type: 'fishtank', label: 'Live fish tank', box: [176, 971, 160, 95] }] }
   };
-  function liveLabels(slug) { return ((ART_LIVE[slug] && ART_LIVE[slug].items) || []).map(function (it) { return it.label; }).filter(Boolean); }
   var LIVE_TEXT = {
     fishtank: { open: 'Open the fish tank: feed the fish, make bubbles, tap the glass', hint: 'Tap the fish tank to feed the fish.' },
     doompc: { open: 'Open the 1998 PC: play the shooter on its screen', hint: 'Tap the old PC to play.' },
@@ -2120,10 +2119,8 @@
       bodyEl.innerHTML = '<div class="mx-auto" style="width:min(100%,calc((100dvh - 13rem) * ' + model.layout.aspect + '));min-width:min(100%,280px)">' +
         stageHtml(model, { mini: false }) + '</div>';
       if (lockerArt(model.slug)) {
-        // Words and years come from the data, so they stay exact even though the picture is artwork.
-        var seen = {}, names = model.items.map(function (it) { return itemLabel(it); }).concat(liveLabels(model.slug)).filter(function (t) { return t && !seen[t] && (seen[t] = 1); });
+        // The picture is the whole story here; only the tap hints for the live widgets go under it.
         bodyEl.insertAdjacentHTML('beforeend',
-          '<p class="gntc-contents-h">What\u2019s inside</p><ul class="gntc-contents">' + names.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
           liveHints(model.slug).map(function (t) { return '<p class="gntc-contents-h" style="margin-top:.6rem">' + esc(t) + '</p>'; }).join(''));
       } else {
         wireCard(bodyEl.querySelector('.gntc-stage'), model);

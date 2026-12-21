@@ -557,12 +557,6 @@
         "inches": 6
       },
       {
-        "custom": "img/trophy-case/decor/ian-flintstone-club.png",
-        "label": "Fred Flintstone Club & Leopard Tunic",
-        "story": "Honoring his iconic Halloween costume and prehistoric 2026 defense (90th of 90 all-time).",
-        "inches": 12
-      },
-      {
         "custom": "img/trophy-case/decor/ian-hard-hat.png",
         "label": "Hard hat",
         "inches": 11
@@ -621,13 +615,6 @@
         "inches": 9
       },
       {
-        "custom": "img/trophy-case/decor/galt-harbaugh-poster.png",
-        "label": "Framed Harbaugh Brothers \"Wanted\" Poster",
-        "story": "Jim ruined his 1.01 pick (Omarion Hampton) and John benched Cam Skattebo for zero touches in Week 6.",
-        "place": "back",
-        "inches": 18
-      },
-      {
         "custom": "img/trophy-case/decor/galt-guitar-griddy-sneakers.png",
         "label": "Acoustic Guitar & \"Griddy\" Sneakers",
         "story": "Strumming chords, hitting the Griddy, and taking down Trey and Potter back-to-back for win #100.",
@@ -643,11 +630,6 @@
         "label": "Golf tees",
         "stack": 4,
         "inches": 1.4
-      },
-      {
-        "custom": "img/trophy-case/decor/galt-lebron-14s.png",
-        "label": "Bright green LeBron 14s",
-        "inches": 13
       },
       {
         "custom": "img/trophy-case/decor/galt-plant.png",
@@ -669,12 +651,6 @@
   },
   "hudson": {
     "items": [
-      {
-        "custom": "img/trophy-case/decor/hudson-ouija-board.png",
-        "label": "Ouija Board (\"The Séance Award — 10 Ruled-Out Starters\")",
-        "story": "Leads the league with 10 confirmed-out starters since 2018, including back-to-back weeks in 2026.",
-        "inches": 20
-      },
       {
         "custom": "img/trophy-case/decor/hudson-maddy-frame.png",
         "label": "Four-Time Maddy \"Hall of Shame\" Picture Frame",
