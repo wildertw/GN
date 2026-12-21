@@ -111,7 +111,7 @@ The Gemini locker pictures are still images, so `ART_LIVE` in `GN-site/js/trophy
 | Locker | Motion |
 |---|---|
 | Trey | laptop screen scrolls code |
-| Potter | DVD logo bounces on the TV |
+| Potter | live CRT TV and DVD player cycling through five DVDs, with the DVD stack beside them (replaces the TV, player and stack in the picture) |
 | Taylor | infomercial (figure, CALL NOW, ticker) |
 | Waivers | live 1998 PC playing a Doom-style shooter (replaces the iMac) |
 | T Wood | live CRT TV, Xbox 360 and a small controller playing NCAA Football (replaces the game stack, controller and surge protector), plus the lava lamp |
@@ -130,5 +130,7 @@ Each entry is `{ anim, box: [left, top, width, height], ... }` in pixels of the 
 **1998 PC (Waivers).** Same mechanism as the fish tank (`createDoomPc` in `js/trophy-live.js`, source in `docs/design-handoff/live/doom-pc-source.html`). The small PC in the locker plays its demo on its own; tap it for the full view with Fire, Auto Demo, Weapon, Scanlines, Power and Sound. With Auto Demo off, WASD or the arrows steer and Space fires. The iMac, keyboard and mouse are painted out of `waivers.webp` by `tools/remove_waivers_imac.py`; re-run it on a larger render of that picture.
 
 **NCAA Football TV (T Wood).** `createNcaaTv` in `js/trophy-live.js` (source in `docs/design-handoff/live/ncaa-tv-source.html`). The controller is drawn at 60% of the prototype size so the TV, Xbox 360 and controller all fit in the bay. Tap the TV (or press Space in the full view) to snap the ball; the full view has Snap / Pass, Play type, Auto Play, Scanlines, Power and Sound. The game stack, controller and surge protector are painted out of `twood.webp` by `tools/remove_twood_bay.py` (the coloring books stay); re-run it on a larger render. The surge protector item is removed from `lockers.json` and `lockers.classic.json`.
+
+**TV and DVD player (Potter).** `createDvdTv` in `js/trophy-live.js` (source in `docs/design-handoff/live/dvd-tv-source.html`; the DVD stack sprite is `img/trophy-case/live/dvd-stack.webp`). It cycles Joe Dirt, Rounders, Zoolander, Austin Powers and Get Rich or Die Tryin' on its own. Tap the TV or the stack for the next DVD; the full view has Next DVD, Pause/Play, Auto Cycle, Scanlines, Power and Sound, and Space pauses. The TV, player and DVD stack are painted out of `potter.webp` by `tools/remove_potter_bay.py`; re-run it on a larger render. The old DVD-logo bounce stays only in the built cabinet (`?built=1`).
 
 Adding another live widget: add a `createX` factory and an entry in `GNLive.kinds` (crop, full size, buttons, status line), then a `{ type: 'x', box: [...] }` item in `ART_LIVE`.

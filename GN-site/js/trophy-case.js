@@ -1846,10 +1846,10 @@
   // each box is [left, top, width, height] in those pixels, so they stay put if a larger render of the same
   // picture is installed. `anim` names a drawing from animInner(); `squash` flattens a circle into the
   // ellipse a round object makes in the picture; `clip` is a CSS clip-path for tapered shapes.
-  // `type` ('fishtank', 'doompc', 'ncaatv') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
+  // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
   var ART_LIVE = {
     trey:    { base: [517, 1118], items: [{ anim: 'laptop', box: [91, 957, 109, 70], radius: '3%', params: { color: '#7CFC9A' } }] },
-    potter:  { base: [518, 1118], items: [{ anim: 'dvd-bounce', box: [121, 885, 134, 101], radius: '10% / 12%' }] },
+    potter:  { base: [518, 1118], items: [{ type: 'dvdtv', label: 'Live TV cycling through five DVDs', box: [78, 891, 366, 185] }] },
     taylor:  { base: [672, 1192], items: [{ anim: 'tv-infomercial', box: [152, 1005, 112, 93], radius: '9% / 8%' }] },
     waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }] },
     twood:   { base: [518, 1118], items: [{ type: 'ncaatv', label: 'Live NCAA Football on an Xbox 360', box: [203, 916, 238, 155] }, { anim: 'lava-lamp', box: [401, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
@@ -1866,6 +1866,7 @@
   var LIVE_TEXT = {
     fishtank: { open: 'Open the fish tank: feed the fish, make bubbles, tap the glass', hint: 'Tap the fish tank to feed the fish.' },
     doompc: { open: 'Open the 1998 PC: play the shooter on its screen', hint: 'Tap the old PC to play.' },
+    dvdtv: { open: 'Open the TV: switch between the five DVDs on the player', hint: 'Tap the TV or the DVD stack to switch movies.' },
     ncaatv: { open: 'Open the TV: watch NCAA Football on the Xbox 360', hint: 'Tap the TV to snap the ball.' }
   };
   function liveHints(slug) {

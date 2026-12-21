@@ -3686,6 +3686,838 @@
     };
   }
 
+  // ===========================================================================
+  // CRT TV and DVD player cycling through five DVDs (Potter's locker)
+  // Drawing code: docs/design-handoff/live/dvd-tv-source.html, unchanged except where marked
+  // (no backdrop or stand in a locker, the DVD stack loaded from a file, DOM wiring replaced by the API below).
+  // ===========================================================================
+  var DVDTV_CROP = { x: 40, y: 66, w: 904, h: 458 };   // TV, player and DVD stack (no wall, no stand, no remote)
+  var DVDTV_FULL = { x: 0, y: 0, w: 960, h: 590 };
+  var STACK_SRC = 'img/trophy-case/live/dvd-stack.webp';
+
+  function createDvdTv(canvas, opts) {
+    opts = opts || {};
+    var ctx, crop, TRANSPARENT = !!opts.transparent, onChange = opts.onChange || null;
+    var running = false, raf = 0, lastTs = 0, keysOn = false;
+    const W = 960, H = 590;
+
+    function attach(cv, cr, scale, transparent) {
+      canvas = cv;
+      crop = cr || DVDTV_CROP;
+      TRANSPARENT = !!transparent;
+      var s = scale || 0.5;
+      canvas.width = Math.max(40, Math.round(crop.w * s));
+      canvas.height = Math.max(24, Math.round(crop.h * s));
+      ctx = canvas.getContext('2d');
+    }
+    attach(canvas, opts.crop, opts.scale, opts.transparent);
+
+    // ---- the prototype ----
+      const PAL = {
+        ink: "#1B1208",
+        frame: "#4B525A",
+        frameDark: "#353B42",
+        wall: "#8A929A",
+        wallShade: "#6B737B",
+        wood: "#7A5E48",
+        woodShade: "#574131",
+        trophyWood: "#A86434",
+        trophyWoodShade: "#78431F",
+        gold: "#E8B238",
+        goldShade: "#B8821B",
+        cream: "#F7F1E3",
+        white: "#EAE6DC",
+        blue: "#2E6BB0",
+        blueLight: "#6BB8E8",
+        red: "#C83E37",
+        redShade: "#8F2722",
+        green: "#3B7A52",
+        greenBright: "#7AC142",
+        purple: "#6E468F",
+        crtOff: "#1D1B1A"
+      };
+
+      // CRT TV Inner Screen Viewport
+      const SCR = {
+        x: 112,
+        y: 72,
+        w: 406,
+        h: 266,
+        r: 18
+      };
+
+      // The DVD stack is a sprite (img/trophy-case/live/dvd-stack.webp) rather than an inline data URI.
+      const dvdStackImg = new Image();
+      let dvdStackLoaded = false;
+      dvdStackImg.onload = function () { dvdStackLoaded = true; if (!running && ctx) render(); };
+      dvdStackImg.src = STACK_SRC;
+
+      const MOVIES = [
+        { id: "joedirt", title: "JOE DIRT", badgeCol: PAL.gold, textCol: PAL.ink, ch: "CH 03" },
+        { id: "rounders", title: "ROUNDERS", badgeCol: PAL.green, textCol: PAL.cream, ch: "CH 03" },
+        { id: "zoolander", title: "ZOOLANDER", badgeCol: PAL.greenBright, textCol: PAL.ink, ch: "CH 03" },
+        { id: "austin", title: "AUSTIN POWERS", badgeCol: PAL.blue, textCol: PAL.cream, ch: "CH 03" },
+        { id: "getrich", title: "GET RICH OR DIE TRYIN'", badgeCol: PAL.red, textCol: PAL.cream, ch: "CH 03" }
+      ];
+
+      let movieIdx = 0;
+      let movieTimer = 0;
+      let playElapsed = 42; // DVD timecode seconds
+      let isPlaying = true;
+      let autoCycle = true;
+      let scanlines = true;
+      let powerOn = true;
+      let powerAnim = 1.0;
+      let transitionTimer = 0; // >0 shows brief DVD disc load / static wipe
+      let trayOpenAnim = 0;
+      let soundOn = false;
+      let audioCtx = null;
+      let lastTime = 0;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playSound(kind) {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        if (kind === "swap") {
+          // DVD tray click + soft ascending chime
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (kind === "power") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(powerOn ? 160 : 480, now);
+          osc.frequency.exponentialRampToValueAtTime(powerOn ? 480 : 100, now + 0.15);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+      }
+
+      function updateReadout() {
+        const m = MOVIES[movieIdx];
+        if (onChange) onChange({ idx: movieIdx + 1, total: MOVIES.length, title: m.title });
+      }
+
+      function nextMovie() {
+        if (!powerOn) return;
+        movieIdx = (movieIdx + 1) % MOVIES.length;
+        movieTimer = 0;
+        playElapsed = 12 + movieIdx * 23;
+        transitionTimer = 0.72;
+        trayOpenAnim = 1.0;
+        updateReadout();
+        playSound("swap");
+      }
+
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function fillStrokeRR(x, y, w, h, r, fill, lw) {
+        roundRectPath(x, y, w, h, r);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (lw > 0) {
+          ctx.lineWidth = lw;
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      }
+
+      // === 5 Animated Cel-Shaded Movie Mini-Scenes Inside the CRT Screen ===
+      function drawMovieScene(movieId, t) {
+        const sx = SCR.x;
+        const sy = SCR.y;
+        const sw = SCR.w;
+        const sh = SCR.h;
+
+        if (movieId === "joedirt") {
+          // Sunny desert sky, scrolling clouds, turquoise camper trailer, cacti, cartoon mop guy & dog!
+          ctx.fillStyle = PAL.blueLight;
+          ctx.fillRect(sx, sy, sw, sh * 0.56);
+
+          // Fluffy cel clouds
+          ctx.fillStyle = PAL.cream;
+          const cx1 = sx + ((t * 24) % (sw + 100)) - 50;
+          const cx2 = sx + ((t * 18 + 210) % (sw + 100)) - 50;
+          roundRectPath(cx1, sy + 28, 76, 20, 10);
+          ctx.fill();
+          roundRectPath(cx2, sy + 52, 62, 16, 8);
+          ctx.fill();
+
+          // Desert mesas & sand
+          ctx.fillStyle = PAL.trophyWood;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy + sh * 0.56);
+          ctx.lineTo(sx + 65, sy + sh * 0.42);
+          ctx.lineTo(sx + 140, sy + sh * 0.42);
+          ctx.lineTo(sx + 185, sy + sh * 0.56);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#DFC086";
+          ctx.fillRect(sx, sy + sh * 0.56, sw, sh * 0.44);
+          ctx.fillStyle = PAL.ink;
+          ctx.fillRect(sx, sy + sh * 0.56, sw, 3);
+
+          // Turquoise Camper Trailer on right
+          const tx = sx + 255;
+          const ty = sy + 114;
+          fillStrokeRR(tx, ty, 112, 62, 22, "#4F9B8C", 3.5);
+          fillStrokeRR(tx + 14, ty + 14, 34, 22, 4, PAL.cream, 2.5);
+          fillStrokeRR(tx + 58, ty + 14, 24, 44, 4, PAL.white, 2.5);
+          ctx.beginPath();
+          ctx.arc(tx + 52, ty + 62, 11, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.frameDark;
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+
+          // Cartoon Mullet Guy holding a sweeping mop!
+          const mx = sx + 128;
+          const my = sy + 118 + Math.sin(t * 7) * 3;
+          // Plaid shirt body
+          fillStrokeRR(mx - 18, my + 24, 36, 44, 8, PAL.red, 3.2);
+          // Blue jeans
+          fillStrokeRR(mx - 15, my + 64, 13, 30, 4, PAL.blue, 3);
+          fillStrokeRR(mx + 2, my + 64, 13, 30, 4, PAL.blue, 3);
+          // Mullet hair (back flow!)
+          fillStrokeRR(mx - 22, my + 2, 18, 30, 7, PAL.trophyWood, 3);
+          // Head
+          ctx.beginPath();
+          ctx.arc(mx, my + 12, 15, 0, Math.PI * 2);
+          ctx.fillStyle = "#F0C5A2";
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+          // Big animated mop swaying!
+          const mopSwing = Math.sin(t * 5) * 0.22;
+          ctx.save();
+          ctx.translate(mx + 14, my + 42);
+          ctx.rotate(-0.6 + mopSwing);
+          ctx.strokeStyle = PAL.trophyWoodShade;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(-26, 36);
+          ctx.lineTo(44, -46);
+          ctx.stroke();
+          // Mop head
+          fillStrokeRR(30, -68, 32, 28, 10, PAL.white, 3);
+          ctx.restore();
+
+          // Happy golden dog bouncing next to him
+          const dx = sx + 188;
+          const dy = sy + 186 - Math.abs(Math.sin(t * 6)) * 8;
+          fillStrokeRR(dx - 16, dy, 32, 22, 8, PAL.gold, 3);
+          ctx.beginPath();
+          ctx.arc(dx - 10, dy - 6, 11, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.gold;
+          ctx.fill();
+          ctx.stroke();
+        } else if (movieId === "rounders") {
+          // Underground poker room — green felt table, tall stacks of chips, sliding pocket Aces!
+          ctx.fillStyle = "#1E1917";
+          ctx.fillRect(sx, sy, sw, sh);
+
+          // Warm overhead pool-lamp cone (flat cel trapezoid)
+          ctx.fillStyle = "#2E261F";
+          ctx.beginPath();
+          ctx.moveTo(sx + sw / 2 - 48, sy);
+          ctx.lineTo(sx + sw / 2 + 48, sy);
+          ctx.lineTo(sx + sw - 20, sy + sh);
+          ctx.lineTo(sx + 20, sy + sh);
+          ctx.closePath();
+          ctx.fill();
+
+          // Overhead green banker's shade lamp
+          fillStrokeRR(sx + sw / 2 - 52, sy - 6, 104, 24, 10, PAL.green, 3.5);
+          ctx.fillStyle = PAL.gold;
+          ctx.fillRect(sx + sw / 2 - 38, sy + 16, 76, 6);
+
+          // Oval Green Felt Poker Table
+          ctx.beginPath();
+          ctx.ellipse(sx + sw / 2, sy + sh * 0.78, 224, 108, 0, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.wood;
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.ellipse(sx + sw / 2, sy + sh * 0.78, 198, 86, 0, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.green;
+          ctx.fill();
+          ctx.stroke();
+
+          // Tall Poker Chip Stacks (left & right)
+          const stacks = [
+            { x: sx + 74, y: sy + 168, n: 6, col: PAL.red },
+            { x: sx + 106, y: sy + 178, n: 8, col: PAL.blue },
+            { x: sx + 300, y: sy + 172, n: 7, col: PAL.gold },
+            { x: sx + 332, y: sy + 162, n: 5, col: PAL.red }
+          ];
+          for (const st of stacks) {
+            for (let k = 0; k < st.n; k++) {
+              fillStrokeRR(st.x, st.y - k * 8, 28, 9, 4, st.col, 2.2);
+            }
+          }
+
+          // Animated Pocket Aces sliding into center!
+          const slide = Math.min(1, (t % 3.2) / 0.8);
+          const cardY = sy + 150 - slide * 28;
+          ctx.save();
+          ctx.translate(sx + sw / 2 - 22, cardY);
+          ctx.rotate(-0.14);
+          fillStrokeRR(-22, -30, 44, 60, 5, PAL.cream, 3);
+          ctx.fillStyle = PAL.ink;
+          ctx.font = "900 18px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("A\u2660", 0, 6);
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(sx + sw / 2 + 22, cardY + 2);
+          ctx.rotate(0.14);
+          fillStrokeRR(-22, -30, 44, 60, 5, PAL.cream, 3);
+          ctx.fillStyle = PAL.red;
+          ctx.font = "900 18px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("A\u2665", 0, 6);
+          ctx.restore();
+        } else if (movieId === "zoolander") {
+          // Fashion Runway with flashing camera bulbs & cartoon "BLUE STEEL" pose!
+          ctx.fillStyle = "#1B1E2A";
+          ctx.fillRect(sx, sy, sw, sh);
+
+          // Twin sweeping blue spotlights
+          ctx.fillStyle = "rgba(46, 107, 176, 0.35)";
+          const sway = Math.sin(t * 2.6) * 40;
+          ctx.beginPath();
+          ctx.moveTo(sx + 60, sy);
+          ctx.lineTo(sx + 100, sy);
+          ctx.lineTo(sx + sw / 2 + sway + 50, sy + sh);
+          ctx.lineTo(sx + sw / 2 + sway - 50, sy + sh);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(sx + sw - 100, sy);
+          ctx.lineTo(sx + sw - 60, sy);
+          ctx.lineTo(sx + sw / 2 - sway + 50, sy + sh);
+          ctx.lineTo(sx + sw / 2 - sway - 50, sy + sh);
+          ctx.closePath();
+          ctx.fill();
+
+          // Catwalk Runway Floor
+          ctx.fillStyle = PAL.wall;
+          ctx.beginPath();
+          ctx.moveTo(sx + sw / 2 - 64, sy + 146);
+          ctx.lineTo(sx + sw / 2 + 64, sy + 146);
+          ctx.lineTo(sx + sw - 36, sy + sh);
+          ctx.lineTo(sx + 36, sy + sh);
+          ctx.closePath();
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+
+          // Cartoon Male Model striking "Blue Steel"
+          const cx = sx + sw / 2;
+          const cy = sy + 116 + Math.sin(t * 5) * 2;
+          // Sleek shiny dark suit
+          fillStrokeRR(cx - 24, cy + 28, 48, 64, 10, PAL.frameDark, 3.5);
+          // Leopard/patterned collar pop
+          fillStrokeRR(cx - 10, cy + 28, 20, 20, 4, PAL.purple, 2.5);
+          // Iconic tall spiky hair!
+          ctx.fillStyle = PAL.ink;
+          ctx.beginPath();
+          ctx.moveTo(cx - 18, cy + 4);
+          ctx.lineTo(cx - 14, cy - 22);
+          ctx.lineTo(cx - 2, cy - 12);
+          ctx.lineTo(cx + 8, cy - 26);
+          ctx.lineTo(cx + 20, cy - 10);
+          ctx.lineTo(cx + 18, cy + 6);
+          ctx.closePath();
+          ctx.fill();
+          // Face with dramatic Blue Steel pout
+          ctx.beginPath();
+          ctx.arc(cx, cy + 12, 17, 0, Math.PI * 2);
+          ctx.fillStyle = "#F0C5A2";
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+          // Blue steel eyes + tiny duck-lip pout
+          ctx.fillStyle = PAL.blue;
+          ctx.fillRect(cx - 9, cy + 7, 5, 4);
+          ctx.fillRect(cx + 4, cy + 7, 5, 4);
+          ctx.beginPath();
+          ctx.arc(cx, cy + 19, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.red;
+          ctx.fill();
+
+          // Flashing paparazzi camera stars!
+          for (let f = 0; f < 4; f++) {
+            const flashOn = Math.sin(t * 14 + f * 2.1) > 0.72;
+            if (!flashOn) continue;
+            const fx = f < 2 ? sx + 38 + f * 32 : sx + sw - 70 + (f - 2) * 32;
+            const fy = sy + 148 + (f % 2) * 36;
+            ctx.beginPath();
+            ctx.arc(fx, fy, 12, 0, Math.PI * 2);
+            ctx.fillStyle = PAL.cream;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = PAL.ink;
+            ctx.stroke();
+          }
+        } else if (movieId === "austin") {
+          // Groovy 60s spinning flat-cel sunburst stripes + red velvet suit silhouette!
+          const cx = sx + sw / 2;
+          const cy = sy + sh / 2;
+          const wedgeCols = [PAL.blue, PAL.gold, PAL.greenBright, PAL.red, PAL.purple, PAL.cream];
+          const numWedges = 12;
+          for (let i = 0; i < numWedges; i++) {
+            const a1 = (i / numWedges) * Math.PI * 2 + t * 0.65;
+            const a2 = ((i + 1) / numWedges) * Math.PI * 2 + t * 0.65;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, 290, a1, a2);
+            ctx.closePath();
+            ctx.fillStyle = wedgeCols[i % wedgeCols.length];
+            ctx.fill();
+          }
+
+          // Groovy cartoon spy in red crushed velvet suit & thick black glasses!
+          const by = sy + 104 + Math.sin(t * 7) * 5;
+          // Velvet suit
+          fillStrokeRR(cx - 34, by + 34, 68, 84, 14, PAL.red, 3.8);
+          // White ruffled cravat
+          fillStrokeRR(cx - 10, by + 36, 20, 34, 6, PAL.cream, 2.5);
+          // Bob haircut
+          ctx.beginPath();
+          ctx.arc(cx, by + 12, 24, Math.PI * 0.85, Math.PI * 2.15);
+          ctx.fillStyle = PAL.trophyWoodShade;
+          ctx.fill();
+          ctx.lineWidth = 3.2;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+          // Face
+          ctx.beginPath();
+          ctx.arc(cx, by + 16, 17, 0, Math.PI * 2);
+          ctx.fillStyle = "#F0C5A2";
+          ctx.fill();
+          ctx.stroke();
+          // Thick black 60s glasses!
+          fillStrokeRR(cx - 16, by + 10, 14, 10, 3, PAL.cream, 3);
+          fillStrokeRR(cx + 2, by + 10, 14, 10, 3, PAL.cream, 3);
+          // Big groovy grin
+          ctx.beginPath();
+          ctx.arc(cx, by + 24, 6, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.fillStyle = PAL.cream;
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // GET RICH OR DIE TRYIN' — Crimson sunset skyline, suspension bridge & pulsing gold EQ!
+          ctx.fillStyle = PAL.redShade;
+          ctx.fillRect(sx, sy, sw, sh * 0.48);
+          ctx.fillStyle = PAL.red;
+          ctx.fillRect(sx, sy + sh * 0.28, sw, sh * 0.34);
+
+          // Sunset orb
+          ctx.beginPath();
+          ctx.arc(sx + sw / 2, sy + 126, 46, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.gold;
+          ctx.fill();
+
+          // Dark city skyline & bridge towers
+          ctx.fillStyle = PAL.ink;
+          ctx.fillRect(sx, sy + 146, sw, sh - 146);
+          const bldgs = [20, 44, 28, 60, 34, 24, 52, 38, 48, 30, 58, 26];
+          for (let i = 0; i < bldgs.length; i++) {
+            ctx.fillRect(sx + i * 34, sy + 146 - bldgs[i], 30, bldgs[i]);
+          }
+          // Suspension bridge cables
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(sx + 92, sy + 56);
+          ctx.lineTo(sx + 92, sy + 150);
+          ctx.moveTo(sx + 314, sy + 56);
+          ctx.lineTo(sx + 314, sy + 150);
+          ctx.moveTo(sx, sy + 116);
+          ctx.quadraticCurveTo(sx + 92, sy + 56, sx + 203, sy + 132);
+          ctx.quadraticCurveTo(sx + 314, sy + 56, sx + sw, sy + 116);
+          ctx.stroke();
+
+          // Pulsing gold hip-hop beat equalizer bars along bottom
+          for (let b = 0; b < 14; b++) {
+            const bh = 16 + Math.abs(Math.sin(t * 7 + b * 0.7)) * 42;
+            fillStrokeRR(sx + 24 + b * 26, sy + sh - 54 - bh, 18, bh, 4, b % 2 === 0 ? PAL.gold : PAL.red, 2.5);
+          }
+        }
+
+        // Bottom Movie Title OSD Ribbon inside CRT
+        const m = MOVIES[movieIdx];
+        fillStrokeRR(sx + 16, sy + sh - 44, sw - 32, 30, 7, m.badgeCol, 3);
+        ctx.fillStyle = m.textCol;
+        ctx.font = "900 15px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(m.title, sx + sw / 2, sy + sh - 24);
+
+        // Top-right green VHS/DVD OSD ("PLAY ►" or "PAUSE ❚❚")
+        ctx.fillStyle = "#58C26A";
+        ctx.font = "900 12px Inter, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(isPlaying ? "PLAY \u25B6" : "PAUSE \u275A\u275A", sx + sw - 16, sy + 24);
+        ctx.textAlign = "left";
+        ctx.fillText("DVD-VIDEO", sx + 16, sy + 24);
+      }
+
+      function drawScreen(time) {
+        ctx.save();
+        roundRectPath(SCR.x, SCR.y, SCR.w, SCR.h, SCR.r);
+        ctx.clip();
+
+        ctx.fillStyle = PAL.crtOff;
+        ctx.fillRect(SCR.x, SCR.y, SCR.w, SCR.h);
+
+        if (powerAnim <= 0.02) {
+          ctx.fillStyle = "rgba(247, 241, 227, 0.12)";
+          ctx.beginPath();
+          ctx.moveTo(SCR.x + 28, SCR.y + 18);
+          ctx.lineTo(SCR.x + 88, SCR.y + 18);
+          ctx.lineTo(SCR.x + 42, SCR.y + 118);
+          ctx.lineTo(SCR.x + 14, SCR.y + 118);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+          return;
+        }
+
+        if (powerAnim < 0.99) {
+          const midY = SCR.y + SCR.h / 2;
+          const halfH = Math.max(2, (SCR.h / 2) * powerAnim);
+          ctx.fillStyle = PAL.cream;
+          ctx.fillRect(SCR.x, midY - halfH, SCR.w, halfH * 2);
+          ctx.restore();
+          return;
+        }
+
+        if (transitionTimer > 0) {
+          // Classic blue DVD player "READING DISC..." screen!
+          ctx.fillStyle = PAL.blue;
+          ctx.fillRect(SCR.x, SCR.y, SCR.w, SCR.h);
+          fillStrokeRR(SCR.x + 76, SCR.y + 104, SCR.w - 152, 54, 10, PAL.frameDark, 3.5);
+          ctx.fillStyle = PAL.cream;
+          ctx.font = "900 17px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("LOADING DVD...", SCR.x + SCR.w / 2, SCR.y + 137);
+        } else {
+          drawMovieScene(MOVIES[movieIdx].id, playElapsed);
+        }
+
+        // Optional CRT Scanlines
+        if (scanlines) {
+          ctx.fillStyle = "rgba(27, 18, 8, 0.15)";
+          for (let sy = SCR.y; sy < SCR.y + SCR.h; sy += 4) {
+            ctx.fillRect(SCR.x, sy, SCR.w, 1.4);
+          }
+        }
+
+        // Crisp upper-left glass reflection pill
+        ctx.fillStyle = "rgba(247, 241, 227, 0.11)";
+        ctx.beginPath();
+        ctx.moveTo(SCR.x + 18, SCR.y + 10);
+        ctx.lineTo(SCR.x + 64, SCR.y + 10);
+        ctx.lineTo(SCR.x + 26, SCR.y + 92);
+        ctx.lineTo(SCR.x + 8, SCR.y + 92);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Draw TV, DVD Player, Remote, and Our Transparent DVD Stack!
+      function drawScene(time) {
+        // 1. Trophy Room Wall Backdrop (not in a locker: the locker is the room)
+        if (!TRANSPARENT) {
+        ctx.fillStyle = "#24332A";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#1D2A22";
+        ctx.fillRect(0, 0, W, 434);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, 434, W, 4);
+
+        // 2. Walnut Wooden Entertainment Stand
+        ctx.fillStyle = PAL.wood;
+        ctx.fillRect(0, 456, W, 134);
+        ctx.fillStyle = PAL.woodShade;
+        ctx.fillRect(0, 514, W, 76);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, 456, W, 5);
+        ctx.fillRect(0, 512, W, 4);
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(24, 463, 136, 5);
+
+        }
+
+        // In a locker the TV and player stand on the shelf floor, level with the DVD stack.
+        ctx.save();
+        if (TRANSPARENT) ctx.translate(0, 38);
+
+        // 3. Silver/Slate Early-2000s DVD Player (underneath CRT TV)
+        const dvdX = 64;
+        const dvdY = 408;
+        const dvdW = 502;
+        const dvdH = 68;
+        fillStrokeRR(dvdX, dvdY, dvdW, dvdH, 10, PAL.wall, 5);
+        // Cel lower-right shadow strip
+        ctx.fillStyle = PAL.wallShade;
+        ctx.fillRect(dvdX + 6, dvdY + dvdH - 16, dvdW - 12, 12);
+        ctx.fillRect(dvdX + dvdW - 18, dvdY + 6, 14, dvdH - 12);
+        roundRectPath(dvdX, dvdY, dvdW, dvdH, 10);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Disc Tray Door (left side — slides slightly open during disc swap!)
+        const trayShift = trayOpenAnim * 8;
+        fillStrokeRR(dvdX + 20, dvdY + 14 + trayShift * 0.4, 166, 24, 5, PAL.frameDark, 3);
+        ctx.fillStyle = PAL.cream;
+        ctx.font = "900 10px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("DVD-VIDEO", dvdX + 103, dvdY + 30 + trayShift * 0.4);
+
+        // Center Glowing LED Timecode Display
+        fillStrokeRR(dvdX + 202, dvdY + 13, 152, 34, 6, "#1E2226", 3);
+        if (powerOn) {
+          const mins = String(Math.floor(playElapsed / 60)).padStart(2, "0");
+          const secs = String(Math.floor(playElapsed % 60)).padStart(2, "0");
+          ctx.fillStyle = "#58C26A";
+          ctx.font = "900 14px Inter, sans-serif";
+          ctx.textAlign = "center";
+          const ledTxt = transitionTimer > 0 ? "LOAD..." : (isPlaying ? "\u25B6 00:" + mins + ":" + secs : "\u275A\u275A PAUSE");
+          ctx.fillText(ledTxt, dvdX + 278, dvdY + 35);
+        }
+
+        // Physical DVD Transport Buttons (right side)
+        const btns = ["\u25C0", "\u25B6", "\u25A0", "\u23CF"];
+        for (let i = 0; i < btns.length; i++) {
+          fillStrokeRR(dvdX + 370 + i * 28, dvdY + 18, 22, 22, 4, PAL.white, 2.5);
+          ctx.fillStyle = PAL.ink;
+          ctx.font = "900 10px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(btns[i], dvdX + 381 + i * 28, dvdY + 33);
+        }
+
+        // 4. Chunky Retro CRT TV sitting on top of the DVD Player
+        const tvX = 48;
+        const tvY = 34;
+        const tvW = 534;
+        const tvH = 378;
+        fillStrokeRR(tvX, tvY, tvW, tvH, 24, PAL.frame, 5.5);
+
+        ctx.save();
+        roundRectPath(tvX + 3, tvY + 3, tvW - 6, tvH - 6, 21);
+        ctx.clip();
+        ctx.fillStyle = PAL.frameDark;
+        ctx.fillRect(tvX + tvW - 26, tvY, 26, tvH);
+        ctx.fillRect(tvX, tvY + tvH - 24, tvW, 24);
+        ctx.restore();
+        roundRectPath(tvX, tvY, tvW, tvH, 24);
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Upper-left cream highlight pill on TV
+        ctx.fillStyle = PAL.cream;
+        roundRectPath(tvX + 24, tvY + 10, 148, 6, 3);
+        ctx.fill();
+
+        // Left & Right Built-In Speaker Grilles
+        drawSpeakerGrille(tvX + 16, tvY + 86, 32, 204);
+        drawSpeakerGrille(tvX + tvW - 48, tvY + 86, 32, 204);
+
+        // Recessed CRT Screen Bezel
+        fillStrokeRR(SCR.x - 12, SCR.y - 12, SCR.w + 24, SCR.h + 24, 22, PAL.frameDark, 4);
+        fillStrokeRR(SCR.x - 4, SCR.y - 4, SCR.w + 8, SCR.h + 8, 19, PAL.ink, 3);
+
+        // TV Lower Chin Controls & Power LED
+        fillStrokeRR(tvX + tvW / 2 - 40, tvY + tvH - 36, 80, 16, 4, PAL.wall, 2.5);
+        ctx.fillStyle = PAL.ink;
+        ctx.font = "900 9.5px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("DVD-TV", tvX + tvW / 2, tvY + tvH - 24);
+
+        ctx.beginPath();
+        ctx.arc(tvX + tvW - 76, tvY + tvH - 28, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = powerOn ? "#58C26A" : PAL.red;
+        ctx.fill();
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // 5. Render Animated Movie Screen inside CRT!
+        drawScreen(time);
+
+        ctx.restore();
+
+        // 6. Our Exact Style-Bible 5-DVD Stack Sitting Right Beside the TV & DVD Player!
+        if (dvdStackLoaded) {
+          // Ground shadow under DVD stack
+          ctx.beginPath();
+          ctx.ellipse(768, 474, 140, 18, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(27, 18, 8, 0.34)";
+          ctx.fill();
+          ctx.drawImage(dvdStackImg, 594, 260, 344, 258);
+        }
+
+        // 7. Chunky Cel-Shaded DVD Remote Control on the walnut stand in front
+        if (!TRANSPARENT) drawRemote(248, 524);
+      }
+
+      function drawSpeakerGrille(x, y, w, h) {
+        fillStrokeRR(x, y, w, h, 7, PAL.frameDark, 3);
+        ctx.fillStyle = PAL.ink;
+        for (let sy = y + 12; sy < y + h - 8; sy += 10) {
+          ctx.fillRect(x + 6, sy, w - 12, 3);
+        }
+      }
+
+      function drawRemote(x, y) {
+        fillStrokeRR(x, y, 146, 38, 10, PAL.frameDark, 4);
+        // Red power button
+        ctx.beginPath();
+        ctx.arc(x + 20, y + 19, 6, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.red;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+        // Number / transport pads
+        for (let i = 0; i < 4; i++) {
+          fillStrokeRR(x + 36 + i * 24, y + 10, 16, 8, 2, PAL.wall, 1.8);
+          fillStrokeRR(x + 36 + i * 24, y + 21, 16, 8, 2, i === 3 ? PAL.gold : PAL.white, 1.8);
+        }
+      }
+
+      function update(dt) {
+        const targetPower = powerOn ? 1.0 : 0.0;
+        powerAnim += (targetPower - powerAnim) * Math.min(1, dt * 10);
+        if (trayOpenAnim > 0) trayOpenAnim = Math.max(0, trayOpenAnim - dt * 2.2);
+
+        if (!powerOn) return;
+
+        if (transitionTimer > 0) {
+          transitionTimer = Math.max(0, transitionTimer - dt);
+          return;
+        }
+
+        if (isPlaying) {
+          playElapsed += dt;
+          movieTimer += dt;
+          if (autoCycle && movieTimer >= 5.5) {
+            nextMovie();
+          }
+        }
+      }
+
+
+      function render() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var sx = canvas.width / crop.w, sy = canvas.height / crop.h;
+        ctx.setTransform(sx, 0, 0, sy, -crop.x * sx, -crop.y * sy);
+        drawScene(performance.now() / 1000);
+      }
+      function frame(ts) {
+        if (!running) return;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+        lastTs = ts;
+        update(dt);
+        render();
+        raf = requestAnimationFrame(frame);
+      }
+
+    // ---- wrapper API ----
+    function counts() { return { idx: movieIdx + 1, total: MOVIES.length, title: MOVIES[movieIdx].title }; }
+    function togglePlay() { isPlaying = !isPlaying; return { label: isPlaying ? 'Pause' : 'Play', pressed: isPlaying }; }
+    function onKeyDown(e) {
+      if (!keysOn || e.code !== 'Space') return;
+      e.preventDefault();
+      togglePlay();
+      if (onChange) onChange(counts());
+      var b = document.querySelector('.gntc-tankbar [data-a="play"]');
+      if (b) b.textContent = isPlaying ? 'Pause' : 'Play';
+    }
+    window.addEventListener('keydown', onKeyDown);
+
+    return {
+      start: function () { if (running) return; running = true; lastTs = performance.now(); raf = requestAnimationFrame(frame); },
+      stop: function () { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+      renderOnce: render, attach: attach,
+      isRunning: function () { return running; },
+      enableKeys: function (on) { keysOn = !!on; },
+      act: function (name) {
+        if (name === 'next') { if (soundOn) initAudio(); nextMovie(); return {}; }
+        if (name === 'play') return togglePlay();
+        if (name === 'auto') { autoCycle = !autoCycle; return { label: 'Auto Cycle: ' + (autoCycle ? 'ON' : 'OFF'), pressed: autoCycle }; }
+        if (name === 'scanlines') { scanlines = !scanlines; return { label: 'Scanlines: ' + (scanlines ? 'ON' : 'OFF'), pressed: scanlines }; }
+        if (name === 'power') { powerOn = !powerOn; if (soundOn) { initAudio(); playSound('power'); } return { label: 'Power: ' + (powerOn ? 'ON' : 'OFF'), pressed: powerOn }; }
+        if (name === 'sound') { soundOn = !soundOn; if (soundOn) initAudio(); return { label: 'Sound: ' + (soundOn ? 'On' : 'Off'), pressed: soundOn }; }
+        return {};
+      },
+      dropAt: function () { if (soundOn) initAudio(); nextMovie(); if (!running) render(); },   // a click on the TV or the stack swaps the DVD
+      counts: counts,
+      setOnChange: function (fn) { onChange = fn; },
+      destroy: function () {
+        this.stop();
+        window.removeEventListener('keydown', onKeyDown);
+        if (audioCtx && audioCtx.close) { try { audioCtx.close(); } catch (e) { /* already closed */ } }
+        audioCtx = null; soundOn = false;
+      }
+    };
+  }
+
   window.GNLive = window.GNLive || {};
   window.GNLive.createFishTank = createFishTank;
   window.GNLive.CABINET_CROP = CABINET_CROP;
@@ -3714,6 +4546,13 @@
       canvasLabel: 'A CRT TV playing NCAA Football 2012 with an Xbox 360 and a controller. Click to snap the ball.',
       buttons: [['snap', 'Snap / Pass!', 'p'], ['play', 'Play: Deep Pass', ''], ['auto', 'Auto Play: ON', 'b'], ['scanlines', 'Scanlines: ON', 's'], ['power', 'Power: ON', 'g'], ['sound', 'Sound: Off', 's']],
       status: function (c) { return 'ECU ' + c.ecu + ' \u2013 ' + c.opp + ' \u00b7 Q4'; }
+    },
+    dvdtv: {
+      create: createDvdTv, crop: DVDTV_CROP, full: DVDTV_FULL, title: 'TV and DVD player',
+      hint: 'Click the TV or the DVD stack to switch movies. Space pauses and resumes. Esc goes back to the locker.',
+      canvasLabel: 'A CRT TV and DVD player cycling through five DVDs. Click to switch movies.',
+      buttons: [['next', 'Next DVD \u00bb', ''], ['play', 'Pause', 'b'], ['auto', 'Auto Cycle: ON', 'p'], ['scanlines', 'Scanlines: ON', 's'], ['power', 'Power: ON', 'g'], ['sound', 'Sound: Off', 's']],
+      status: function (c) { return 'DVD ' + c.idx + '/' + c.total + ' \u00b7 ' + c.title; }
     }
   };
 })();
