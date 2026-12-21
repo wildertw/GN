@@ -4518,6 +4518,680 @@
     };
   }
 
+  // ===========================================================================
+  // Animated singing bass mount (Cody's locker)
+  // Drawing code: docs/design-handoff/live/singing-bass-source.html, unchanged except where marked
+  // (no wall backdrop in a locker, DOM wiring replaced by the API below).
+  // ===========================================================================
+  var BASS_CROP = { x: 140, y: 86, w: 690, h: 362 };   // the oval plaque and the bass (no wall)
+  var BASS_FULL = { x: 0, y: 0, w: 960, h: 560 };
+
+  function createBassMount(canvas, opts) {
+    opts = opts || {};
+    var ctx, crop, TRANSPARENT = !!opts.transparent, onChange = opts.onChange || null;
+    var running = false, raf = 0, lastTs = 0;
+    const W = 960, H = 560;
+
+    function attach(cv, cr, scale, transparent) {
+      canvas = cv;
+      crop = cr || BASS_CROP;
+      TRANSPARENT = !!transparent;
+      var s = scale || 0.5;
+      canvas.width = Math.max(40, Math.round(crop.w * s));
+      canvas.height = Math.max(24, Math.round(crop.h * s));
+      ctx = canvas.getContext('2d');
+    }
+    attach(canvas, opts.crop, opts.scale, opts.transparent);
+
+    // ---- the prototype ----
+      const PAL = {
+        ink: "#1B1208",
+        frame: "#4B525A",
+        wall: "#8A929A",
+        wallShade: "#6B737B",
+        wood: "#7A5E48",
+        woodShade: "#574131",
+        trophyWood: "#A86434",
+        trophyWoodShade: "#78431F",
+        gold: "#E8B238",
+        goldShade: "#B8821B",
+        cream: "#F7F1E3",
+        white: "#EAE6DC",
+        blue: "#2E6BB0",
+        red: "#C83E37",
+        redShade: "#8F2722",
+        green: "#3B7A52",
+        greenDark: "#275738",
+        greenLight: "#5B9E6D",
+        purple: "#6E468F"
+      };
+
+      // 3 Playful Novelty Tunes (frequencies in Hz)
+      const TUNES = [
+        { name: "River Funk", tempo: 145, notes: [261.6, 329.6, 392.0, 440.0, 392.0, 329.6, 293.7, 392.0] },
+        { name: "Beach Shag", tempo: 132, notes: [293.7, 369.9, 440.0, 493.9, 440.0, 369.9, 329.6, 293.7] },
+        { name: "Happy Bass", tempo: 160, notes: [329.6, 392.0, 493.9, 523.3, 493.9, 392.0, 440.0, 392.0] }
+      ];
+
+      let tuneIdx = 0;
+      let autoSing = true;
+      let singing = true;
+      let singTimer = 0;
+      let idleTimer = 0;
+      let headTurn = 0; // 0 = flat against plaque, 1 = turned out toward viewer!
+      let mouthOpen = 0; // 0..1
+      let tailFlap = 0; // -1..1
+      let manualFlopTimer = 0;
+      let redBtnPress = 0;
+      let blinkTimer = 2.4;
+      let isBlinking = false;
+      let noteIndex = 0;
+      let beatAccum = 0;
+      let notesParticles = [];
+      let soundOn = false;
+      let audioCtx = null;
+      let lastTime = 0;
+
+      // Red button location on lower-right of wooden plaque
+      const RED_BTN = { x: 644, y: 368, r: 20 };
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playNote(freq) {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      }
+
+      function playClick() {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.06);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      function spawnNoteParticle() {
+        const glyphs = ["\u266A", "\u266B"];
+        const cols = [PAL.gold, PAL.cream, PAL.blue, PAL.red];
+        notesParticles.push({
+          x: 325 + (Math.random() - 0.5) * 32,
+          y: 256 + (Math.random() - 0.5) * 18,
+          vx: -38 - Math.random() * 34,
+          vy: -42 - Math.random() * 32,
+          glyph: glyphs[Math.floor(Math.random() * glyphs.length)],
+          col: cols[Math.floor(Math.random() * cols.length)],
+          life: 1.5,
+          maxLife: 1.5
+        });
+      }
+
+      function startSinging() {
+        singing = true;
+        singTimer = 0;
+        redBtnPress = 0.22;
+        playClick();
+        updateStatus();
+      }
+
+      function updateStatus() {
+        if (onChange) onChange({ singing: singing, tune: TUNES[tuneIdx].name });
+      }
+
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function fillStrokeRR(x, y, w, h, r, fill, lw) {
+        roundRectPath(x, y, w, h, r);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (lw > 0) {
+          ctx.lineWidth = lw;
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      }
+
+      function drawWallBackdrop() {
+        if (TRANSPARENT) return;   // in a locker the locker is the wall
+        // Trophy Room cabinet wall with flat cel vertical slat lines (zero gradients!)
+        ctx.fillStyle = "#24332A";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#1E2B23";
+        for (let x = 0; x < W; x += 96) {
+          ctx.fillRect(x, 0, 48, H);
+        }
+        // Subtle wainscot molding rail
+        ctx.fillStyle = PAL.woodShade;
+        ctx.fillRect(0, 470, W, 90);
+        ctx.fillStyle = PAL.wood;
+        ctx.fillRect(0, 470, W, 16);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, 468, W, 5);
+        ctx.fillRect(0, 486, W, 4);
+      }
+
+      function drawWoodenPlaque() {
+        const cx = W / 2;
+        const cy = 266;
+
+        // Flat cel wall shadow under plaque (shifted slightly lower-right, zero blur)
+        ctx.beginPath();
+        ctx.ellipse(cx + 12, cy + 14, 336, 174, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.32)";
+        ctx.fill();
+
+        // Outer beveled walnut oval rim
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 336, 174, 0, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.woodShade;
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Inner raised wood face
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 308, 150, 0, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.trophyWood;
+        ctx.fill();
+
+        // Hard cel lower-right shadow crescent clipped inside inner wood face
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 308, 150, 0, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.beginPath();
+        ctx.ellipse(cx + 28, cy + 24, 310, 152, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = PAL.trophyWoodShade;
+        ctx.lineWidth = 34;
+        ctx.stroke();
+        ctx.restore();
+
+        // Re-stroke inner oval border
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 308, 150, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Crisp upper-left cream specular highlight arc on walnut bevel
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 322, 162, 0, Math.PI * 1.12, Math.PI * 1.38);
+        ctx.strokeStyle = PAL.cream;
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        // Blank Gold Brass Nameplate at Bottom Center of Plaque (Style Bible Style!)
+        fillStrokeRR(cx - 88, cy + 96, 176, 36, 7, PAL.gold, 4);
+        ctx.fillStyle = PAL.goldShade;
+        ctx.fillRect(cx - 82, cy + 120, 164, 8);
+        roundRectPath(cx - 88, cy + 96, 176, 36, 7);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+        // Tiny corner rivets + upper-left highlight
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(cx - 76, cy + 102, 46, 4);
+        ctx.fillStyle = PAL.ink;
+        ctx.beginPath();
+        ctx.arc(cx - 76, cy + 114, 3, 0, Math.PI * 2);
+        ctx.arc(cx + 76, cy + 114, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Iconic Red Push-Button on Lower-Right of Plaque!
+        const pressOffset = redBtnPress > 0 ? 3 : 0;
+        ctx.beginPath();
+        ctx.arc(RED_BTN.x, RED_BTN.y + 4, RED_BTN.r + 3, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.ink;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(RED_BTN.x, RED_BTN.y + pressOffset, RED_BTN.r, 0, Math.PI * 2);
+        ctx.fillStyle = redBtnPress > 0 ? PAL.redShade : PAL.red;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Button highlight pill
+        ctx.beginPath();
+        ctx.ellipse(RED_BTN.x - 6, RED_BTN.y - 7 + pressOffset, 6, 3, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+      }
+
+      function drawAnimatedBass(time) {
+        const cx = W / 2;
+        const cy = 250;
+
+        // Flat shadow of bass on plaque (expands slightly when head turns out!)
+        ctx.beginPath();
+        ctx.ellipse(cx + 6, cy + 28, 198, 62, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.25)";
+        ctx.fill();
+
+        // 1. Flapping Tail Fin (Right Side)
+        ctx.save();
+        ctx.translate(cx + 148, cy + 2);
+        const tailAngle = tailFlap * 0.34;
+        const tailScaleX = 1 - Math.abs(tailFlap) * 0.22;
+        ctx.rotate(tailAngle);
+        ctx.scale(tailScaleX, 1);
+
+        ctx.beginPath();
+        ctx.moveTo(-10, -18);
+        ctx.quadraticCurveTo(56, -68, 92, -62);
+        ctx.quadraticCurveTo(72, -10, 68, 0);
+        ctx.quadraticCurveTo(74, 16, 94, 58);
+        ctx.quadraticCurveTo(50, 66, -10, 18);
+        ctx.closePath();
+        ctx.fillStyle = PAL.greenDark;
+        ctx.fill();
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Tail fin rays
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(14, -10);
+        ctx.lineTo(68, -36);
+        ctx.moveTo(18, 0);
+        ctx.lineTo(58, 0);
+        ctx.moveTo(14, 10);
+        ctx.lineTo(68, 36);
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Spiky Dorsal Fin (Top)
+        ctx.beginPath();
+        ctx.moveTo(cx - 56, cy - 58);
+        ctx.quadraticCurveTo(cx - 28, cy - 118, cx + 10, cy - 96);
+        ctx.quadraticCurveTo(cx + 42, cy - 114, cx + 82, cy - 86);
+        ctx.quadraticCurveTo(cx + 114, cy - 64, cx + 116, cy - 34);
+        ctx.lineTo(cx - 56, cy - 48);
+        ctx.closePath();
+        ctx.fillStyle = PAL.greenDark;
+        ctx.fill();
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // 3. Lower Pelvic & Anal Fins
+        ctx.beginPath();
+        ctx.moveTo(cx + 56, cy + 42);
+        ctx.quadraticCurveTo(cx + 96, cy + 88, cx + 122, cy + 56);
+        ctx.lineTo(cx + 118, cy + 28);
+        ctx.closePath();
+        ctx.fillStyle = PAL.greenDark;
+        ctx.fill();
+        ctx.stroke();
+
+        // 4. Main Chunky Largemouth Bass Torso
+        ctx.beginPath();
+        ctx.ellipse(cx + 12, cy, 168, 74, -0.05, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.green;
+        ctx.fill();
+
+        // Clipped flat cel bands: cream belly, light green back highlight, dark lateral spots!
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(cx + 12, cy, 168, 74, -0.05, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Cream belly band
+        ctx.beginPath();
+        ctx.ellipse(cx + 12, cy + 68, 178, 56, -0.04, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+
+        // Lower shadow band under belly
+        ctx.beginPath();
+        ctx.ellipse(cx + 18, cy + 86, 178, 42, -0.04, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.white;
+        ctx.fill();
+
+        // Upper-left light green highlight stripe
+        ctx.beginPath();
+        ctx.ellipse(cx - 10, cy - 48, 128, 22, -0.06, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.greenLight;
+        ctx.fill();
+
+        // Classic Largemouth Bass Dark Lateral Blotches
+        ctx.fillStyle = PAL.greenDark;
+        const spots = [
+          [-38, -2, 20, 12],
+          [0, -6, 24, 13],
+          [42, -4, 22, 12],
+          [84, 0, 20, 11],
+          [122, 4, 16, 9]
+        ];
+        for (const [sx, sy, rw, rh] of spots) {
+          ctx.beginPath();
+          ctx.ellipse(cx + sx, cy + sy, rw, rh, 0.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Re-stroke body outline
+        ctx.beginPath();
+        ctx.ellipse(cx + 12, cy, 168, 74, -0.05, 0, Math.PI * 2);
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Pectoral Side Fin (flaps slightly with music!)
+        ctx.save();
+        ctx.translate(cx - 28, cy + 28);
+        ctx.rotate(0.2 + Math.sin(time * 12) * (singing ? 0.18 : 0.03));
+        ctx.beginPath();
+        ctx.ellipse(18, 10, 32, 18, 0.35, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.greenLight;
+        ctx.fill();
+        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+        ctx.restore();
+
+        // 5. Animatronic Turning Head & Singing Big Mouth (Left Side!)
+        ctx.save();
+        // Pivots outward & scales slightly larger as head turns toward the viewer!
+        const hx = cx - 104 - headTurn * 10;
+        const hy = cy - 4 + headTurn * 8;
+        const hScale = 1 + headTurn * 0.16;
+        ctx.translate(hx, hy);
+        ctx.scale(hScale, hScale);
+        ctx.rotate(-headTurn * 0.12);
+
+        // Gill cover curve
+        ctx.beginPath();
+        ctx.ellipse(16, 4, 58, 62, 0, -Math.PI * 0.45, Math.PI * 0.45);
+        ctx.fillStyle = PAL.green;
+        ctx.fill();
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Head dome
+        ctx.beginPath();
+        ctx.ellipse(-8, -4, 62, 58, 0, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.green;
+        ctx.fill();
+
+        // Cream jaw/chin underside
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(-8, -4, 62, 58, 0, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.beginPath();
+        ctx.ellipse(-8, 44, 64, 34, 0, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.ellipse(-8, -4, 62, 58, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Crisp upper-left cream specular pill on forehead
+        ctx.beginPath();
+        ctx.ellipse(-28, -38, 16, 7, -0.4, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+
+        // BIG SINGING MOUTH! (Opens wide & turns front-facing when singing!)
+        const mx = -48 + headTurn * 28;
+        const my = 18 + headTurn * 4;
+        const mw = 26 + headTurn * 12;
+        const mh = 7 + mouthOpen * 24;
+
+        ctx.beginPath();
+        ctx.ellipse(mx, my, mw, mh, -0.1, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.ink;
+        ctx.fill();
+        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Pinkish-red singing tongue inside mouth when open
+        if (mouthOpen > 0.2) {
+          ctx.beginPath();
+          ctx.ellipse(mx, my + mh * 0.42, mw * 0.56, mh * 0.42, 0, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.red;
+          ctx.fill();
+        }
+
+        // Chunky upper & lower cartoon bass lips
+        ctx.strokeStyle = PAL.greenDark;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(mx, my, mw + 3, mh + 3, -0.1, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Expressive Cartoon Googly Eye (plus second peeking eye when turned toward viewer!)
+        const eyeX = -22 + headTurn * 14;
+        const eyeY = -18;
+        drawBassEye(eyeX, eyeY, 15, isBlinking, singing);
+        if (headTurn > 0.35) {
+          drawBassEye(eyeX - 30, eyeY + 2, 12 * headTurn, isBlinking, singing);
+        }
+
+        ctx.restore();
+      }
+
+      function drawBassEye(x, y, r, blinking, happy) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.gold;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        if (blinking) {
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(x - r + 2, y);
+          ctx.lineTo(x + r - 2, y);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(x - 1, y, r * 0.48, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.ink;
+          ctx.fill();
+          // Crisp cream eye shine
+          ctx.beginPath();
+          ctx.arc(x - r * 0.28, y - r * 0.28, r * 0.22, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.cream;
+          ctx.fill();
+        }
+
+        // Expressive raised eyebrow while singing
+        if (happy) {
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(x, y - r - 3, r * 0.7, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+        }
+      }
+
+      function drawMusicNotes() {
+        for (const p of notesParticles) {
+          const alpha = Math.max(0, p.life / p.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = "900 32px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = PAL.ink;
+          ctx.strokeText(p.glyph, p.x, p.y);
+          ctx.fillStyle = p.col;
+          ctx.fillText(p.glyph, p.x, p.y);
+          ctx.restore();
+        }
+      }
+
+      function update(dt, time) {
+        if (redBtnPress > 0) redBtnPress = Math.max(0, redBtnPress - dt);
+        if (manualFlopTimer > 0) manualFlopTimer = Math.max(0, manualFlopTimer - dt);
+
+        // Occasional natural blink
+        blinkTimer -= dt;
+        if (blinkTimer <= 0) {
+          isBlinking = !isBlinking;
+          blinkTimer = isBlinking ? 0.14 : (2.2 + Math.random() * 2.4);
+        }
+
+        const tune = TUNES[tuneIdx];
+        const beatInterval = 60 / tune.tempo;
+
+        if (singing) {
+          singTimer += dt;
+          headTurn += (1 - headTurn) * Math.min(1, dt * 8);
+          tailFlap = Math.sin(time * (tune.tempo / 10)) * 1.0;
+
+          beatAccum += dt;
+          if (beatAccum >= beatInterval) {
+            beatAccum -= beatInterval;
+            const freq = tune.notes[noteIndex % tune.notes.length];
+            noteIndex += 1;
+            mouthOpen = 1.0;
+            playNote(freq);
+            spawnNoteParticle();
+          } else {
+            mouthOpen = Math.max(0.15, mouthOpen - dt * 3.8);
+          }
+
+          if (singTimer > 7.5) {
+            singing = false;
+            idleTimer = 0;
+            updateStatus();
+          }
+        } else {
+          headTurn += (0 - headTurn) * Math.min(1, dt * 6);
+          mouthOpen += (0 - mouthOpen) * Math.min(1, dt * 8);
+          if (manualFlopTimer > 0) {
+            tailFlap = Math.sin(time * 24) * 1.1;
+          } else {
+            tailFlap *= 0.85;
+          }
+          if (autoSing) {
+            idleTimer += dt;
+            if (idleTimer > 2.2) {
+              startSinging();
+            }
+          }
+        }
+
+        // Update floating music notes
+        for (let i = notesParticles.length - 1; i >= 0; i--) {
+          const p = notesParticles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) notesParticles.splice(i, 1);
+        }
+      }
+
+      function render() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var sx = canvas.width / crop.w, sy = canvas.height / crop.h;
+        ctx.setTransform(sx, 0, 0, sy, -crop.x * sx, -crop.y * sy);
+        var time = performance.now() / 1000;
+        drawWallBackdrop();
+        drawWoodenPlaque();
+        drawAnimatedBass(time);
+        drawMusicNotes();
+      }
+      function frame(ts) {
+        if (!running) return;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+        lastTs = ts;
+        update(dt, ts / 1000);
+        render();
+        raf = requestAnimationFrame(frame);
+      }
+
+    // ---- wrapper API ----
+    function counts() { return { singing: singing, tune: TUNES[tuneIdx].name }; }
+
+    return {
+      start: function () { if (running) return; running = true; lastTs = performance.now(); raf = requestAnimationFrame(frame); },
+      stop: function () { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+      renderOnce: render, attach: attach,
+      isRunning: function () { return running; },
+      enableKeys: function () { /* no keyboard controls */ },
+      act: function (name) {
+        if (name === 'sing') { if (soundOn) initAudio(); startSinging(); return {}; }
+        if (name === 'song') { tuneIdx = (tuneIdx + 1) % TUNES.length; if (soundOn) initAudio(); startSinging(); return { label: 'Tune: ' + TUNES[tuneIdx].name }; }
+        if (name === 'flop') { manualFlopTimer = 1.1; if (soundOn) { initAudio(); playClick(); } return {}; }
+        if (name === 'auto') { autoSing = !autoSing; return { label: 'Auto Sing: ' + (autoSing ? 'ON' : 'OFF'), pressed: autoSing }; }
+        if (name === 'sound') { soundOn = !soundOn; if (soundOn) initAudio(); return { label: 'Sound: ' + (soundOn ? 'On' : 'Off'), pressed: soundOn }; }
+        return {};
+      },
+      dropAt: function () { if (soundOn) initAudio(); startSinging(); },   // a click on the bass starts a song
+      counts: counts,
+      setOnChange: function (fn) { onChange = fn; },
+      destroy: function () {
+        this.stop();
+        if (audioCtx && audioCtx.close) { try { audioCtx.close(); } catch (e) { /* already closed */ } }
+        audioCtx = null; soundOn = false;
+      }
+    };
+  }
+
   window.GNLive = window.GNLive || {};
   window.GNLive.createFishTank = createFishTank;
   window.GNLive.CABINET_CROP = CABINET_CROP;
@@ -4553,6 +5227,13 @@
       canvasLabel: 'A CRT TV and DVD player cycling through five DVDs. Click to switch movies.',
       buttons: [['next', 'Next DVD \u00bb', ''], ['play', 'Pause', 'b'], ['auto', 'Auto Cycle: ON', 'p'], ['scanlines', 'Scanlines: ON', 's'], ['power', 'Power: ON', 'g'], ['sound', 'Sound: Off', 's']],
       status: function (c) { return 'DVD ' + c.idx + '/' + c.total + ' \u00b7 ' + c.title; }
+    },
+    bass: {
+      create: createBassMount, crop: BASS_CROP, full: BASS_FULL, title: 'Singing bass',
+      hint: 'Click the red button or the bass to start a song. Turn Sound on for the tunes. Esc goes back to the locker.',
+      canvasLabel: 'A wall-mounted singing largemouth bass. Click to start a song.',
+      buttons: [['sing', 'Press Red Button!', 'r'], ['song', 'Tune: River Funk', ''], ['flop', 'Tail Flap', 'g'], ['auto', 'Auto Sing: ON', 'b'], ['sound', 'Sound: Off', 's']],
+      status: function (c) { return (c.singing ? 'Singing' : 'Standby') + ' \u00b7 ' + c.tune; }
     }
   };
 })();

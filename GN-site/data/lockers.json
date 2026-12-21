@@ -578,30 +578,9 @@
         "inches": 10
       },
       {
-        "kind": "jersey",
-        "sport": "football",
-        "team": "East Carolina Pirates",
-        "player": "HARDY",
-        "number": 2,
-        "primary": "#592A8A",
-        "secondary": "#FDC82F",
-        "shelf": 0,
-        "x": 65.2,
-        "w": 28,
-        "rows": 1
-      },
-      {
-        "anim": "record-player",
-        "label": "Record player (beach music 45)",
-        "screen": {
-          "left": 8.01,
-          "top": 10.38,
-          "width": 62.11,
-          "height": 79.75
-        },
-        "img": "img/trophy-case/decor/cody-record-player.png",
-        "story": "Loves beach music, always has and always will.",
-        "inches": 11
+        "custom": "img/trophy-case/decor/cody-buck-mount.png",
+        "label": "Mounted buck head",
+        "inches": 24
       }
     ]
   },
