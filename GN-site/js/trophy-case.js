@@ -1846,9 +1846,9 @@
   // each box is [left, top, width, height] in those pixels, so they stay put if a larger render of the same
   // picture is installed. `anim` names a drawing from animInner(); `squash` flattens a circle into the
   // ellipse a round object makes in the picture; `clip` is a CSS clip-path for tapered shapes.
-  // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv', 'bass', 'tubeman') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
+  // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv', 'bass', 'tubeman', 'laptop') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
   var ART_LIVE = {
-    trey:    { base: [517, 1118], items: [{ anim: 'laptop', box: [91, 957, 109, 70], radius: '3%', params: { color: '#7CFC9A' } }] },
+    trey:    { base: [517, 1118], items: [{ type: 'laptop', label: 'Laptop', box: [66, 948, 160, 122] }] },
     potter:  { base: [518, 1118], items: [{ type: 'dvdtv', label: 'Live TV cycling through five DVDs', box: [78, 891, 366, 185] }] },
     taylor:  { base: [672, 1192], items: [{ anim: 'tv-infomercial', box: [152, 1005, 112, 93], radius: '9% / 8%' }] },
     waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }] },
@@ -1866,6 +1866,7 @@
   var LIVE_TEXT = {
     fishtank: { open: 'Open the fish tank: feed the fish, make bubbles, tap the glass', hint: 'Tap the fish tank to feed the fish.' },
     doompc: { open: 'Open the 1998 PC: play the shooter on its screen', hint: 'Tap the old PC to play.' },
+    laptop: { open: 'Open the laptop: watch the code type, run a build', hint: 'Tap the laptop to run a build.' },
     tubeman: { open: 'Open the tube man: blast him with a gust, change his color', hint: 'Tap the tube man to blast him with a gust.' },
     bass: { open: 'Open the singing bass: pick a tune, flap the tail', hint: 'Tap the bass to start a song.' },
     dvdtv: { open: 'Open the TV: switch between the five DVDs on the player', hint: 'Tap the TV or the DVD stack to switch movies.' },

@@ -5729,6 +5729,709 @@
     };
   }
 
+  // ===========================================================================
+  // Animated coding laptop (Trey's locker)
+  // Drawing code: docs/design-handoff/live/coding-laptop-source.html, unchanged except where marked
+  // (no wall or desk and no coffee mug in a locker, DOM wiring replaced by the API below).
+  // ===========================================================================
+  var LAPTOP_CROP = { x: 150, y: 38, w: 620, h: 474 };   // the laptop and its shadow (no wall, desk or mug)
+  var LAPTOP_FULL = { x: 0, y: 0, w: 960, h: 570 };
+
+  function createCodeLaptop(canvas, opts) {
+    opts = opts || {};
+    var ctx, crop, TRANSPARENT = !!opts.transparent, onChange = opts.onChange || null;
+    var raf = 0, lastTs = 0, keysOn = false, loopOn = false;
+
+    function attach(cv, cr, scale, transparent) {
+      canvas = cv;
+      crop = cr || LAPTOP_CROP;
+      TRANSPARENT = !!transparent;
+      var s = scale || 0.5;
+      canvas.width = Math.max(40, Math.round(crop.w * s));
+      canvas.height = Math.max(24, Math.round(crop.h * s));
+      ctx = canvas.getContext('2d');
+    }
+    attach(canvas, opts.crop, opts.scale, opts.transparent);
+
+    // ---- the prototype ----
+      const PAL = {
+        ink: "#1B1208",
+        frame: "#4B525A",
+        frameDark: "#353B42",
+        wall: "#8A929A",
+        wallShade: "#6B737B",
+        wood: "#7A5E48",
+        woodShade: "#574131",
+        gold: "#E8B238",
+        goldShade: "#B8821B",
+        cream: "#F7F1E3",
+        white: "#EAE6DC",
+        blue: "#2E6BB0",
+        blueLight: "#6BB8E8",
+        red: "#C83E37",
+        green: "#3B7A52",
+        greenBright: "#7AC142",
+        purple: "#6E468F",
+        purpleLight: "#B388D9",
+        screenBg: "#1B2026",
+        sidebarBg: "#232931",
+        termBg: "#14181D"
+      };
+
+      const W = 960;
+      const H = 570;
+
+      // Laptop Screen Viewport
+      const SCR = {
+        x: 222,
+        y: 66,
+        w: 476,
+        h: 286,
+        r: 10
+      };
+
+      const MODES = [
+        {
+          name: "App Build",
+          file: "trophy_room.ts",
+          lines: [
+            [{ t: "import ", c: PAL.purpleLight }, { t: "{ renderLocker } ", c: PAL.blueLight }, { t: "from ", c: PAL.purpleLight }, { t: "'./cabinet';", c: PAL.gold }],
+            [{ t: "const ", c: PAL.purpleLight }, { t: "LEAGUE ", c: PAL.cream }, { t: "= ", c: PAL.wall }, { t: "'Greenville Natives';", c: PAL.gold }],
+            [{ t: "export async function ", c: PAL.purpleLight }, { t: "bootRoom", c: PAL.blueLight }, { t: "(managers) {", c: PAL.cream }],
+            [{ t: "  const ", c: PAL.purpleLight }, { t: "shelf ", c: PAL.cream }, { t: "= await ", c: PAL.purpleLight }, { t: "loadTrophies(2009);", c: PAL.blueLight }],
+            [{ t: "  for ", c: PAL.purpleLight }, { t: "(const m of managers) {", c: PAL.cream }],
+            [{ t: "    renderLocker(m, { ink: ", c: PAL.cream }, { t: "'#1B1208'", c: PAL.gold }, { t: ", cel: true });", c: PAL.cream }],
+            [{ t: "  }", c: PAL.cream }],
+            [{ t: "  // Mount animated fish tank & CRT TV", c: PAL.greenBright }],
+            [{ t: "  return ", c: PAL.purpleLight }, { t: "{ status: ", c: PAL.cream }, { t: "'READY'", c: PAL.greenBright }, { t: ", fps: 60 };", c: PAL.cream }],
+            [{ t: "}", c: PAL.cream }]
+          ],
+          term: [
+            "$ npm run build --trophy-room",
+            "  vite v5.4 compiling 18 modules...",
+            "  ✓ cel-shader.ts        12.4 kB",
+            "  ✓ trophy-cabinet.tsx   28.9 kB",
+            "  ✓ Build complete in 412ms — LIVE!"
+          ]
+        },
+        {
+          name: "AI Agent",
+          file: "workflow_agent.py",
+          lines: [
+            [{ t: "import ", c: PAL.purpleLight }, { t: "asyncio, json", c: PAL.blueLight }],
+            [{ t: "from ", c: PAL.purpleLight }, { t: "pipeline ", c: PAL.blueLight }, { t: "import ", c: PAL.purpleLight }, { t: "WorkflowRunner", c: PAL.gold }],
+            [{ t: "async def ", c: PAL.purpleLight }, { t: "run_automation", c: PAL.blueLight }, { t: "(tasks):", c: PAL.cream }],
+            [{ t: "    runner = WorkflowRunner(mode=", c: PAL.cream }, { t: "'turbo'", c: PAL.gold }, { t: ")", c: PAL.cream }],
+            [{ t: "    results = await runner.dispatch(tasks)", c: PAL.cream }],
+            [{ t: "    # Verify outputs & push to dashboard", c: PAL.greenBright }],
+            [{ t: "    for ", c: PAL.purpleLight }, { t: "job ", c: PAL.cream }, { t: "in ", c: PAL.purpleLight }, { t: "results:", c: PAL.cream }],
+            [{ t: "        print(", c: PAL.blueLight }, { t: "f'DONE: {job.name} ({job.ms}ms)'", c: PAL.gold }, { t: ")", c: PAL.blueLight }],
+            [{ t: "    return ", c: PAL.purpleLight }, { t: "len(results)", c: PAL.blueLight }]
+          ],
+          term: [
+            "$ python3 workflow_agent.py --watch",
+            "  [OK] Connected to Eastern NC workspace",
+            "  [OK] Synced 42 stats rows -> verified",
+            "  [OK] Exported 10 PNG assets (0 errors)",
+            "  ✓ All agent jobs healthy (99.9%)"
+          ]
+        },
+        {
+          name: "Deploy",
+          file: "deploy_prod.sh",
+          lines: [
+            [{ t: "#!/usr/bin/env bash", c: PAL.greenBright }],
+            [{ t: "set ", c: PAL.purpleLight }, { t: "-euo pipefail", c: PAL.gold }],
+            [{ t: "echo ", c: PAL.blueLight }, { t: "'==> Bundling Trophy Room assets...'", c: PAL.gold }],
+            [{ t: "docker ", c: PAL.blueLight }, { t: "build -t natives-hub:latest .", c: PAL.cream }],
+            [{ t: "kubectl ", c: PAL.blueLight }, { t: "rollout status deploy/hub", c: PAL.cream }],
+            [{ t: "# Health check edge CDN endpoints", c: PAL.greenBright }],
+            [{ t: "curl ", c: PAL.blueLight }, { t: "-fsS https://hub.local/health", c: PAL.gold }],
+            [{ t: "echo ", c: PAL.blueLight }, { t: "'DEPLOY SUCCESSFUL [200 OK]'", c: PAL.greenBright }]
+          ],
+          term: [
+            "$ ./deploy_prod.sh --env=production",
+            "  => Pushing container layer 4/4...",
+            "  => Edge cache warmed (Greenville, NC)",
+            "  => Health check: 200 OK (18ms)",
+            "  ✓ Production release v2.4 is LIVE!"
+          ]
+        }
+      ];
+
+      const SPEEDS = [
+        { name: "Normal", cps: 26 },
+        { name: "Turbo", cps: 62 },
+        { name: "Chill", cps: 14 }
+      ];
+
+      let modeIdx = 0;
+      let speedIdx = 0;
+      let running = true;
+      let charCursor = 0;
+      let lineIndex = 0;
+      let totalLinesTyped = 128;
+      let typedAccum = 0;
+      let termStep = 0;
+      let buildProgress = 0;
+      let buildFlash = 0;
+      let activeKeyCol = -1;
+      let activeKeyRow = -1;
+      let keyFlashTimer = 0;
+      let soundOn = false;
+      let audioCtx = null;
+      let lastTime = 0;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playKeyClick() {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520 + Math.random() * 240, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.025);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.03);
+      }
+
+      function playBuildChime() {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + i * 0.07);
+          gain.gain.setValueAtTime(0.09, now + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.19);
+        });
+      }
+
+      function triggerBuild() {
+        buildProgress = 0.02;
+        termStep = 0;
+        buildFlash = 0;
+        playBuildChime();
+      }
+
+      function updateReadout() {
+        if (onChange) onChange({ running: running, lines: totalLinesTyped });
+      }
+
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function fillStrokeRR(x, y, w, h, r, fill, lw) {
+        roundRectPath(x, y, w, h, r);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (lw > 0) {
+          ctx.lineWidth = lw;
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      }
+
+      function lineLength(tokens) {
+        let len = 0;
+        for (const tk of tokens) len += tk.t.length;
+        return len;
+      }
+
+      function drawCodeScreen(time) {
+        ctx.save();
+        roundRectPath(SCR.x, SCR.y, SCR.w, SCR.h, SCR.r);
+        ctx.clip();
+
+        // Main dark IDE background
+        ctx.fillStyle = PAL.screenBg;
+        ctx.fillRect(SCR.x, SCR.y, SCR.w, SCR.h);
+
+        // Top Window Titlebar
+        const tbH = 26;
+        ctx.fillStyle = "#293038";
+        ctx.fillRect(SCR.x, SCR.y, SCR.w, tbH);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(SCR.x, SCR.y + tbH, SCR.w, 2.5);
+
+        // Traffic light window buttons
+        const dots = [PAL.red, PAL.gold, PAL.greenBright];
+        dots.forEach((col, i) => {
+          ctx.beginPath();
+          ctx.arc(SCR.x + 16 + i * 16, SCR.y + 13, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+        });
+
+        // Active filename tab
+        const mode = MODES[modeIdx];
+        fillStrokeRR(SCR.x + 76, SCR.y + 4, 134, 20, 4, PAL.screenBg, 1.8);
+        ctx.fillStyle = PAL.cream;
+        ctx.font = "700 10.5px monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(mode.file, SCR.x + 86, SCR.y + 17.5);
+
+        // Left Explorer Sidebar
+        const sbW = 86;
+        ctx.fillStyle = PAL.sidebarBg;
+        ctx.fillRect(SCR.x, SCR.y + tbH + 2, sbW, SCR.h - tbH - 2);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(SCR.x + sbW, SCR.y + tbH + 2, 2.5, SCR.h - tbH - 2);
+
+        const sidebarFiles = ["trophy_room.ts", "workflow.py", "deploy.sh", "styles.css", "assets/"];
+        ctx.font = "700 9px monospace";
+        sidebarFiles.forEach((f, i) => {
+          const active = i === modeIdx;
+          if (active) {
+            ctx.fillStyle = PAL.blue;
+            ctx.fillRect(SCR.x + 4, SCR.y + tbH + 10 + i * 19, sbW - 8, 15);
+          }
+          ctx.fillStyle = active ? PAL.cream : PAL.wall;
+          ctx.fillText(f, SCR.x + 8, SCR.y + tbH + 21 + i * 19);
+        });
+
+        // Main Code Editor Pane
+        const edX = SCR.x + sbW + 10;
+        const edY = SCR.y + tbH + 18;
+        const termH = 84;
+        const lineH = 16.5;
+
+        ctx.font = "700 11px monospace";
+        ctx.textAlign = "left";
+
+        const lines = mode.lines;
+        for (let i = 0; i <= lineIndex && i < lines.length; i++) {
+          const y = edY + i * lineH;
+          if (y > SCR.y + SCR.h - termH - 8) break;
+
+          // Line number gutter
+          ctx.fillStyle = PAL.wallShade;
+          ctx.fillText(String(i + 1).padStart(2, " "), edX, y);
+
+          let x = edX + 22;
+          let remain = i < lineIndex ? 999 : Math.floor(charCursor);
+
+          for (const tk of lines[i]) {
+            if (remain <= 0) break;
+            const piece = tk.t.slice(0, remain);
+            ctx.fillStyle = tk.c;
+            ctx.fillText(piece, x, y);
+            x += ctx.measureText(piece).width;
+            remain -= piece.length;
+          }
+
+          // Blinking gold block cursor on active line
+          if (i === lineIndex && Math.sin(time * 9) > -0.25) {
+            ctx.fillStyle = PAL.gold;
+            ctx.fillRect(x + 1, y - 10, 7, 12);
+          }
+        }
+
+        // Bottom Integrated Terminal Pane
+        const ty = SCR.y + SCR.h - termH;
+        ctx.fillStyle = PAL.termBg;
+        ctx.fillRect(SCR.x + sbW + 2, ty, SCR.w - sbW - 2, termH);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(SCR.x + sbW + 2, ty, SCR.w - sbW - 2, 2.5);
+
+        ctx.fillStyle = PAL.wall;
+        ctx.font = "800 9px Inter, sans-serif";
+        ctx.fillText("TERMINAL", edX, ty + 13);
+
+        // Live Build Progress Bar inside Terminal Header
+        const pbX = SCR.x + SCR.w - 118;
+        fillStrokeRR(pbX, ty + 5, 104, 10, 4, PAL.frameDark, 1.5);
+        const pct = Math.min(1, buildProgress);
+        ctx.fillStyle = pct >= 1 ? PAL.greenBright : PAL.gold;
+        ctx.fillRect(pbX + 2, ty + 7, Math.max(4, pct * 100), 6);
+
+        // Terminal Log Lines
+        ctx.font = "700 10px monospace";
+        const visibleTerm = Math.min(mode.term.length, Math.floor(termStep) + 1);
+        for (let k = 0; k < visibleTerm; k++) {
+          const line = mode.term[k];
+          ctx.fillStyle = line.includes("✓") || line.includes("LIVE")
+            ? PAL.greenBright
+            : (line.startsWith("$") ? PAL.gold : PAL.cream);
+          ctx.fillText(line, edX, ty + 28 + k * 13);
+        }
+
+        // Brief green flash badge when build completes!
+        if (buildFlash > 0) {
+          fillStrokeRR(SCR.x + SCR.w - 116, SCR.y + 34, 102, 24, 6, PAL.green, 2.5);
+          ctx.fillStyle = PAL.cream;
+          ctx.font = "900 10.5px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("BUILD OK!", SCR.x + SCR.w - 65, SCR.y + 50);
+        }
+
+        // Crisp upper-left glass glare stripe
+        ctx.fillStyle = "rgba(247, 241, 227, 0.08)";
+        ctx.beginPath();
+        ctx.moveTo(SCR.x + 20, SCR.y + 6);
+        ctx.lineTo(SCR.x + 74, SCR.y + 6);
+        ctx.lineTo(SCR.x + 32, SCR.y + 104);
+        ctx.lineTo(SCR.x + 10, SCR.y + 104);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawLaptopAndDesk(time) {
+        // 1. Trophy Room Wall Backdrop and 2. walnut desk (not in a locker: the locker is the room)
+        if (!TRANSPARENT) {
+        ctx.fillStyle = "#24332A";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#1D2A22";
+        ctx.fillRect(0, 0, W, 410);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, 410, W, 4);
+
+        // 2. Walnut Wooden Desk
+        ctx.fillStyle = PAL.wood;
+        ctx.fillRect(0, 430, W, 140);
+        ctx.fillStyle = PAL.woodShade;
+        ctx.fillRect(0, 496, W, 74);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, 430, W, 5);
+        ctx.fillRect(0, 494, W, 4);
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(24, 437, 136, 5);
+
+        }
+
+        // 3. Steaming purple coffee mug (Right of Laptop), full view only
+        if (!TRANSPARENT) drawCelsiusCan(798, 344, time);
+
+        // 4. Laptop Screen Lid (Brushed Aluminum / Slate #8A929A with #1B1208 Outline)
+        const lidX = 202;
+        const lidY = 44;
+        const lidW = 516;
+        const lidH = 330;
+        fillStrokeRR(lidX, lidY, lidW, lidH, 20, PAL.frame, 5.5);
+
+        // Lower-right cel bevel shade on lid
+        ctx.save();
+        roundRectPath(lidX + 3, lidY + 3, lidW - 6, lidH - 6, 17);
+        ctx.clip();
+        ctx.fillStyle = PAL.frameDark;
+        ctx.fillRect(lidX + lidW - 18, lidY, 18, lidH);
+        ctx.restore();
+        roundRectPath(lidX, lidY, lidW, lidH, 20);
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Upper-left cream specular highlight on lid rim
+        ctx.fillStyle = PAL.cream;
+        roundRectPath(lidX + 22, lidY + 8, 132, 5, 3);
+        ctx.fill();
+
+        // Tiny webcam dot centered at top bezel
+        ctx.beginPath();
+        ctx.arc(lidX + lidW / 2, lidY + 13, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.ink;
+        ctx.fill();
+
+        // Recessed screen bezel rim
+        fillStrokeRR(SCR.x - 4, SCR.y - 4, SCR.w + 8, SCR.h + 8, 12, PAL.ink, 3);
+
+        // Render Live Running Code inside Screen!
+        drawCodeScreen(time);
+
+        // Hinge Bar
+        fillStrokeRR(266, 368, 388, 14, 5, PAL.frameDark, 4);
+
+        // 5. Angled Trapezoid Aluminum Keyboard Deck
+        const deckTopY = 376;
+        const deckBotY = 478;
+        // Flat desk shadow under laptop base
+        ctx.beginPath();
+        ctx.ellipse(460, deckBotY + 14, 308, 16, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.34)";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(202, deckTopY);
+        ctx.lineTo(718, deckTopY);
+        ctx.lineTo(762, deckBotY);
+        ctx.lineTo(158, deckBotY);
+        ctx.closePath();
+        ctx.fillStyle = PAL.wall;
+        ctx.fill();
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Front lip thickness of laptop base
+        fillStrokeRR(158, deckBotY - 2, 604, 18, 6, PAL.wallShade, 5);
+        // Thumb notch + green power LED on front lip
+        fillStrokeRR(424, deckBotY, 72, 8, 3, PAL.frameDark, 2.2);
+        ctx.beginPath();
+        ctx.arc(734, deckBotY + 7, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = running ? PAL.greenBright : PAL.gold;
+        ctx.fill();
+
+        // Keyboard Well & Live Typing Keys!
+        const rows = 4;
+        for (let r = 0; r < rows; r++) {
+          const ry = deckTopY + 12 + r * 14;
+          const cols = r === 3 ? 9 : 14;
+          const inset = 228 - r * 8;
+          const rowW = (920 - inset * 2);
+          const step = rowW / cols;
+          for (let c = 0; c < cols; c++) {
+            const isSpace = r === 3 && c >= 3 && c <= 5;
+            if (r === 3 && c > 3 && c <= 5) continue;
+            const kw = isSpace ? step * 3 - 5 : step - 5;
+            const lit = keyFlashTimer > 0 && r === activeKeyRow && c === activeKeyCol;
+            fillStrokeRR(inset + c * step, ry, kw, 10, 2.5, lit ? PAL.gold : PAL.frameDark, 2);
+          }
+        }
+
+        // Glass Trackpad (lower center of deck)
+        fillStrokeRR(394, deckTopY + 70, 132, 26, 6, PAL.wallShade, 2.8);
+      }
+
+      function drawCelsiusCan(x, y, time) {
+        const cw = 52;
+        const ch = 114;
+
+        // Flat desk shadow under can
+        ctx.beginPath();
+        ctx.ellipse(x + cw / 2, y + ch + 4, 32, 7, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.32)";
+        ctx.fill();
+
+        // Tapered silver aluminum top shoulder & rim
+        ctx.beginPath();
+        ctx.moveTo(x + 6, y + 10);
+        ctx.lineTo(x + cw - 6, y + 10);
+        ctx.lineTo(x + cw, y + 20);
+        ctx.lineTo(x, y + 20);
+        ctx.closePath();
+        ctx.fillStyle = PAL.wall;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Silver rim cap + tiny popped pull-tab on top
+        fillStrokeRR(x + 5, y + 4, cw - 10, 8, 4, PAL.white, 3.2);
+        fillStrokeRR(x + 19, y - 4, 14, 9, 3, PAL.wall, 2.8);
+
+        // Main slim tall white energy drink can body
+        fillStrokeRR(x, y + 18, cw, ch - 18, 8, PAL.white, 4.5);
+
+        // Clipped Celsius-style bold color bands (no writing!) + flat cel shadow
+        ctx.save();
+        roundRectPath(x + 2, y + 20, cw - 4, ch - 22, 6);
+        ctx.clip();
+
+        // Sweeping vibrant coral-red & gold lower flavor wave
+        ctx.beginPath();
+        ctx.moveTo(x, y + 72);
+        ctx.quadraticCurveTo(x + cw * 0.5, y + 58, x + cw, y + 74);
+        ctx.lineTo(x + cw, y + ch);
+        ctx.lineTo(x, y + ch);
+        ctx.closePath();
+        ctx.fillStyle = PAL.red;
+        ctx.fill();
+
+        // Gold citrus accent stripe above the wave
+        ctx.beginPath();
+        ctx.moveTo(x, y + 66);
+        ctx.quadraticCurveTo(x + cw * 0.5, y + 52, x + cw, y + 68);
+        ctx.lineTo(x + cw, y + 76);
+        ctx.quadraticCurveTo(x + cw * 0.5, y + 60, x, y + 74);
+        ctx.closePath();
+        ctx.fillStyle = PAL.gold;
+        ctx.fill();
+
+        // Stylized blank citrus slice emblem in lower center (no text)
+        ctx.beginPath();
+        ctx.arc(x + cw * 0.5, y + 92, 11, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.gold;
+        ctx.fill();
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x + cw * 0.5, y + 92, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+
+        // Hard cel lower-right shadow strip along right edge of can
+        ctx.fillStyle = "rgba(27, 18, 8, 0.18)";
+        ctx.fillRect(x + cw - 13, y + 18, 13, ch - 18);
+
+        ctx.restore();
+
+        // Re-stroke bold #1B1208 can outline
+        roundRectPath(x, y + 18, cw, ch - 18, 8);
+        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Crisp upper-left cream specular highlight strip
+        ctx.fillStyle = PAL.cream;
+        roundRectPath(x + 7, y + 26, 6, 48, 3);
+        ctx.fill();
+
+        // Tiny crisp cold condensation sparkles around can
+        const shimmer = Math.sin(time * 4) > 0 ? 1 : 0;
+        ctx.fillStyle = PAL.blueLight;
+        const drops = [[36, 36, 2.4], [18, 50, 2.1], [34, 54 + shimmer, 1.9]];
+        for (const [dx, dy, dr] of drops) {
+          ctx.beginPath();
+          ctx.arc(x + dx, y + dy, dr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function update(dt) {
+        if (keyFlashTimer > 0) keyFlashTimer = Math.max(0, keyFlashTimer - dt);
+        if (buildFlash > 0) buildFlash = Math.max(0, buildFlash - dt);
+
+        // Chilled energy drink can sits crisp and cold beside the laptop
+
+        if (!running) return;
+
+        const mode = MODES[modeIdx];
+        const spd = SPEEDS[speedIdx];
+
+        // Advance live typing
+        typedAccum += dt * spd.cps;
+        while (typedAccum >= 1) {
+          typedAccum -= 1;
+          charCursor += 1;
+          activeKeyRow = Math.floor(Math.random() * 4);
+          activeKeyCol = Math.floor(Math.random() * 9);
+          keyFlashTimer = 0.08;
+          if (Math.random() < 0.45) playKeyClick();
+
+          const curLen = lineLength(mode.lines[lineIndex]);
+          if (charCursor > curLen + 4) {
+            charCursor = 0;
+            lineIndex += 1;
+            totalLinesTyped += 1;
+            updateReadout();
+            if (lineIndex >= mode.lines.length) {
+              lineIndex = 0;
+              buildProgress = 0.05;
+              termStep = 0;
+            }
+          }
+        }
+
+        // Advance terminal build progress
+        if (buildProgress < 1) {
+          buildProgress = Math.min(1, buildProgress + dt * 0.28);
+          termStep = Math.min(mode.term.length - 1, buildProgress * mode.term.length);
+          if (buildProgress >= 1) {
+            buildFlash = 1.6;
+            playBuildChime();
+          }
+        }
+      }
+
+      function render() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var sx = canvas.width / crop.w, sy = canvas.height / crop.h;
+        ctx.setTransform(sx, 0, 0, sy, -crop.x * sx, -crop.y * sy);
+        drawLaptopAndDesk(performance.now() / 1000);
+      }
+      function frame(ts) {
+        if (!loopOn) return;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+        lastTs = ts;
+        update(dt);
+        render();
+        raf = requestAnimationFrame(frame);
+      }
+
+    // ---- wrapper API ----
+    function counts() { return { running: running, lines: totalLinesTyped }; }
+    function togglePause() { running = !running; updateReadout(); return { label: running ? 'Pause' : 'Resume', pressed: running }; }
+    function onKeyDown(e) {
+      if (!keysOn || e.code !== 'Space') return;
+      e.preventDefault();
+      var r = togglePause();
+      var b = document.querySelector('.gntc-tankbar [data-a="pause"]');
+      if (b) b.textContent = r.label;
+    }
+    window.addEventListener('keydown', onKeyDown);
+
+    return {
+      start: function () { if (loopOn) return; loopOn = true; lastTs = performance.now(); raf = requestAnimationFrame(frame); },
+      stop: function () { loopOn = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+      renderOnce: render, attach: attach,
+      isRunning: function () { return loopOn; },
+      enableKeys: function (on) { keysOn = !!on; },
+      act: function (name) {
+        if (name === 'build') { if (soundOn) initAudio(); triggerBuild(); return {}; }
+        if (name === 'mode') {
+          modeIdx = (modeIdx + 1) % MODES.length; lineIndex = 0; charCursor = 0; buildProgress = 0.05; termStep = 0;
+          return { label: 'Code: ' + MODES[modeIdx].name };
+        }
+        if (name === 'speed') { speedIdx = (speedIdx + 1) % SPEEDS.length; return { label: 'Speed: ' + SPEEDS[speedIdx].name }; }
+        if (name === 'pause') return togglePause();
+        if (name === 'sound') { soundOn = !soundOn; if (soundOn) initAudio(); return { label: 'Sound: ' + (soundOn ? 'On' : 'Off'), pressed: soundOn }; }
+        return {};
+      },
+      dropAt: function () { if (soundOn) initAudio(); triggerBuild(); },   // a click on the laptop triggers a build
+      counts: counts,
+      setOnChange: function (fn) { onChange = fn; },
+      destroy: function () {
+        this.stop();
+        window.removeEventListener('keydown', onKeyDown);
+        if (audioCtx && audioCtx.close) { try { audioCtx.close(); } catch (e) { /* already closed */ } }
+        audioCtx = null; soundOn = false;
+      }
+    };
+  }
+
   window.GNLive = window.GNLive || {};
   window.GNLive.createFishTank = createFishTank;
   window.GNLive.CABINET_CROP = CABINET_CROP;
@@ -5778,6 +6481,13 @@
       canvasLabel: 'A wacky inflatable arm-flailing tube man. Click to blast him with a gust.',
       buttons: [['gust', 'Big Gust!', ''], ['wind', 'Wind: Wacky', 'b'], ['color', 'Color: Red', 'r'], ['blower', 'Blower: ON', 'g'], ['sound', 'Sound: Off', 's']],
       status: function (c) { return c.on ? 'Blower on \u00b7 ' + c.wind : 'Blower off \u00b7 deflated'; }
+    },
+    laptop: {
+      create: createCodeLaptop, crop: LAPTOP_CROP, full: LAPTOP_FULL, title: 'Coding laptop',
+      hint: 'Click the laptop to trigger a live build. Space pauses and resumes typing. Turn Sound on for key clicks. Esc goes back to the locker.',
+      canvasLabel: 'A laptop with code being typed on its screen. Click to trigger a build.',
+      buttons: [['build', 'Run Build!', 'g'], ['mode', 'Code: App Build', 'b'], ['speed', 'Speed: Normal', ''], ['pause', 'Pause', 'p'], ['sound', 'Sound: Off', 's']],
+      status: function (c) { return (c.running ? 'Running' : 'Paused') + ' \u00b7 ' + c.lines + ' lines'; }
     }
   };
 })();

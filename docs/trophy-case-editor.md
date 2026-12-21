@@ -110,7 +110,7 @@ The Gemini locker pictures are still images, so `ART_LIVE` in `GN-site/js/trophy
 
 | Locker | Motion |
 |---|---|
-| Trey | laptop screen scrolls code |
+| Trey | also a live coding laptop (replaces the painted laptop) |
 | Potter | live CRT TV and DVD player cycling through five DVDs, with the DVD stack beside them (replaces the TV, player and stack in the picture) |
 | Taylor | infomercial (figure, CALL NOW, ticker) |
 | Waivers | live 1998 PC playing a Doom-style shooter (replaces the iMac) |
@@ -139,5 +139,7 @@ Each entry is `{ anim, box: [left, top, width, height], ... }` in pixels of the 
 **Tube man (Shain).** `createTubeMan` in `js/trophy-live.js` (source in `docs/design-handoff/live/tube-man-source.html`) stands in the bottom-left bay where the basketball was; the basketball is painted out of `shain.webp` by `tools/remove_shain_basketball.py` and removed from `lockers.json` and `lockers.classic.json`. Tap him for a wind gust; the full view has Big Gust, Wind (Wacky, Turbo, Breezy), Color, Blower on/off (off deflates him) and Sound.
 
 **Shain's cowboy hat.** The fedora on his small shelf is painted out of `shain.webp` and the cowboy hat (`img/trophy-case/decor/shain-cowboy-hat.png`) set there by `tools/swap_shain_hat.py`. In `lockers.json` and `lockers.classic.json` the fedora entry became "Cowboy hat". Re-run the tool on a larger render of the picture.
+
+**Coding laptop (Trey).** `createCodeLaptop` in `js/trophy-live.js` (source in `docs/design-handoff/live/coding-laptop-source.html`) sits where the painted laptop was; the old laptop is painted out of `trey.webp` by `tools/remove_trey_laptop.py`. The code types itself in the locker; tap it for the full view with Run Build!, Code (App Build, AI Agent, ...), Speed, Pause (Space also pauses) and Sound. In the locker version only the laptop is drawn; the full view also shows the desk and the energy drink can. The built-cabinet "Laptop" item is kept in `lockers.json`.
 
 Adding another live widget: add a `createX` factory and an entry in `GNLive.kinds` (crop, full size, buttons, status line), then a `{ type: 'x', box: [...] }` item in `ART_LIVE`.
