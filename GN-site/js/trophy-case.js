@@ -1785,7 +1785,7 @@
 
   // Each manager's finished locker artwork (img/trophy-case/lockers/<slug>.webp, [width, height]).
   // It replaces the built cabinet in the Trophy Room and the pop-up. The built, interactive cabinet is
-  // still there: add ?lockers=engine (also used by ?edit=1, ?v2=1 and ?cabinet=classic).
+  // still there: add ?built=1 (also used by ?edit=1, ?v2=1 and ?cabinet=classic).
   var LOCKER_ART = {
     cody: [518, 1118],
     galt: [518, 1118],
@@ -1798,7 +1798,7 @@
     twood: [518, 1118],
     waivers: [517, 1118]
   };
-  var USE_LOCKER_ART = !EDIT_MODE && !V2 && !CLASSIC && !/[?&]lockers=engine(&|$)/.test(location.search || '');
+  var USE_LOCKER_ART = !EDIT_MODE && !V2 && !CLASSIC && !/[?&]built=1(&|$)/.test(location.search || '');
   var MINI_ASPECT = 518 / 1118;
   function lockerArt(slug) { return USE_LOCKER_ART && LOCKER_ART[slug] ? LOCKER_ART[slug] : null; }
   var editorLoading = null;
