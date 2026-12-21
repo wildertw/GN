@@ -1,4 +1,4 @@
-# League batch (ChatGPT C2), as received; NOT yet installed in the site
+# League batch (ChatGPT C2): ACCEPTED AS-IS by the user and installed in the site
 
 `tools/trophy_assets.py qa`: all 5 FAIL the style bible: 21-27 main colors (limit 18), plus the champion is 552 px (the keyed limit is 720, so that is only a resize).
 What is wrong: glossy gradients, wood-grain texture, soft highlights. The bible wants one base + one hard shadow + one cream highlight per color.
