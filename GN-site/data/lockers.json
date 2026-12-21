@@ -228,18 +228,6 @@
         "x": 65.2,
         "w": 28,
         "rows": 1
-      },
-      {
-        "anim": "tv-infomercial",
-        "label": "TV: workout infomercial",
-        "screen": {
-          "left": 10.55,
-          "top": 17.72,
-          "width": 58.4,
-          "height": 60.38
-        },
-        "img": "img/trophy-case/decor/taylor-tv-infomercial.png",
-        "inches": 13
       }
     ]
   },

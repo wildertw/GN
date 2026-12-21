@@ -6435,9 +6435,9 @@
   // ===========================================================================
   // Wind-up T-Rex toy (Taylor's locker)
   // Drawing code: docs/design-handoff/live/wind-up-trex-source.html, unchanged except where marked
-  // (no wall or shelf, and it stomps on the spot with no roar rings in a locker; DOM wiring replaced by the API below).
+  // (no wall or shelf, a short patrol and no roar rings in a locker; DOM wiring replaced by the API below).
   // ===========================================================================
-  var REX_CROP = { x: 308, y: 212, w: 380, h: 246 };   // the toy and the top of its shadow
+  var REX_CROP = { x: 203, y: 212, w: 620, h: 268 };   // the toy's patrol along the bay floor and its shadow
   var REX_FULL = { x: 0, y: 0, w: 960, h: 560 };
 
   function createWindUpRex(canvas, opts) {
@@ -7014,9 +7014,10 @@
             }
 
             // Patrol bounce at shelf margins
-            if (TRANSPARENT) { dino.x = 470; dino.dir = 1; }
-            if (dino.x > W - 210) dino.dir = -1;
-            if (dino.x < 210) dino.dir = 1;
+            // in a locker it paces a short stretch of the bay floor instead of the whole shelf
+            var lo = TRANSPARENT ? 350 : 210, hi = TRANSPARENT ? 590 : W - 210;
+            if (dino.x > hi) dino.dir = -1;
+            if (dino.x < lo) dino.dir = 1;
 
             dino.nextAutoRoar -= dt;
             if (dino.nextAutoRoar <= 0) {
