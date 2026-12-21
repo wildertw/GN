@@ -1846,13 +1846,13 @@
   // each box is [left, top, width, height] in those pixels, so they stay put if a larger render of the same
   // picture is installed. `anim` names a drawing from animInner(); `squash` flattens a circle into the
   // ellipse a round object makes in the picture; `clip` is a CSS clip-path for tapered shapes.
-  // `type` ('fishtank', 'doompc') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
+  // `type` ('fishtank', 'doompc', 'ncaatv') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
   var ART_LIVE = {
     trey:    { base: [517, 1118], items: [{ anim: 'laptop', box: [91, 957, 109, 70], radius: '3%', params: { color: '#7CFC9A' } }] },
     potter:  { base: [518, 1118], items: [{ anim: 'dvd-bounce', box: [121, 885, 134, 101], radius: '10% / 12%' }] },
     taylor:  { base: [672, 1192], items: [{ anim: 'tv-infomercial', box: [152, 1005, 112, 93], radius: '9% / 8%' }] },
     waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }] },
-    twood:   { base: [518, 1118], items: [{ anim: 'lava-lamp', box: [401, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
+    twood:   { base: [518, 1118], items: [{ type: 'ncaatv', label: 'Live NCAA Football on an Xbox 360', box: [203, 916, 238, 155] }, { anim: 'lava-lamp', box: [401, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
     shain:   { base: [518, 1118], items: [{ anim: 'lava-lamp', box: [394, 160, 49, 80], clip: 'polygon(27% 0,70% 0,100% 90%,94% 100%,6% 100%,0 90%)', params: { colors: ['#e0453a', '#ffb02e'] } }] },
     cody:    { base: [518, 1118], items: [{ anim: 'record-art', box: [161, 978, 84, 84], squash: 0.43 }] },
     galt:    { base: [518, 1118], items: [
@@ -1865,7 +1865,8 @@
   function liveLabels(slug) { return ((ART_LIVE[slug] && ART_LIVE[slug].items) || []).map(function (it) { return it.label; }).filter(Boolean); }
   var LIVE_TEXT = {
     fishtank: { open: 'Open the fish tank: feed the fish, make bubbles, tap the glass', hint: 'Tap the fish tank to feed the fish.' },
-    doompc: { open: 'Open the 1998 PC: play the shooter on its screen', hint: 'Tap the old PC to play.' }
+    doompc: { open: 'Open the 1998 PC: play the shooter on its screen', hint: 'Tap the old PC to play.' },
+    ncaatv: { open: 'Open the TV: watch NCAA Football on the Xbox 360', hint: 'Tap the TV to snap the ball.' }
   };
   function liveHints(slug) {
     return ((ART_LIVE[slug] && ART_LIVE[slug].items) || []).filter(function (it) { return it.type; }).map(function (it) { return LIVE_TEXT[it.type].hint; });

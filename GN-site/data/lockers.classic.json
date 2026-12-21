@@ -368,11 +368,6 @@
         "inches": 11
       },
       {
-        "custom": "img/trophy-case/decor/twood-surge-protector.png",
-        "label": "Surge protector",
-        "inches": 10
-      },
-      {
         "custom": "img/trophy-case/decor/twood-ecu-pennant.png",
         "label": "ECU pennant",
         "place": "back",

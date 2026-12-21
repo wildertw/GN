@@ -114,6 +114,7 @@ The Gemini locker pictures are still images, so `ART_LIVE` in `GN-site/js/trophy
 | Potter | DVD logo bounces on the TV |
 | Taylor | infomercial (figure, CALL NOW, ticker) |
 | Waivers | live 1998 PC playing a Doom-style shooter (replaces the iMac) |
+| T Wood | live CRT TV, Xbox 360 and a small controller playing NCAA Football (replaces the game stack, controller and surge protector), plus the lava lamp |
 | T Wood, Shain | lava lamps (colours match the painted lamps) |
 | Cody | record sheen and label spin |
 | Galt | chainsaw chain runs, exhaust puffs |
@@ -127,5 +128,7 @@ Each entry is `{ anim, box: [left, top, width, height], ... }` in pixels of the 
 **Ian's grill.** It is painted out of `ian.webp` by `tools/remove_ian_grill.py` (it rebuilds the wall and floor behind it). If you install a larger render of Ian's locker with `tools/install_lockers.py`, run that script on the new `ian.webp` afterwards. The grill item is also removed from `lockers.json` and `lockers.classic.json`.
 
 **1998 PC (Waivers).** Same mechanism as the fish tank (`createDoomPc` in `js/trophy-live.js`, source in `docs/design-handoff/live/doom-pc-source.html`). The small PC in the locker plays its demo on its own; tap it for the full view with Fire, Auto Demo, Weapon, Scanlines, Power and Sound. With Auto Demo off, WASD or the arrows steer and Space fires. The iMac, keyboard and mouse are painted out of `waivers.webp` by `tools/remove_waivers_imac.py`; re-run it on a larger render of that picture.
+
+**NCAA Football TV (T Wood).** `createNcaaTv` in `js/trophy-live.js` (source in `docs/design-handoff/live/ncaa-tv-source.html`). The controller is drawn at 60% of the prototype size so the TV, Xbox 360 and controller all fit in the bay. Tap the TV (or press Space in the full view) to snap the ball; the full view has Snap / Pass, Play type, Auto Play, Scanlines, Power and Sound. The game stack, controller and surge protector are painted out of `twood.webp` by `tools/remove_twood_bay.py` (the coloring books stay); re-run it on a larger render. The surge protector item is removed from `lockers.json` and `lockers.classic.json`.
 
 Adding another live widget: add a `createX` factory and an entry in `GNLive.kinds` (crop, full size, buttons, status line), then a `{ type: 'x', box: [...] }` item in `ART_LIVE`.
