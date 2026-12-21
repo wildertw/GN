@@ -323,7 +323,8 @@
       filesPromise = Promise.all([
         getJson('data/awards.json', []),
         lockP,
-        getJson('data/cabinet.json', {})
+        getJson('data/cabinet.json', {}),
+        getJson('data/plates.json', {})
       ]).then(function (r) {
         var byId = {}, byAuto = {};
         (Array.isArray(r[0]) ? r[0] : []).forEach(function (a) {
@@ -331,7 +332,7 @@
           byId[a.id] = a;
           if (a.auto && !byAuto[a.auto]) byAuto[a.auto] = a;
         });
-        return { awards: byId, awardByAuto: byAuto, lockers: r[1] || {}, cabinet: r[2] || {} };
+        return { awards: byId, awardByAuto: byAuto, lockers: r[1] || {}, cabinet: r[2] || {}, platesData: r[3] || {} };
       });
     }
     return filesPromise;
@@ -1453,6 +1454,14 @@
     '.gntc-lockerimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}',
     '.gntc-contents{margin:.9rem auto 0;max-width:34rem;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}',
     '.gntc-contents li{border:1px solid var(--border);border-radius:999px;padding:.2rem .65rem;font-size:.75rem;color:var(--text-muted);background:rgba(255,255,255,.03)}',
+    '.gntc-platelayer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}',
+    '.gntc-yr{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.02em;color:#3a2407;line-height:1;white-space:nowrap;text-shadow:0 .04em 0 rgba(255,244,205,.55);pointer-events:none;overflow:hidden}',
+    '.gntc-hit{position:absolute;pointer-events:auto;background:transparent;border:0;padding:0;margin:0;cursor:pointer;border-radius:8px}',
+    '.gntc-hit:hover,.gntc-hit:focus-visible{background:rgba(255,226,140,.13);outline:2px solid rgba(255,214,102,.75);outline-offset:-2px}',
+    '.gntc-tip{position:absolute;z-index:6;max-width:min(260px,86%);padding:.5rem .65rem;border-radius:8px;background:rgba(14,22,18,.95);border:1px solid rgba(255,214,102,.55);color:#f4ecd8;font-size:.78rem;line-height:1.3;pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;box-shadow:0 6px 18px rgba(0,0,0,.45)}',
+    '.gntc-tip.on{opacity:1;transform:none}',
+    '.gntc-tip b{font-family:Oswald,sans-serif;font-size:1rem;letter-spacing:.04em;color:#ffd666;margin-right:.35rem}',
+    '.gntc-tip span{display:block;margin-top:.25rem;color:#cfd8cf;font-size:.72rem}',
     '.gntc-contents-h{margin:1rem 0 0;text-align:center;font-family:Oswald,sans-serif;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}',
     '.gntc-plate{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.04em;color:#2b1a08;line-height:1;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.35)}',
     '.gntc-print{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.03em;line-height:1;white-space:nowrap;pointer-events:none}',
@@ -1661,7 +1670,7 @@
       var live = liveHtml(model.slug, art, opts.mini);
       return '<div class="gntc-stage gntc-static' + (opts.mini ? ' gntc-mini' : '') + (live.anim ? ' gntc-has-anim' : '') + '" style="aspect-ratio:' + (opts.mini ? MINI_ASPECT : art[0] / art[1]) + '">' +
         '<img class="gntc-lockerimg" src="img/trophy-case/lockers/' + esc(model.slug) + '.webp" width="' + art[0] + '" height="' + art[1] + '" alt="' + esc((who ? who.name + '\u2019s ' : '') + 'trophy case') + '" draggable="false" decoding="async">' +
-        live.html + '</div>';
+        (opts.mini ? '' : plateLayerHtml(model, art)) + live.html + '</div>';
     }
     var L = model.layout, m = managerBySlug(model.slug);
     var hasAnim = model.items.some(function (it) { return it.anim; });
@@ -1841,6 +1850,89 @@
   var USE_LOCKER_ART = !EDIT_MODE && !V2 && !CLASSIC && !/[?&]built=1(&|$)/.test(location.search || '');
   var MINI_ASPECT = 518 / 1118;
   function lockerArt(slug) { return USE_LOCKER_ART && LOCKER_ART[slug] ? LOCKER_ART[slug] : null; }
+
+  // Years on the name plates of the finished pictures. data/plates.json says where each plate is (base pixels of
+  // the 518 px wide picture) and which award it belongs to; the seasons come from the same data as the built
+  // cabinet. Each award's seasons, oldest first, go on its plates in reading order. A plate with no season stays blank.
+  var PLATE_BASE_W = 518;
+  var PLATE_HIT_UP = { champion: 124, regSeasonBest: 70, runnerUp: 70, pointsLeader: 62, lastPlace: 64 };   // trophy height above its plate, base px
+  function plateSeasons(model) {
+    var by = {};
+    model.items.forEach(function (it) {
+      if (it.auto && it.year && PLATE_HIT_UP[it.auto]) (by[it.auto] = by[it.auto] || []).push(it);
+    });
+    Object.keys(by).forEach(function (k) { by[k].sort(function (a, b) { return a.year - b.year; }); });
+    return by;
+  }
+  function plateList(model) {
+    var data = (model.files && model.files.platesData && model.files.platesData[model.slug]) || [];
+    var by = plateSeasons(model), used = {};
+    return data.map(function (pl) {
+      var n = used[pl.t] = (used[pl.t] || 0);
+      used[pl.t]++;
+      return { t: pl.t, b: pl.b, item: (by[pl.t] || [])[n] || null };
+    });
+  }
+  function plateLayerHtml(model, art) {
+    var plates = plateList(model);
+    if (!plates.some(function (p) { return p.item; })) return '';
+    var W = PLATE_BASE_W, H = W * art[1] / art[0];
+    var pct = function (v, of) { return (v / of * 100).toFixed(3) + '%'; };
+    var years = '', hits = '';
+    plates.forEach(function (p, i) {
+      if (!p.item) return;
+      var b = p.b, label = p.item.year + ' ' + (p.item.name || AUTO_LABEL[p.t]);
+      var fs = Math.min(b[3] * 0.8, b[2] / 2.6) / W * 100;
+      years += '<span class="gntc-yr" aria-hidden="true" style="left:' + pct(b[0], W) + ';top:' + pct(b[1], H) + ';width:' + pct(b[2], W) + ';height:' + pct(b[3], H) +
+        ';font-size:' + fs.toFixed(3) + 'cqw">' + p.item.year + '</span>';
+      var pad = Math.max(5, b[2] * 0.3), up = PLATE_HIT_UP[p.t];
+      hits += '<button type="button" class="gntc-hit" data-plate="' + i + '" aria-label="' + esc(label) + '" style="left:' + pct(b[0] - pad, W) + ';top:' + pct(b[1] - up, H) +
+        ';width:' + pct(b[2] + pad * 2, W) + ';height:' + pct(up + b[3] + 10, H) + '"></button>';
+    });
+    return '<div class="gntc-platelayer">' + years + hits + '</div>';
+  }
+  // Hover, focus or tap a trophy for a card with its season (the plates themselves are small on a phone).
+  function wirePlates(stage, model) {
+    var layer = stage && stage.querySelector('.gntc-platelayer');
+    if (!layer) return;
+    var plates = plateList(model);
+    var tip = document.createElement('div');
+    tip.className = 'gntc-tip';
+    tip.setAttribute('role', 'status');
+    stage.appendChild(tip);
+    var current = null;
+    function hide() { tip.classList.remove('on'); current = null; }
+    function show(btn) {
+      var p = plates[parseInt(btn.getAttribute('data-plate'), 10)];
+      if (!p || !p.item) return;
+      current = btn;
+      tip.innerHTML = '<b>' + esc(String(p.item.year)) + '</b> ' + esc(p.item.name || AUTO_LABEL[p.t]) + (p.item.story ? '<span>' + esc(p.item.story) + '</span>' : '');
+      tip.classList.add('on');
+      var sr = stage.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      var w = tip.offsetWidth, h = tip.offsetHeight;
+      var left = Math.max(6, Math.min(sr.width - w - 6, br.left - sr.left + br.width / 2 - w / 2));
+      var top = br.top - sr.top - h - 6;
+      if (top < 6) top = br.bottom - sr.top + 6;
+      tip.style.left = left.toFixed(1) + 'px';
+      tip.style.top = top.toFixed(1) + 'px';
+    }
+    layer.addEventListener('mouseover', function (e) { var b = e.target.closest && e.target.closest('.gntc-hit'); if (b) show(b); });
+    layer.addEventListener('mouseout', function (e) { var b = e.target.closest && e.target.closest('.gntc-hit'); if (b && !(e.relatedTarget && b.contains(e.relatedTarget)) && document.activeElement !== b) hide(); });
+    layer.addEventListener('focusin', function (e) { var b = e.target.closest && e.target.closest('.gntc-hit'); if (b) show(b); });
+    layer.addEventListener('focusout', hide);
+    var tapAgain = false;          // a finger on the trophy whose card is already showing closes it
+    layer.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest && e.target.closest('.gntc-hit');
+      tapAgain = !!(b && e.pointerType === 'touch' && current === b && tip.classList.contains('on'));
+    }, true);
+    layer.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.gntc-hit');
+      if (!b) return;
+      if (tapAgain) hide(); else show(b);
+      tapAgain = false;
+    });
+    stage.addEventListener('click', function (e) { if (!(e.target.closest && e.target.closest('.gntc-hit'))) hide(); });
+  }
 
   // Motion laid over the finished locker pictures. `base` is the picture size the boxes were measured on, and
   // each box is [left, top, width, height] in those pixels, so they stay put if a larger render of the same
@@ -2120,8 +2212,11 @@
         stageHtml(model, { mini: false }) + '</div>';
       if (lockerArt(model.slug)) {
         // The picture is the whole story here; only the tap hints for the live widgets go under it.
+        wirePlates(bodyEl.querySelector('.gntc-stage'), model);
+        var hints = liveHints(model.slug);
+        if (bodyEl.querySelector('.gntc-platelayer')) hints.unshift('Tap a trophy to see its season');
         bodyEl.insertAdjacentHTML('beforeend',
-          liveHints(model.slug).map(function (t) { return '<p class="gntc-contents-h" style="margin-top:.6rem">' + esc(t) + '</p>'; }).join(''));
+          hints.map(function (t) { return '<p class="gntc-contents-h" style="margin-top:.6rem">' + esc(t) + '</p>'; }).join(''));
       } else {
         wireCard(bodyEl.querySelector('.gntc-stage'), model);
       }
