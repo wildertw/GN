@@ -1,4 +1,4 @@
-# Cody alt set (cody_assets_1536px.zip), NOT installed
+# Cody alt set (cody_assets_1536px.zip): REJECTED by the user, approved set stays installed
 
 A second generation of Cody's 10 items, keyed to 720 px like the installed set. The installed set (approved at Gate 2) is `../cody/`.
 `_compare-A-approved-vs-B-alt.png`: left = installed, right = this set in the same v2 locker.
