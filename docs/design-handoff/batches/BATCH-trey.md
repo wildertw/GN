@@ -1,0 +1,24 @@
+# Batch: trey
+
+Attach: style-bible boards + STYLE.md, and the current art from `GN-site/img/trophy-case/decor/` for the files below. Mock-up for reference: `mockups/trey.jpg`.
+
+```
+I am redrawing objects for a cartoon trophy cabinet. Attached: the approved style bible (4 boards + STYLE.md) and the CURRENT art of the objects in this batch.
+Redraw each object in the new style. Keep each object's identity, colors and joke from the current art; change only the style.
+
+For EACH object output ONE image:
+- One object only, centered, fully inside the frame with about 8% empty margin, on a flat pure magenta background (#FF00FF). No ground shadow, no cast shadow, no extra props, hands or backgrounds.
+- Longest side 1536 px.
+- Outline: dark brown-black #1B1208. Use the outline % listed for each object (it is 0.43 inch of real-world size as a share of the longest side, clamped 0.7%-8%).
+- Flat cel shading: base tone + ONE hard shadow tone on the lower right + ONE small cream (#F7F1E3) highlight on the upper left. No gradients, no texture, no noise.
+- Use the style bible palette; each object may add at most 3 accent colors.
+- Chunky, rounded, sticker-like proportions. Light from the upper left.
+- No text, numbers, years or logos baked in (blank plates and blank labels), except where the description says a printed word is part of the object.
+- Name each result exactly as listed.
+
+file | description | real inches (longest side) | outline %
+trey-gavel.png | Commissioner's Gavel & Laminated Rulebook | 11 | 3.9%
+trey-ballot-box.png | "Papa John's Commissioner of the Week" Ballot Box (1 Vote) | 11 | 3.9%
+trey-goat-photo-frame.png | Framed Photo of Goat the Dog (Top-Rope Edition) | 10 | 4.3%
+trey-red-sox-pennant.png | Boston Red Sox pennant | 30 | 1.4%
+```
