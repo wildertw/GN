@@ -1411,6 +1411,11 @@
     '.gntc-hang:hover,.gntc-hang.is-active{transform:rotate(calc(var(--rot,0deg) - 4deg)) scale(1.05)}',
     '.gntc-item:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}',
     '.gntc-mini .gntc-item{cursor:inherit;pointer-events:none}',
+    '.gntc-static{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#112919}',
+    '.gntc-lockerimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}',
+    '.gntc-contents{margin:.9rem auto 0;max-width:34rem;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}',
+    '.gntc-contents li{border:1px solid var(--border);border-radius:999px;padding:.2rem .65rem;font-size:.75rem;color:var(--text-muted);background:rgba(255,255,255,.03)}',
+    '.gntc-contents-h{margin:1rem 0 0;text-align:center;font-family:Oswald,sans-serif;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}',
     '.gntc-plate{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.04em;color:#2b1a08;line-height:1;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.35)}',
     '.gntc-print{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.03em;line-height:1;white-space:nowrap;pointer-events:none}',
     '.gntc-count{position:absolute;top:-4%;right:-6%;min-width:42%;aspect-ratio:1;border-radius:999px;background:#c0392b;color:#fff;border:.25cqw solid #1b1208;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;line-height:1;pointer-events:none}',
@@ -1612,6 +1617,12 @@
   }
 
   function stageHtml(model, opts) {
+    var art = lockerArt(model.slug);
+    if (art) {
+      var who = managerBySlug(model.slug);
+      return '<div class="gntc-stage gntc-static' + (opts.mini ? ' gntc-mini' : '') + '" style="aspect-ratio:' + (opts.mini ? MINI_ASPECT : art[0] / art[1]) + '">' +
+        '<img class="gntc-lockerimg" src="img/trophy-case/lockers/' + esc(model.slug) + '.webp" width="' + art[0] + '" height="' + art[1] + '" alt="' + esc((who ? who.name + '\u2019s ' : '') + 'trophy case') + '" draggable="false" decoding="async"></div>';
+    }
     var L = model.layout, m = managerBySlug(model.slug);
     var hasAnim = model.items.some(function (it) { return it.anim; });
     var html = '<div class="gntc-stage' + (opts.mini ? ' gntc-mini' : '') + (hasAnim ? ' gntc-has-anim' : '') + '" style="aspect-ratio:' + L.aspect + '">' +
@@ -1771,6 +1782,25 @@
   var openState = null;
   // ?edit=1 loads the layout editor on demand; visitors never download it.
   var EDIT_MODE = /[?&]edit=1(&|$)/.test(location.search || '');
+
+  // Each manager's finished locker artwork (img/trophy-case/lockers/<slug>.webp, [width, height]).
+  // It replaces the built cabinet in the Trophy Room and the pop-up. The built, interactive cabinet is
+  // still there: add ?built=1 (also used by ?edit=1, ?v2=1 and ?cabinet=classic).
+  var LOCKER_ART = {
+    cody: [518, 1118],
+    galt: [518, 1118],
+    hudson: [518, 1118],
+    ian: [518, 1118],
+    potter: [518, 1118],
+    shain: [518, 1118],
+    taylor: [672, 1192],
+    trey: [517, 1118],
+    twood: [518, 1118],
+    waivers: [517, 1118]
+  };
+  var USE_LOCKER_ART = !EDIT_MODE && !V2 && !CLASSIC && !/[?&]built=1(&|$)/.test(location.search || '');
+  var MINI_ASPECT = 518 / 1118;
+  function lockerArt(slug) { return USE_LOCKER_ART && LOCKER_ART[slug] ? LOCKER_ART[slug] : null; }
   var editorLoading = null;
   function loadEditor() {
     if (window.GNTrophyEditor) return Promise.resolve();
@@ -1807,7 +1837,7 @@
           '<button type="button" class="gntc-exit rounded-lg border-2 border-white/80 bg-black/30 px-3 py-1.5 font-[Oswald] text-sm font-semibold uppercase tracking-widest text-white hover:bg-black/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2C14E]">Exit</button>' +
         '</div>' +
         '<div class="gntc-body p-3 md:p-5"><div class="mx-auto flex aspect-[4/5] w-full max-w-md items-center justify-center text-sm text-[var(--text-muted)]">Opening the cabinet\u2026</div></div>' +
-        '<p class="m-0 px-4 pb-4 text-center text-xs text-[var(--text-muted)]">Hover or tap an item for its story. Esc or Exit closes.</p>' +
+        '<p class="m-0 px-4 pb-4 text-center text-xs text-[var(--text-muted)]">' + (lockerArt(m.slug) ? 'Esc or Exit closes.' : 'Hover or tap an item for its story. Esc or Exit closes.') + '</p>' +
       '</div>';
 
     var prevFocus = document.activeElement;
@@ -1855,8 +1885,16 @@
       // As wide as the dialog, but never taller than the screen.
       bodyEl.innerHTML = '<div class="mx-auto" style="width:min(100%,calc((100dvh - 13rem) * ' + model.layout.aspect + '));min-width:min(100%,280px)">' +
         stageHtml(model, { mini: false }) + '</div>';
-      wireCard(bodyEl.querySelector('.gntc-stage'), model);
+      if (lockerArt(model.slug)) {
+        // Words and years come from the data, so they stay exact even though the picture is artwork.
+        var seen = {}, names = model.items.map(function (it) { return itemLabel(it); }).filter(function (t) { return t && !seen[t] && (seen[t] = 1); });
+        bodyEl.insertAdjacentHTML('beforeend',
+          '<p class="gntc-contents-h">What\u2019s inside</p><ul class="gntc-contents">' + names.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>');
+      } else {
+        wireCard(bodyEl.querySelector('.gntc-stage'), model);
+      }
       watchAnims(bodyEl);
+      overlay.scrollTop = 0;
     }).catch(function (err) {
       console.error('Trophy case failed to open', err);
       var bodyEl = overlay.querySelector('.gntc-body');

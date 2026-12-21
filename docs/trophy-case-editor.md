@@ -95,3 +95,11 @@ Dragging a hooked piece moves its hook. Everything is undoable.
 Asset tooling (`tools/trophy_assets.py`): `key` removes the magenta background and trims, `qa` checks size, alpha,
 margin, outline weight and shading against `docs/design-handoff/asset-manifest.csv`, `sheet` makes a contact sheet.
 Example pilot: `data/layouts/cody.json`.
+
+
+## Finished locker artwork (Gemini round)
+
+Each manager's Trophy Room card and pop-up now shows their finished locker image from `GN-site/img/trophy-case/lockers/<slug>.webp`
+(cropped from `docs/design-handoff/mockups/<slug>.jpg`). Under the picture the pop-up lists what is inside, with years and counts from the data.
+The built, interactive cabinet is unchanged: add `?built=1` (the editor, `?v2=1` and `?cabinet=classic` also use it).
+To change one locker, replace its webp and, if the picture's shape changes, its `[width, height]` in `LOCKER_ART` in `js/trophy-case.js`.
