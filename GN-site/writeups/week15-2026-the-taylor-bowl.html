@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Taylor Bowl | Greenville Natives 2026, Week 15 playoff recap and championship preview</title>
+<meta name="description" content="Greenville Natives, 2026 season: every manager cast as an animal, the semifinal results, the Taylor Bowl tale of the tape, third place and the Caddy Bowl.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a1424; --panel:#111f36; --panel2:#16284a; --ink:#f3f1ea; --muted:#a9b4c8; --rule:#2a3d61;
+  --gold:#f5c21b; --rex:#2e9be6; --wood:#f0712c; --good:#6bdc85; --bad:#ff7d7d;
+  --disp:"Alfa Slab One","Rockwell","Georgia",serif;
+  --body:"Nunito","Helvetica Neue",Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px 64px;}
+p{margin:0 0 1em;max-width:68ch;}
+a{color:inherit;}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;}
+img{max-width:100%;height:auto;display:block;}
+
+/* Masthead */
+.mast{margin:0 -20px 28px;text-align:center;
+  background:radial-gradient(120% 80% at 50% 0%,#1d3a6b 0%,var(--bg) 70%);padding:36px 20px 8px;border-bottom:4px solid var(--gold);}
+.pre{font-family:var(--disp);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-size:clamp(13px,3vw,16px);margin:0 auto 6px;max-width:none;}
+h1{margin:0 0 18px;line-height:1.05;}
+h1 .w{display:block;font-family:var(--body);font-weight:900;letter-spacing:.18em;text-transform:uppercase;font-size:clamp(13px,3vw,16px);color:var(--muted);margin-bottom:8px;}
+h1 .t{display:block;font-family:var(--disp);font-size:clamp(40px,10vw,76px);text-transform:uppercase;
+  color:var(--ink);text-shadow:-3px 3px 0 var(--rex),3px 3px 0 var(--wood);}
+.cover{margin:0 0 14px;border:3px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.5);}
+.kick{font-weight:900;text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--ink);margin:0 auto 18px;max-width:none;}
+
+/* Sections */
+section{margin:0 0 44px;}
+h2{font-family:var(--disp);font-weight:400;text-transform:uppercase;font-size:clamp(26px,6vw,36px);line-height:1.1;margin:0 0 6px;color:var(--ink);}
+h2::after{content:"";display:block;width:72px;height:5px;margin-top:10px;background:linear-gradient(90deg,var(--rex) 50%,var(--wood) 50%);border-radius:3px;}
+h3{font-family:var(--disp);font-weight:400;text-transform:uppercase;font-size:21px;margin:28px 0 10px;}
+.dek{color:var(--muted);font-weight:700;margin:12px 0 18px;}
+.alert{background:var(--panel);border:2px solid var(--bad);border-radius:10px;padding:14px 18px;margin:0 0 1.2em;}
+.alert p{margin:0;font-weight:900;text-transform:uppercase;letter-spacing:.04em;}
+.alert .a2{font-weight:700;text-transform:none;letter-spacing:0;color:var(--muted);margin-top:4px;}
+figure{margin:0 0 18px;}
+figure.art{border:3px solid var(--gold);border-radius:10px;overflow:hidden;}
+figcaption{font-size:14px;color:var(--muted);padding:8px 2px 0;}
+.note{font-size:14px;color:var(--muted);}
+
+/* Tables */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 18px;border-radius:10px;border:1px solid var(--rule);}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel);}
+.tbl th,.tbl td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--rule);white-space:nowrap;}
+.tbl thead th{background:var(--panel2);font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--muted);}
+.tbl tbody tr:last-child td{border-bottom:0;}
+.tbl .n{text-align:right;font-variant-numeric:tabular-nums;}
+.tbl tr.tot td{font-weight:900;background:var(--panel2);}
+.win{color:var(--good);font-weight:800;}
+.loss{color:var(--bad);font-weight:800;}
+.pill{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:999px;}
+.p-rex{background:var(--rex);color:#04121f;}
+.p-wood{background:var(--wood);color:#1f0a02;}
+.p-push{background:var(--gold);color:#1d1600;}
+.p-quiet{background:var(--rule);color:var(--ink);}
+
+/* Cast cards */
+.cast{display:grid;gap:14px;}
+.card{background:var(--panel);border:1px solid var(--rule);border-left:6px solid var(--muted);border-radius:10px;padding:16px 18px;}
+.card.c-rex{border-left-color:var(--rex);} .card.c-wood{border-left-color:var(--wood);}
+.card.c-po{border-left-color:var(--gold);} .card.c-out{border-left-color:#5b6a86;} .card.c-cb{border-left-color:var(--bad);}
+.card .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:4px;}
+.card .seed{font-family:var(--disp);font-size:26px;color:var(--gold);line-height:1;}
+.card .nm{font-family:var(--disp);font-size:22px;text-transform:uppercase;line-height:1.1;}
+.card .an{font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--muted);}
+.card .res{font-size:14px;font-weight:800;margin:4px 0 10px;color:var(--muted);}
+.card p{margin:0;}
+
+/* Matchup banner */
+.vsban{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;margin:0 0 14px;text-align:center;}
+.vsban .side b{display:block;font-family:var(--disp);font-weight:400;font-size:clamp(18px,4.6vw,26px);text-transform:uppercase;line-height:1.1;}
+.vsban .side span{font-size:13px;color:var(--muted);font-weight:700;}
+.vsban .vs{font-family:var(--disp);color:var(--gold);font-size:22px;}
+.score{display:block;font-family:var(--disp);font-size:clamp(24px,6vw,34px);line-height:1.1;margin-top:4px;}
+
+.closer{font-family:var(--disp);text-transform:uppercase;font-size:clamp(20px,5vw,26px);color:var(--gold);margin-top:24px;}
+.foot{border-top:1px solid var(--rule);padding-top:16px;font-size:14px;color:var(--muted);}
+.backlink{display:inline-block;margin-top:14px;font-weight:900;text-decoration:none;color:var(--gold);}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+@media (max-width:520px){ body{font-size:16px;} .tbl th,.tbl td{padding:8px 10px;} }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<header class="mast">
+  <p class="pre">Greenville Natives</p>
+  <h1><span class="w">Week 15 &middot; Animal Kingdom</span><span class="t">The Taylor Bowl</span></h1>
+  <figure class="cover"><img src="img/week15-2026-the-taylor-bowl/cover.webp" width="1672" height="941" alt="The Taylor Bowl poster for the 2026 Greenville Natives Championship: Rex, the No. 1 seed at 10–3, face to face with T Wood, the No. 3 seed at 8–5, under stadium lights."></figure>
+  <p class="kick">Taylor Bowl Preview &middot; Round 1 Recap &middot; Third Place &amp; Caddy Bowl</p>
+</header>
+
+<section aria-labelledby="bowl">
+  <h2 id="bowl">The Taylor Bowl</h2>
+  <p class="dek">The 2026 Greenville Natives Championship &middot; Weeks 16 and 17, two-week aggregate. The winner takes the title and a caddy.</p>
+
+  <h3>Tale of the Tape</h3>
+  <p>Before the fantasy numbers, the only comparison that matters: two Taylors, side by side. Both men went through the full combine. Same height to the half inch. Same 5.11 in the 40. Rex takes strength, hair and group chat contribution. Wood takes arm length, the staredown and lawn care.</p>
+  <figure class="art"><img src="img/week15-2026-the-taylor-bowl/tale-of-the-tape.webp" width="1536" height="1024" loading="lazy" alt="Taylor Bowl tale of the tape. Rex and T Wood stand on either side of a scoreboard: height 5 feet 9 and a half each, push; 40-yard dash 5.11 seconds each, push; strength, Rex; arm length, Wood; hair, Rex; staredown, Wood; group chat contribution, Rex; lawn care, Wood. A dotted line marks the average height of 5 feet 10, above both of them. Rex stands in overgrown weeds and dandelions; Wood stands on freshly mowed turf. Final tally 3 to 3 with 2 pushes."></figure>
+  <p>Three categories apiece and two pushes. Same height, same 40 time, same first name, and the same inability to beat each other in anything that settles it. Rex can outlift him, has the better hair and actually talks in the group chat. Wood has the longer arms, the better lawn and will win the staredown at the weigh-in. Neither one clears the dotted line for the average American man, and only one of them is standing in a mowed lawn. None of it decides a title, so it comes down to fantasy football, which is bad news for whoever loses and worse news for whoever has to caddy.</p>
+
+  <h3>Get to Know Your Managers</h3>
+  <figure class="art"><img src="img/week15-2026-the-taylor-bowl/get-to-know-your-managers.webp" width="1536" height="1024" loading="lazy" alt="Get to know your managers. Rex, curling a dumbbell in a gym: catchphrase, I'll pass out right here; hidden talent, movie trailer voiceovers; general demeanor, ogre-like. T Wood, laughing in sunglasses on a back porch: scary fact, drives his car in silence; go-to move, the taco stare; current status, unknown."></figure>
+  <p>Rex's catchphrase is &ldquo;I'll pass out right here,&rdquo; which is also his plan for the end of Week 17 whether he wins or not. His hidden talent is movie trailer voiceovers, so expect the championship to be announced in a deep voice as &ldquo;In a world where one man finally beat Potter&hellip;&rdquo; His general demeanor is listed as ogre-like, and nobody who has watched him set a lineup has disputed it.</p>
+  <p>Wood drives his car in silence. No radio, no podcast, no phone call. Just Wood and his thoughts, which is the scariest fact anyone has ever submitted about a member of this league. His go-to move is the taco stare. His current status is unknown, which tracks for a man who scored 80.9 in Week 13 and then 270.7 over the next two weeks.</p>
+
+  <h3>By the Numbers</h3>
+  <div class="scroll"><table class="tbl h2h"><thead><tr><th></th><th class="n">Rex</th><th class="n">T Wood</th></tr></thead><tbody>
+    <tr><td>Animal</td><td class="n">Hamster</td><td class="n">Pufferfish</td></tr>
+    <tr><td>Seed</td><td class="n">1</td><td class="n">3</td></tr>
+    <tr><td>Record</td><td class="n">10&ndash;3</td><td class="n">8&ndash;5</td></tr>
+    <tr><td>Points for</td><td class="n">1,633.0</td><td class="n">1,546.0</td></tr>
+    <tr><td>Points per game</td><td class="n">125.6</td><td class="n">118.9</td></tr>
+    <tr><td>Semifinal total</td><td class="n">203.4</td><td class="n">270.7</td></tr>
+    <tr><td>2026 meeting (Week 10)</td><td class="n">57.6</td><td class="n">169.0</td></tr>
+  </tbody></table></div>
+  <p>Two Taylors, one title. The last Taylor Bowl was Week 10, and Wood won it 169.0&ndash;57.6, the worst score of Rex's record-setting season. Rex just beat the one manager he could never beat in December. Wood is coming off the two best weeks anybody had in the round.</p>
+  <p>The hamster has never run faster. The pufferfish has never stayed puffed this long. In two weeks one of them gets a title, and the other gets to go back to being a hamster or a pufferfish.</p>
+</section>
+
+<section aria-labelledby="wild">
+  <h2 id="wild">Into the Wild</h2>
+  <p>Two weeks ago the cut was made. Four teams went to the playoffs, four went back to the clubhouse, and two were sent to the cart barn. Since then, Weeks 14 and 15 have done what December always does in this league: thinned the herd.</p>
+  <p>The semifinals were two-week aggregates, and the food chain held about as well as it usually does. Pending Monday night, Rex and T Wood are moving on, which means the title will be settled by a Taylor Bowl. Trey and Potter will play for third, which in this league means fighting over the right to say you weren't the loser of the other game.</p>
+  <p>One more time, for the people in the back:</p>
+  <div class="alert" role="note"><p><span aria-hidden="true">🚨</span> The Caddy Bowl is Weeks 16 and 17.</p><p class="a2">Nothing Clod or Shain did in Weeks 14 and 15 counted. Not a point. The loser of the two-week aggregate caddies for the 2026 champion.</p></div>
+  <p>Welcome to the 2026 Greenville Natives Animal Kingdom. Ten managers, ten animals, and only one of them gets to the top of the food chain.</p>
+</section>
+
+<section aria-labelledby="round1">
+  <h2 id="round1">Round 1 Results</h2>
+  <p class="dek">Weeks 14 and 15 combined. Patriots&ndash;Chiefs on Monday night was still to play when this was written.</p>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Seed</th><th>Manager</th><th>Animal</th><th>Round 1 (Wk 14 + 15)</th><th>Next</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Rex</td><td>Hamster</td><td><span class="win">W</span> 203.4&ndash;155.9 vs. Potter</td><td><span class="pill p-push">Championship</span></td></tr>
+      <tr><td>3</td><td>T Wood</td><td>Pufferfish</td><td><span class="win">W</span> 270.7&ndash;183.7 vs. Trey</td><td><span class="pill p-push">Championship</span></td></tr>
+      <tr><td>2</td><td>Trey</td><td>Hyena</td><td><span class="loss">L</span> 183.7&ndash;270.7 vs. Wood</td><td><span class="pill p-quiet">Third place</span></td></tr>
+      <tr><td>4</td><td>Potter</td><td>Opossum</td><td><span class="loss">L</span> 155.9&ndash;203.4 vs. Rex</td><td><span class="pill p-quiet">Third place</span></td></tr>
+      <tr><td>5</td><td>Waivers</td><td>Dung Beetle</td><td><span class="win">W</span> 246.8&ndash;231.5 vs. Galt</td><td>Nothing</td></tr>
+      <tr><td>6</td><td>Galt</td><td>Sloth</td><td><span class="loss">L</span> 231.5&ndash;246.8 vs. Waivers</td><td>Nothing</td></tr>
+      <tr><td>8</td><td>Ian</td><td>Mosquito</td><td><span class="win">W</span> 212.4&ndash;171.2 vs. Hud</td><td>Nothing</td></tr>
+      <tr><td>7</td><td>Hud</td><td>Goldfish</td><td><span class="loss">L</span> 171.2&ndash;212.4 vs. Ian</td><td>Nothing</td></tr>
+      <tr><td>9</td><td>Clod</td><td>Dodo</td><td><span class="win">W</span> 239.2&ndash;154.9 vs. Shain (didn't count)</td><td><span class="pill p-rex" style="background:var(--bad);color:#2a0405">Caddy Bowl</span></td></tr>
+      <tr><td>10</td><td>Shain</td><td>Turkey</td><td><span class="loss">L</span> 154.9&ndash;239.2 vs. Clod (didn't count)</td><td><span class="pill p-rex" style="background:var(--bad);color:#2a0405">Caddy Bowl</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="cast">
+  <h2 id="cast">The Cast</h2>
+  <div class="cast">
+
+    <article class="card c-rex"><div class="hd"><span class="seed">1</span><span class="nm">Rex</span><span class="an">The Hamster</span></div>
+      <p class="res">Beat Potter 203.4&ndash;155.9 &middot; 105.9 + 97.5</p>
+      <p>Nobody in this league runs harder than Rex. Fourteen podcasts a week, Reddit threads on third-string pass protection, waiver claims at 3 a.m. He set the regular-season scoring record at 1,633.0, and every December the wheel spun just as fast and went nowhere: 0&ndash;3 against Potter in the playoffs. Not this time. Rex put up 105.9 in Week 14 and 97.5 in Week 15 for 203.4, and leads Potter by 47.5 with Kenneth Walker still to play Monday. Tee Higgins and Cam Ward had 18.6 apiece and Brock Bowers added 15.5. He also left Sean Tucker's 21.3 and Chris Olave's 17.9 on his bench, because even a hamster that gets off the wheel can't stop running in circles.</p></article>
+
+    <article class="card c-wood"><div class="hd"><span class="seed">3</span><span class="nm">T Wood</span><span class="an">The Pufferfish</span></div>
+      <p class="res">Beat Trey 270.7&ndash;183.7 &middot; 138.7 + 132.0</p>
+      <p>When threatened, the pufferfish inflates to three times its size. Then it deflates and floats there looking stupid. Wood spent the season doing both, including a 92.5-point drop from Week 12 to Week 13. In the playoffs he finally stayed inflated: 138.7 in Week 14, tied for the week's high, and 132.0 in Week 15, the week's high outright, for 270.7. That's the best two-week total in the league by 23.9. Caleb Williams had 32.0, Jahmyr Gibbs 28.7 and Luther Burden 18.2. The pufferfish is one round from a title, and history says the deflation is coming. The only question is which week.</p></article>
+
+    <article class="card c-po"><div class="hd"><span class="seed">2</span><span class="nm">Trey</span><span class="an">The Hyena</span></div>
+      <p class="res">Lost to Wood 183.7&ndash;270.7 &middot; 117.5 + 66.2</p>
+      <p>The hyena doesn't hunt. It waits for someone else to do the work, then shows up laughing. Trey went 10&ndash;3 while finishing fifth in scoring, because nobody in the league had fewer points scored against him. In the playoffs, the other animals got to the carcass first. Trey scored 117.5 in Week 14 and then 66.2 in Week 15, the lowest score of the week, for 183.7. He trails Wood by 87.0 with only the Chiefs defense left. Anthony Richardson led his lineup with 16.4, Ladd McConkey had 2.8, and Braelon Allen's 19.1 watched from the bench. Turns out you can't win a playoff round on points against.</p></article>
+
+    <article class="card c-po"><div class="hd"><span class="seed">4</span><span class="nm">Potter</span><span class="an">The Opossum</span></div>
+      <p class="res">Lost to Rex 155.9&ndash;203.4 &middot; 75.2 + 80.7</p>
+      <p>At the first sign of danger, the opossum rolls over and plays dead. Potter has spent two decades conceding games in the group chat and then getting back up, and he came into this round 3&ndash;0 against Rex in the playoffs. This time he played dead and stayed dead. He scored 75.2 in Week 14 and 80.7 in Week 15 for 155.9, down 47.5 with Rhamondre Stevenson and Josh Downs left on Monday. Bucky Irving, who carried him into the playoffs, scored zero on his bench. Khalil Shakir scored 22.5 on that same bench, more than anyone Potter started in Week 15. For once, nobody needed Potter to concede. The scoreboard did it for him.</p></article>
+
+    <article class="card c-out"><div class="hd"><span class="seed">5</span><span class="nm">Waivers</span><span class="an">The Dung Beetle</span></div>
+      <p class="res">Beat Galt 246.8&ndash;231.5 &middot; 118.9 + 127.9</p>
+      <p>The dung beetle spends its whole life rolling the same ball of shit up the same hill. Waivers finished 7&ndash;6, one game out of the playoffs again, with 1,491.3 points and a 72&ndash;45 power record that was better than two playoff teams. Then he did what he always does once it stops mattering: beat Clod 127.9&ndash;52.1 in Week 13, then put up 118.9 and 127.9 in the consolation round for 246.8, the second-best two-week total in the league, to beat Galt. Josh Allen had 32.5 and Christian McCaffrey 24.7. Every December the ball gets a little bigger, and it still never makes it over the top. None of it moves him off the fifth pick.</p></article>
+
+    <article class="card c-out"><div class="hd"><span class="seed">6</span><span class="nm">Galt</span><span class="an">The Sloth</span></div>
+      <p class="res">Lost to Waivers 231.5&ndash;246.8 &middot; 102.5 + 129.0</p>
+      <p>The sloth moves so slowly that algae grows on it. Galt spent eight weeks at 2&ndash;6 before he started moving, then won four of five and finished 6&ndash;7, 5.5 points against Waivers short of the playoffs. In the consolation round he drew Waivers again and lost again, 246.8&ndash;231.5. Tetairoa McMillan had 31.6 and Brock Purdy 22.5 in Week 15, but Drake London started and scored 0.0 while Joe Milton's 22.8 and Cam Skattebo's 18.7 sat on the bench. By the time the sloth got to the branch, the branch was gone. Twice.</p></article>
+
+    <article class="card c-out"><div class="hd"><span class="seed">7</span><span class="nm">Hud</span><span class="an">The Goldfish</span></div>
+      <p class="res">Lost to Ian 171.2&ndash;212.4 &middot; 73.0 + 98.2</p>
+      <p>A goldfish has a three-second memory and still swims into the glass. Hud started a ruled-out player two weeks in a row this season, so it was only a matter of time. He scored 73.0 in Week 14, the lowest score of the week, and lost to Ian 212.4&ndash;171.2. In Week 15 he had Dak Prescott's 28.0 and Jordan Addison's 20.1 on his bench, 48.1 points left in the bowl, while Jaylen Warren started and scored 3.9. He'll have forgotten about it by Tuesday.</p></article>
+
+    <article class="card c-out"><div class="hd"><span class="seed">8</span><span class="nm">Ian</span><span class="an">The Mosquito</span></div>
+      <p class="res">Beat Hud 212.4&ndash;171.2 &middot; 118.9 + 93.5</p>
+      <p>Useless for most of the year, then shows up in November to ruin everyone's night. Ian beat Potter in Week 10, scored 133.9 in a loss to Wood and knocked Trey out of first in Week 13. With no playoff teams left to bite, he went after Hud: 118.9 and 93.5 for a 212.4&ndash;171.2 win. Chuba Hubbard had 24.5 in Week 15, and the Bengals defense had &minus;6.0. The mosquito finishes the year having drawn blood from half the league and still missed the playoffs by two games.</p></article>
+
+    <article class="card c-cb"><div class="hd"><span class="seed">9</span><span class="nm">Clod</span><span class="an">The Dodo</span></div>
+      <p class="res">Beat Shain 239.2&ndash;154.9 (didn't count) &middot; 138.7 + 100.5</p>
+      <p>The dodo had one good run on one island and is now remembered only for how fast it went away. Twelve months ago Clod was the league champion. He finished this season 4&ndash;9 and averaged 90.7 a game. Then, in the two weeks that didn't count, he scored 138.7 in Week 14, tied for the week's high and 11.7 better than anything he did in the regular season, and followed it with 100.5 for 239.2 against Shain, with Travis Kelce still to play. Bryce Young had 30.5 and DJ Moore 26.3. None of it counts. The dodo finally learned to fly the week after everyone stopped watching.</p></article>
+
+    <article class="card c-cb"><div class="hd"><span class="seed">10</span><span class="nm">Shain</span><span class="an">The Turkey</span></div>
+      <p class="res">Lost to Clod 154.9&ndash;239.2 (didn't count) &middot; 87.1 + 67.8</p>
+      <p>The turkey is the bird so dumb it has to be pardoned to survive December. Shain went 2&ndash;11, finished in the top half of weekly scoring once in 13 tries, and still has the second-best luck score in the league. In the two weeks that didn't count, he scored 87.1 and 67.8 for 154.9 and lost to Clod by 84.3. Ashton Jeanty had 20.5 in Week 15, and Pat Bryant had 17.9 on the bench, more than any other player on the roster. Somebody keeps pardoning him. The Caddy Bowl won't.</p></article>
+
+  </div>
+</section>
+
+<section aria-labelledby="semis">
+  <h2 id="semis">Semifinal Results</h2>
+
+  <h3>(1) Hamster vs. (4) Opossum</h3>
+  <div class="vsban"><div class="side"><b>Rex</b><span>No. 1 seed</span><span class="score win">203.4</span></div><div class="vs">VS</div><div class="side"><b>Potter</b><span>No. 4 seed</span><span class="score">155.9</span></div></div>
+  <div class="scroll"><table class="tbl"><thead><tr><th>Week</th><th class="n">Rex</th><th class="n">Potter</th></tr></thead><tbody>
+    <tr><td>Week 14</td><td class="n">105.9</td><td class="n">75.2</td></tr>
+    <tr><td>Week 15</td><td class="n">97.5</td><td class="n">80.7</td></tr>
+    <tr class="tot"><td>Total</td><td class="n">203.4</td><td class="n">155.9</td></tr>
+  </tbody></table></div>
+  <p>Going in, Potter had won all three of their playoff meetings: the 2009 championship 241.5&ndash;178.5, the 2024 championship 252.8&ndash;247.9, and the 2025 third-place game 301.9&ndash;200.3. They split the 2026 regular season, Potter 106.6&ndash;94.5 in Week 2 and Rex 172.5&ndash;143.5 in Week 9.</p>
+  <p>Seventeen years and three playoff losses later, the hamster finally got off the wheel. Rex leads 203.4&ndash;155.9 with Monday night left, and Potter's last two players, Rhamondre Stevenson and Josh Downs, would need to outscore Kenneth Walker by 47.5 to save him. Potter took two titles through Rex. This year he never got close: his best week of the round, 80.7, was lower than Rex's worst.</p>
+
+  <h3>(2) Hyena vs. (3) Pufferfish</h3>
+  <div class="vsban"><div class="side"><b>Trey</b><span>No. 2 seed</span><span class="score">183.7</span></div><div class="vs">VS</div><div class="side"><b>T Wood</b><span>No. 3 seed</span><span class="score win">270.7</span></div></div>
+  <div class="scroll"><table class="tbl"><thead><tr><th>Week</th><th class="n">Trey</th><th class="n">T Wood</th></tr></thead><tbody>
+    <tr><td>Week 14</td><td class="n">117.5</td><td class="n">138.7</td></tr>
+    <tr><td>Week 15</td><td class="n">66.2</td><td class="n">132.0</td></tr>
+    <tr class="tot"><td>Total</td><td class="n">183.7</td><td class="n">270.7</td></tr>
+  </tbody></table></div>
+  <p>Their only 2026 meeting was Week 6, Trey 133.1&ndash;100.6. Their last two postseason meetings went Trey's way too: the 2010 championship 232.3&ndash;180.8 and the 2012 third-place game 228.6&ndash;133.5. Wood came in having outscored Trey by 79.8 points on the season.</p>
+  <p>The pufferfish inflated and stayed that way for two straight weeks. Wood won Week 14 by 21.2 and Week 15 by 65.8, and leads by 87.0 with only the Chiefs defense left for Trey. Trey had won both of their earlier postseason meetings and their Week 6 game this year. None of that mattered once he started Ladd McConkey (2.8), Sam LaPorta (3.8) and Spencer Shrader (2.0) in the same week.</p>
+  <p>Rex and Wood both advanced. We have a Taylor Bowl for the title.</p>
+</section>
+
+
+<section aria-labelledby="third">
+  <h2 id="third">Third Place: Fighting Over Scraps</h2>
+  <div class="vsban"><div class="side"><b>Trey</b><span>The Hyena</span></div><div class="vs">VS</div><div class="side"><b>Potter</b><span>The Opossum</span></div></div>
+  <p>Trey vs. Potter, Weeks 16 and 17. A hyena and an opossum, two scavengers fighting over what the hamster and the pufferfish left behind. Trey's last week was 66.2. Potter's last two were 75.2 and 80.7. Somebody has to win it. Potter has probably already conceded.</p>
+</section>
+
+<section aria-labelledby="caddy">
+  <h2 id="caddy">The 2026 Caddy Bowl: Dodo vs. Turkey</h2>
+  <p class="dek">The Caddy Bowl starts now. Weeks 16 and 17, two-week aggregate, and the loser carries the champion's clubs.</p>
+  <div class="vsban"><div class="side"><b>Clod</b><span>The Dodo &middot; 4&ndash;9</span></div><div class="vs">VS</div><div class="side"><b>Shain</b><span>The Turkey &middot; 2&ndash;11</span></div></div>
+  <div class="scroll"><table class="tbl h2h"><thead><tr><th></th><th class="n">Clod</th><th class="n">Shain</th></tr></thead><tbody>
+    <tr><td>Record</td><td class="n">4&ndash;9</td><td class="n">2&ndash;11</td></tr>
+    <tr><td>Power record</td><td class="n">39&ndash;78</td><td class="n">25&ndash;92</td></tr>
+    <tr><td>Points per game</td><td class="n">90.7</td><td class="n">88.5</td></tr>
+    <tr><td>Regular-season high</td><td class="n">127.0</td><td class="n">109.4</td></tr>
+    <tr><td>Regular-season low</td><td class="n">52.1</td><td class="n">60.3</td></tr>
+    <tr><td>All-time head-to-head wins</td><td class="n">11</td><td class="n">8</td></tr>
+    <tr><td>Weeks 14&ndash;15 (didn't count)</td><td class="n">239.2</td><td class="n">154.9</td></tr>
+  </tbody></table></div>
+  <p>Ten years ago these two met in the 2016 championship, Clod 220.6&ndash;197.0. Now it's one extinct bird against one bird that only survives December on a pardon. Neither can fly. Neither can play fantasy football.</p>
+  <p>Over the last three weeks of the regular season, Shain outscored Clod 239.2 to 231.8. Across the whole season, Clod was 28.5 points better. That is the entire gap between these two teams, and it would fit inside one of Rex's flex spots.</p>
+  <p>Weeks 14 and 15 didn't count, but Clod won them 239.2&ndash;154.9, and his 138.7 in Week 14 beat anything he scored in the regular season. Shain followed an 87.1 with a 67.8. If that was a preview, the turkey should start getting fitted for a caddy bib.</p>
+  <p>The dodo has history on its side. The turkey has luck on its side. Only one of them gets to walk 18 holes behind the champion holding a bag.</p>
+  <p class="closer">Good luck to everybody still playing for something.</p>
+  <p>And to Waivers, Galt, Hud and Ian: the zoo closes at five.</p>
+</section>
+
+<footer class="foot">
+  <p>Data: <a href="https://docs.google.com/spreadsheets/d/1Ocy-T5q_4vBebcP7xmrymC1pEQ_D9O9vhzb-mntfpYw/edit">Greenville Natives Stats and Records</a> through Week 13; Weeks 14&ndash;15 from the league matchup pages before Monday night's games.</p>
+</footer>
+
+<a class="backlink" href="./">&larr; All write-ups</a>
+
+</main>
+</body>
+</html>
