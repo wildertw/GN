@@ -24,6 +24,16 @@
   'use strict';
 
   var CABINET_PNG = 'img/trophy-case/awards/cabinet.webp';
+  // The default cabinet is the tall gray-wall "440" layout (img/trophy-case/awards/cabinet-440.webp,
+  // "variants.440" in data/cabinet.json). ?cabinet=classic shows the original wooden cabinet
+  // (cabinet.webp); the hand-placed layout for it is then data/lockers.classic.json if it exists.
+  var CABINET_NAME = (/[?&]cabinet=([a-z0-9]+)/.exec(location.search || '') || [])[1] || '440';
+  var CLASSIC = CABINET_NAME === 'classic';
+  var VARIANT = CLASSIC ? '' : CABINET_NAME;
+  // ?v2=1 (work in progress): the 440 cabinet's boards, ledges, dividers and hooks are drawn by the engine from
+  // data/layouts/<slug>.json (per-manager shelving), over a frame-and-wall image that has no shelves baked in.
+  var V2 = !CLASSIC && VARIANT === '440' && /[?&]v2=1(&|$)/.test(location.search || '');
+  var CABINET_SRC = VARIANT ? 'img/trophy-case/awards/cabinet-' + VARIANT + (V2 ? '-bare' : '') + '.webp' : CABINET_PNG;
 
   // Shelf geometry of the built-in placeholder cabinet (800 x 1000).
   // data/cabinet.json can override any of it; its "png" block is used once
@@ -37,6 +47,8 @@
     backScale: 0.85,                   // back-row items: size, and how far up the shelf they sit
     backRaise: 3,
     hangDrop: 0.75,                    // a hanging item may use this share of the space below the lip
+    inchesToW: 1.1,                    // one scale for real-world items: % of cabinet width per inch
+    awardScale: 1,                     // multiplies the award sizes in awards.json (narrower cabinets use > 1)
     shelves: [                         // % of height: top = ceiling, base = shelf surface,
       { top: 8.0, base: 23.0, lip: 25.2 },   // lip = bottom edge of the shelf's front lip
       { top: 25.2, base: 40.2, lip: 42.4 },
@@ -303,9 +315,14 @@
   }
   function loadFiles() {
     if (!filesPromise) {
+      // The classic cabinet may have its own hand-placed layout (data/lockers.classic.json),
+      // since positions are only meaningful for one cabinet's shelves.
+      var lockP = lockersPath() === 'data/lockers.json' && CLASSIC
+        ? getJson('data/lockers.classic.json', null).then(function (r) { return r || getJson('data/lockers.json', {}); })
+        : getJson(lockersPath(), {});
       filesPromise = Promise.all([
         getJson('data/awards.json', []),
-        getJson(lockersPath(), {}),
+        lockP,
         getJson('data/cabinet.json', {})
       ]).then(function (r) {
         var byId = {}, byAuto = {};
@@ -355,17 +372,34 @@
     });
   }
 
-  function layoutFor(files, cabinetImg) {
+  function layoutFor(files, cabinetImg, lay) {
     var cfg = files.cabinet || {};
     var over = cabinetImg.real ? (cfg.png || cfg.placeholder || {}) : (cfg.placeholder || {});
+    var vr = VARIANT && cfg.variants && cfg.variants[VARIANT];
+    if (vr && cabinetImg.real) {                      // the variant's values sit on top of the standard art's
+      over = Object.assign({}, over, vr, { plates: Object.assign({}, over.plates || {}, vr.plates || {}) });
+    }
     var L = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
     ['inner', 'namePlate'].forEach(function (k) { if (over[k]) L[k] = Object.assign({}, L[k], over[k]); });
     if (over.namePlate === null) L.namePlate = null;   // the art has no name plaque
     if (Array.isArray(over.shelves) && over.shelves.length) L.shelves = over.shelves;
-    ['gap', 'overlap', 'minScale', 'backScale', 'backRaise', 'hangDrop'].forEach(function (k) {
+    ['gap', 'overlap', 'minScale', 'backScale', 'backRaise', 'hangDrop', 'inchesToW', 'awardScale'].forEach(function (k) {
       if (typeof over[k] === 'number') L[k] = over[k];
+      else if (typeof cfg[k] === 'number') L[k] = cfg[k];     // top-level value applies to both cabinets
     });
+    if (V2 && lay) {                                   // a manager's own shelving sits on top of the cabinet's
+      if (Array.isArray(lay.shelves) && lay.shelves.length) L.shelves = lay.shelves;
+      ['gap', 'overlap', 'minScale', 'backScale', 'backRaise', 'hangDrop'].forEach(function (k) { if (typeof lay[k] === 'number') L[k] = lay[k]; });
+      over = Object.assign({}, over, { autoShelves: lay.autoShelves || over.autoShelves, awardRows: lay.awardRows != null ? lay.awardRows : over.awardRows });
+    }
+    L.kit = V2;                                         // draw the boards ourselves
+    L.hooks = (V2 && lay && lay.hooks) || [];           // [{x, y}] wall hooks, % of the cabinet
+    L.dividers = (V2 && lay && lay.dividers) || [];     // [{x, top, bottom}] vertical boards, % of the cabinet
+    L.allowEmpty = (V2 && lay && lay.allowEmpty) || [];   // shelf indexes allowed to stand empty
+    L.hang = (V2 && lay && lay.hang) || null;           // { autoType: { style, color, hooks:[...] } } hanging awards
     if (over.plates) L.plates = Object.assign({}, L.plates, over.plates);
+    L.awardRows = over.awardRows === 1 ? 1 : 0;           // 1: awards stand on one shelf even if awards.json says rows 2
+    L.autoShelves = over.autoShelves || null;               // shelf (0-based) per automatic award type
     L.aspect = cabinetImg.real ? cabinetImg.aspect : (over.aspect || L.aspect);
     return L;
   }
@@ -442,8 +476,10 @@
     });
     Object.keys(byYear).forEach(function (y) {
       var rows = byYear[y];
-      var w = function (r) { var v = num(r.rsWins); return v == null ? (num(r.wins) || 0) : v; };
-      var l = function (r) { var v = num(r.rsLosses); return v == null ? (num(r.losses) || 0) : v; };
+      // Regular season only. If a row lacks the Reg Season columns, take the
+      // playoff games off YearByYear's total rather than show the total.
+      var w = function (r) { var v = num(r.rsWins); return v == null ? (num(r.wins) || 0) - (num(r.pWins) || 0) : v; };
+      var l = function (r) { var v = num(r.rsLosses); return v == null ? (num(r.losses) || 0) - (num(r.pLosses) || 0) : v; };
       var best = rows.slice().sort(function (a, b) { return w(b) - w(a) || l(a) - l(b) || (num(b.pf) || 0) - (num(a.pf) || 0); })[0];
       if (best) add(best.team, {
         auto: 'regSeasonBest', year: +y,
@@ -557,13 +593,12 @@
     var id = 'gnj' + uid;
     return '<svg class="gntc-svg" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
       '<defs><clipPath id="' + id + 'c"><path d="' + T.body + '"/></clipPath>' +
-      '<linearGradient id="' + id + 's" x1="0" x2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>' +
-      '<linearGradient id="' + id + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + shade(p, -0.35) + '"/><stop offset="1" stop-color="' + shade(p, -0.6) + '"/></linearGradient></defs>' +
-      // shadow-box frame and backing in the team's main color
+      '<linearGradient id="' + id + 's" x1="0" x2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>' +
+      // shadow-box frame with a white backing
       '<rect x="4" y="4" width="292" height="392" rx="10" fill="#2a1a0e" stroke="#1b1208" stroke-width="8"/>' +
       '<rect x="16" y="16" width="268" height="368" fill="#4a2c17" stroke="#1b1208" stroke-width="3"/>' +
-      '<rect x="26" y="26" width="248" height="348" fill="url(#' + id + 'b)"/>' +
-      '<rect x="26" y="26" width="248" height="348" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="10"/>' +
+      '<rect x="26" y="26" width="248" height="348" fill="#fff"/>' +
+      '<rect x="26" y="26" width="248" height="348" fill="none" stroke="#1b1208" stroke-opacity=".28" stroke-width="10"/>' +
       '<g transform="translate(30 44)">' +
         '<path d="' + T.body + '" fill="#000" opacity=".3" transform="translate(5 7)"/>' +
         '<path d="' + T.body + '" fill="' + p + '"/>' +
@@ -991,10 +1026,11 @@
         jersey: isJersey ? it : null,
         anim: anim, params: it.params || null, frames: it.frames, fps: it.fps,
         screen: it.screen || null,
-        meta: isJersey ? [it.team, it.sport ? titleCase(String(it.sport)) + ' jersey' : 'Jersey'].filter(Boolean) : null,
+        meta: isJersey ? [it.team, it.sport ? titleCase(String(it.sport)) + ' jersey' : 'Jersey'].filter(Boolean) : (Array.isArray(it.meta) ? it.meta : null),
         key: 'l' + i,
         awardId: award ? award.id : null,
-        img: it.custom || it.img || (award && award.img) || '',
+        auto: autoType || null,               // an unpositioned award entry is laid out with its group
+        img: it.custom || it.img || (it.pile && it.pile[0] && (it.pile[0].custom || it.pile[0].img)) || (award && award.img) || '',
         name: it.label || jName || (award && award.name) || 'Keepsake',
         year: year,
         count: autoType === 'weeklyHigh' ? (earned ? earned.count : it.count || null) : (it.count || null),
@@ -1004,7 +1040,17 @@
         place: rows === 2 ? 'front' : place, rows: rows,
         stack: Math.max(1, Math.min(12, parseInt(it.stack, 10) || 1)),
         shelf: it.shelf, x: it.x, w: it.w || (award && award.defaultWidth) || (isJersey ? 28 : A ? A.w : 12), z: it.z,
-        handPlaced: typeof it.shelf === 'number' && typeof it.x === 'number',
+        wFixed: !!it.w,
+        inches: num(it.inches) > 0 && !it.w ? num(it.inches) : null,   // real width as drawn; w = inches * L.inchesToW
+        raise: Math.max(0, num(it.raise) || 0),                         // % of cabinet height lifted off the shelf (wall-hung pieces)
+        rot: it.rotate != null ? num(it.rotate) : (it.lean === 'right' ? 10 : it.lean === 'left' ? -10 : 0),  // degrees, clockwise, about the bottom centre
+        hug: !it.rotate && (it.lean === 'right' || it.lean === 'left') ? it.lean : null,                    // a leaning piece rests against the wall / divider on that side
+        hookIdx: typeof it.hook === 'number' ? it.hook : null,          // hangs from layout hook #n
+        pile: Array.isArray(it.pile) && it.pile.length ? it.pile.map(function (c) { return { img: c.custom || c.img || '', inches: num(c.inches) || 8, rotate: c.rotate, dx: c.dx }; }) : null,
+        style: it.style === 'ribbon' || it.style === 'medal' ? it.style : null, color: it.color || null,
+        overlay: Array.isArray(it.overlay) ? it.overlay : null,         // printed words drawn over blank art: [{text,left,top,width,height,size,color,rot}] in % of the item box
+
+        handPlaced: (typeof it.shelf === 'number' && typeof it.x === 'number') || typeof it.hook === 'number',
         placed: false
       });
     });
@@ -1025,8 +1071,9 @@
         year: a.year, count: a.count || null,
         story: a.story, link: '',
         plate: !!(award && award.plate && a.year),
-        place: 'front', rows: 1, stack: 1,
+        place: 'front', rows: award && award.rows === 2 ? 2 : 1, stack: 1,
         w: (award && award.defaultWidth) || 12,
+        rot: 0, hug: null, hookIdx: null, pile: null, style: null, color: null,
         placed: false
       });
     });
@@ -1051,55 +1098,117 @@
       }
       left -= count;
     }
-    return { aspect: W / H, copies: copies };
+    return { aspect: W / H, wUnits: W, copies: copies };
+  }
+
+  // Shelf geometry helpers, shared by the layout engine and the layout editor
+  // (js/trophy-editor.js) so both place things identically.
+  function shelfGeom(L) {
+    var SH = L.shelves, nS = SH.length;
+    var G = { nS: nS };
+    G.lipOf = function (s) { return SH[s].lip != null ? SH[s].lip : (s < nS - 1 ? SH[s + 1].top : SH[s].base + 2); };
+    G.clampShelf = function (it) {
+      var maxS = it.rows === 2 || it.place === 'hang' ? nS - 2 : nS - 1;
+      it.shelf = Math.max(0, Math.min(Math.max(0, maxS), it.shelf));
+    };
+    // Room above (or below, for hanging) an item, in % of cabinet height.
+    G.hookShelf = function (hk) {                    // first shelf whose surface is below the hook
+      for (var k = 0; k < nS; k++) if (SH[k].base > hk.y) return k;
+      return nS - 1;
+    };
+    G.clearFor = function (it, s) {
+      if (it.hookY != null) return Math.max(2, SH[G.hookShelf({ y: it.hookY })].base - (it.hookY + 1.2));
+      if (it.place === 'hang') return (s < nS - 1 ? SH[s + 1].base - G.lipOf(s) : 100 - G.lipOf(s)) * L.hangDrop;
+      if (it.rows === 2 && s < nS - 1) return SH[s + 1].base - SH[s].top;
+      return SH[s].base - SH[s].top - (it.place === 'back' ? L.backRaise : 0) - (it.raise || 0);
+    };
+    // Shrinks it.w to the room on shelf s and sets it.h.
+    G.fit = function (it, s) {
+      var maxW = G.clearFor(it, s) * 0.97 * it.ar / L.aspect;
+      maxW = Math.min(maxW, L.inner.right - L.inner.left);
+      if (it.w > maxW) it.w = maxW;
+      it.h = (it.w / it.ar) * L.aspect;
+      G.foot(it);
+    };
+    // Visual footprint of a tilted piece: it.fpL = how far its leftmost point is from its box's left edge,
+    // it.fpW = how wide the tilted piece is. Without a tilt: 0 and it.w.
+    G.foot = function (it) {
+      var th = (it.rot || 0) * Math.PI / 180;
+      if (!th) { it.fpL = 0; it.fpW = it.w; return; }
+      var c = Math.cos(th), sn = Math.abs(Math.sin(th)), hW = it.h / L.aspect;
+      it.fpL = it.w / 2 * (1 - c) - (th < 0 ? hW * sn : 0);
+      it.fpW = it.w * c + hW * sn;
+    };
+    // it.bottom (or it.top for hanging items), in % of cabinet height.
+    G.vertical = function (it) {
+      if (it.hookY != null) { it.top = it.hookY + 1.2; it.bottom = null; }
+      else if (it.place === 'hang') { it.top = G.lipOf(it.shelf); it.bottom = null; }
+      else if (it.rows === 2) it.bottom = 100 - SH[Math.min(nS - 1, it.shelf + 1)].base;
+      else it.bottom = 100 - SH[it.shelf].base + (it.place === 'back' ? L.backRaise : 0) + (it.raise || 0);
+    };
+    return G;
   }
 
   // Fits item sizes to the shelves and gives the unplaced ones a spot.
   function placeItems(items, L, images, slug) {
     var nS = L.shelves.length;
     var SH = L.shelves;
-    var lipOf = function (s) { return SH[s].lip != null ? SH[s].lip : (s < nS - 1 ? SH[s + 1].top : SH[s].base + 2); };
-    var clampShelf = function (it) {
-      var maxS = it.rows === 2 || it.place === 'hang' ? nS - 2 : nS - 1;
-      it.shelf = Math.max(0, Math.min(Math.max(0, maxS), it.shelf));
-    };
-    // Room above (or below, for hanging) an item, in % of cabinet height.
-    var clearFor = function (it, s) {
-      if (it.place === 'hang') return (s < nS - 1 ? SH[s + 1].base - lipOf(s) : 100 - lipOf(s)) * L.hangDrop;
-      if (it.rows === 2 && s < nS - 1) return SH[s + 1].base - SH[s].top;
-      return SH[s].base - SH[s].top - (it.place === 'back' ? L.backRaise : 0);
-    };
+    var G = shelfGeom(L);
+    var lipOf = G.lipOf, clampShelf = G.clampShelf, clearFor = G.clearFor, fit = G.fit;
     items.forEach(function (it) {
       var ar = (images[it.key] && images[it.key].aspect) || 1;
       if (it.stack > 1) { it.stackLayout = stackLayout(it.stack, ar); ar = it.stackLayout.aspect; }
+      if (it.pile) {
+        it.pileLayout = pileLayout(it.pile, it.pile.map(function (c, j) { return (images[it.key + '#' + j] && images[it.key + '#' + j].aspect) || 1; }));
+        ar = it.pileLayout.aspect;
+        if (!it.inches && !it.wFixed) it.inches = it.pileLayout.maxInches;
+      }
       it.ar = ar;
+      if (L.awardRows === 1 && it.awardId && it.rows === 2) it.rows = 1;
+      if (it.inches) it.w = it.inches * L.inchesToW * (it.stackLayout ? it.stackLayout.wUnits : 1);
+      if (it.awardId && !it.wFixed && L.awardScale !== 1) it.w *= L.awardScale;
+      it.reqW = it.w;                       // the width asked for (JSON "w"), before back-row scaling
       if (it.place === 'back') it.w *= L.backScale;
       it.baseW = it.w;
     });
-    var fit = function (it, s) {
-      var maxW = clearFor(it, s) * 0.97 * it.ar / L.aspect;
-      if (it.w > maxW) it.w = maxW;
-      it.h = (it.w / it.ar) * L.aspect;
-    };
 
     // Occupied spans per lane and shelf: [x0, x1, auto?]
     var occ = { front: [], back: [], hang: [] };
     for (var s = 0; s < nS; s++) { occ.front.push([]); occ.back.push([]); occ.hang.push([]); }
+    // A divider is a wall for every shelf it crosses.
+    (L.dividers || []).forEach(function (d) {
+      for (var ds = 0; ds < nS; ds++) {
+        if (SH[ds].base <= d.top + 0.5 || SH[ds].top >= d.bottom - 0.5) continue;
+        var span = [d.x, d.x, false, d.x + 1.64 - L.gap];   // board is ~1% wide; items keep clear of both faces
+        occ.front[ds].push(span); occ.back[ds].push(span.slice());
+      }
+    });
     var occupy = function (it, fp, dense) {
-      var span = [it.x, it.x + (fp != null ? fp : it.w), !!dense, it.x + it.w];
+      var vx = it.x + (it.fpL || 0), vw = it.fpW != null ? it.fpW : it.w;
+      var span = [vx, vx + (fp != null ? fp : vw), !!dense, vx + vw];
       occ[it.place][it.shelf].push(span);
       if (it.rows === 2) occ.front[it.shelf + 1].push(span);
     };
 
     // First x on shelf s (lane) with room for an item of footprint fp and full
     // width w. Automatic trophies may tuck under each other by L.overlap.
-    function freeSpot(lane, s, fp, w, isAuto, rows) {
+    // A shelf may be shorter than the cabinet ("left" / "right" on the shelf, as on a
+    // short ledge); a two-shelf piece stands on the lower shelf, so it uses that one's extent.
+    function spanOf(s, rows, wall) {
+      var sh = SH[rows === 2 ? Math.min(nS - 1, s + 1) : s];
+      var lo = sh.left != null ? sh.left : L.inner.left, hi = sh.right != null ? sh.right : L.inner.right;
+      // wall: start past the end of a short ledge above, where the wall is open
+      if (wall && rows === 2 && SH[s].right != null && SH[s].right > lo) lo = SH[s].right + L.gap;
+      return [lo, hi];
+    }
+    function freeSpot(lane, s, fp, w, isAuto, rows, wall) {
       var spans = occ[lane][s].concat(rows === 2 && s + 1 < nS ? occ[lane][s + 1] : []);
       spans.sort(function (a, b) { return a[0] - b[0]; });
-      var cursor = L.inner.left;
+      var ext = spanOf(s, rows, wall);
+      var cursor = ext[0];
       for (var i = 0; i <= spans.length; i++) {
         var nextAuto = i < spans.length && spans[i][2];
-        var end = i < spans.length ? spans[i][0] - (isAuto && nextAuto ? 0 : L.gap) : L.inner.right;
+        var end = i < spans.length ? spans[i][0] - (isAuto && nextAuto ? 0 : L.gap) : ext[1];
         var need = i < spans.length && isAuto && nextAuto ? fp : w;
         if (end - cursor >= need - 0.01) return cursor;
         if (i < spans.length) {
@@ -1110,8 +1219,25 @@
       }
       return null;
     }
+    // Same as freeSpot, but the rightmost gap: a leaning piece rests against the wall or divider on its right.
+    function rightSpot(lane, s, fp, rows) {
+      var spans = occ[lane][s].concat(rows === 2 && s + 1 < nS ? occ[lane][s + 1] : []);
+      var ext = spanOf(s, rows);
+      var x = ext[1] - fp;
+      for (var guard = 0; guard < 40 && x >= ext[0] - 0.01; guard++) {
+        var hit = null;
+        for (var i = 0; i < spans.length; i++) {
+          var sp = spans[i];
+          if (x < sp[3] + L.gap - 0.01 && x + fp > sp[0] - L.gap + 0.01) { if (!hit || sp[0] < hit[0]) hit = sp; }
+        }
+        if (!hit) return x;
+        x = hit[0] - L.gap - fp;
+      }
+      return null;
+    }
     function freeWidth(lane, s) {
-      return L.inner.right - L.inner.left - occ[lane][s].reduce(function (t, sp) { return t + (sp[1] - sp[0]) + L.gap; }, 0);
+      var ext = spanOf(s, 1);
+      return ext[1] - ext[0] - occ[lane][s].reduce(function (t, sp) { return t + (sp[1] - sp[0]) + L.gap; }, 0);
     }
     function shelfOrder(start, dir) {
       var order = [];
@@ -1123,6 +1249,16 @@
     // 1. Hand-placed items keep their spot.
     items.forEach(function (it) {
       if (!it.handPlaced) return;
+      var hk = it.hookIdx != null ? (L.hooks || [])[it.hookIdx] : null;
+      if (it.hookIdx != null && !hk) { warn('"' + itemLabel(it) + '" asks for hook ' + it.hookIdx + ', which the layout does not have.'); it.handPlaced = false; return; }
+      if (hk) {                                        // hangs from a wall hook, centred under it
+        it.place = 'hang'; it.rows = 1; it.hookY = hk.y;
+        it.shelf = G.hookShelf(hk);
+        fit(it, it.shelf);
+        it.x = hk.x - it.w / 2;
+        it.placed = true;
+        return;
+      }
       clampShelf(it);
       fit(it, it.shelf);
       it.placed = true;
@@ -1141,10 +1277,14 @@
           if ((it.rows === 2 || it.place === 'hang') && sh > nS - 2) continue;
           var w0 = it.w;
           fit(it, sh);
-          var fp = dense ? it.w * (1 - ov) : it.w;
-          var x = freeSpot(it.place, sh, fp, it.w, dense, it.rows);
+          var fw = it.fpW;                             // visual width (wider than it.w when tilted)
+          var fp = dense ? fw * (1 - ov) : fw;
+          // a framed two-shelf piece prefers the open wall beside a short ledge
+          var x = it.rows === 2 && !it.auto ? freeSpot(it.place, sh, fp, fw, dense, it.rows, true) : null;
+          if (x == null && it.hug === 'right') x = rightSpot(it.place, sh, fw, it.rows);
+          if (x == null) x = freeSpot(it.place, sh, fp, fw, dense, it.rows);
           if (x != null) {
-            it.shelf = sh; it.x = x; it.placed = true;
+            it.shelf = sh; it.x = x - (it.fpL || 0); it.placed = true;
             occupy(it, dense ? fp : null, dense);
             return sh;
           }
@@ -1160,7 +1300,8 @@
 
     // 2. Automatic awards, in groups, packed densely.
     AUTO_GROUPS.forEach(function (g) {
-      var start = g.shelf < 0 ? nS - 1 : Math.min(g.shelf, nS - 1);
+      var gShelf = L.autoShelves && L.autoShelves[g.autos[0]] != null ? L.autoShelves[g.autos[0]] : g.shelf;
+      var start = gShelf < 0 ? nS - 1 : Math.min(gShelf, nS - 1);
       var group = items.filter(function (it) { return !it.placed && it.auto && g.autos.indexOf(it.auto) !== -1; });
       group.sort(function (a, b) {
         return g.autos.indexOf(a.auto) - g.autos.indexOf(b.auto) || (a.year || 0) - (b.year || 0);
@@ -1200,7 +1341,11 @@
     // 3. Personal items with no position: front items fill from shelf 4 down,
     //    back-row items from the top, hanging items from shelf 2.
     var startFor = { front: Math.min(3, nS - 1), back: 0, hang: Math.min(1, nS - 2) };
-    items.forEach(function (it) {
+    // Framed two-shelf pieces first: they need the most room.
+    items.slice().sort(function (a, b) {
+      // two-shelf pieces first, then biggest first, so large things claim the open areas and small ones fill around them
+      return (b.rows === 2) - (a.rows === 2) || (V2 ? (b.w * b.w / b.ar) - (a.w * a.w / a.ar) : 0);
+    }).forEach(function (it) {
       if (it.placed) return;
       var start = it.rows === 2 ? Math.min(2, nS - 2) : startFor[it.place];
       var sh = placeOne(it, Math.max(0, start), 1);
@@ -1215,24 +1360,37 @@
     for (var s3 = 0; s3 < nS; s3++) {
       var row = autoOnShelf[s3];
       if (!row.length || row.length !== occ.front[s3].length) continue;
+      // A two-shelf piece has already pushed things below it aside: leave it where it is.
+      if (row.some(function (it) { return it.rows === 2; })) continue;
       var minX = Math.min.apply(null, row.map(function (it) { return it.x; }));
       var maxX = Math.max.apply(null, row.map(function (it) { return it.x + it.w; }));
-      var shift = (L.inner.left + L.inner.right) / 2 - (minX + maxX) / 2;
+      var ext3 = spanOf(s3, 1);
+      var shift = (ext3[0] + ext3[1]) / 2 - (minX + maxX) / 2;
       row.forEach(function (it) { it.x += shift; });
     }
 
     // Vertical position and stacking order.
     var order = {};
     items.slice().sort(function (a, b) { return a.x - b.x; }).forEach(function (it) {
-      if (it.place === 'hang') { it.top = lipOf(it.shelf); it.bottom = null; }
-      else if (it.rows === 2) it.bottom = 100 - SH[Math.min(nS - 1, it.shelf + 1)].base;
-      else it.bottom = 100 - SH[it.shelf].base + (it.place === 'back' ? L.backRaise : 0);
+      G.vertical(it);
       if (it.z == null) {
         var k2 = it.place + it.shelf;
         order[k2] = (order[k2] || 0) + 1;
-        it.z = it.place === 'back' ? 10 + order[k2] : it.place === 'hang' ? 45 + order[k2] : 20 + Math.min(18, order[k2]);
+        // Framed two-shelf pieces sit in front of wall-hung pennants (30); medals hang over everything.
+        it.z = it.place === 'back' ? 10 + order[k2] : it.place === 'hang' ? 45 + order[k2] : it.rows === 2 ? 34 + Math.min(8, order[k2]) : 20 + Math.min(9, order[k2]);
       }
     });
+    if (V2) {                                          // an empty shelf is a layout mistake, not a feature
+      var used = SH.map(function () { return 0; });
+      items.forEach(function (it) {
+        if (it.place === 'hang') return;
+        used[it.shelf]++;
+        if (it.rows === 2) used[Math.min(nS - 1, it.shelf + 1)]++;
+      });
+      SH.forEach(function (sh, i) {
+        if (!used[i] && (L.allowEmpty || []).indexOf(i) === -1) warn('shelf ' + (i + 1) + ' is empty: give it something or take it out of the layout.');
+      });
+    }
     return items;
   }
 
@@ -1242,17 +1400,19 @@
   var CSS = [
     '.gntc-stage{position:relative;width:100%;container-type:inline-size;user-select:none;-webkit-user-select:none}',
     '.gntc-stage>.gntc-bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}',
-    '.gntc-item{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;border-radius:4px;transition:transform .15s ease,filter .15s ease;transform-origin:50% 100%}',
+    '.gntc-item{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;border-radius:4px;transition:transform .15s ease,filter .15s ease;transform-origin:50% 100%;transform:rotate(var(--rot,0deg))}',
     '.gntc-item img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.45))}',
     '.gntc-item .gntc-copy{position:absolute;height:auto}',
     '.gntc-item>.gntc-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.45))}',
+    '.gntc-stage>.gntc-kit{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}',
     '.gntc-hang{transform-origin:50% 0}.gntc-hang img{object-position:50% 0}',
     '.gntc-back{filter:brightness(.8) saturate(.9)}',
-    '.gntc-item:hover,.gntc-item.is-active{transform:translateY(-1.5%) scale(1.04);filter:brightness(1.08)}',
-    '.gntc-hang:hover,.gntc-hang.is-active{transform:rotate(-4deg) scale(1.05)}',
+    '.gntc-item:hover,.gntc-item.is-active{transform:translateY(-1.5%) rotate(var(--rot,0deg)) scale(1.04);filter:brightness(1.08)}',
+    '.gntc-hang:hover,.gntc-hang.is-active{transform:rotate(calc(var(--rot,0deg) - 4deg)) scale(1.05)}',
     '.gntc-item:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}',
     '.gntc-mini .gntc-item{cursor:inherit;pointer-events:none}',
     '.gntc-plate{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.04em;color:#2b1a08;line-height:1;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.35)}',
+    '.gntc-print{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.03em;line-height:1;white-space:nowrap;pointer-events:none}',
     '.gntc-count{position:absolute;top:-4%;right:-6%;min-width:42%;aspect-ratio:1;border-radius:999px;background:#c0392b;color:#fff;border:.25cqw solid #1b1208;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;line-height:1;pointer-events:none}',
     '.gntc-name{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#2b1a08;font-size:2.1cqw;white-space:nowrap;overflow:hidden;pointer-events:none}',
     '.gntc-card{position:absolute;z-index:60;width:min(17rem,calc(100% - 8px));padding:.75rem .9rem;border-radius:.75rem;background:rgba(0,26,13,.97);border:1px solid #F2C14E;box-shadow:0 10px 30px rgba(0,0,0,.55);color:#fff;font-size:.85rem;line-height:1.35}',
@@ -1275,11 +1435,20 @@
 
   // Resolves to everything needed to draw one cabinet.
   function prepare(slug) {
-    return Promise.all([loadFiles(), whenDataReady()]).then(function (r) {
-      var files = r[0];
+    return Promise.all([loadFiles(), whenDataReady(), V2 ? fetch('data/layouts/' + slug + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : null]).then(function (r) {
+      var files = r[0], lay = r[2];
       var items = buildCabinet(slug, files);
-      return Promise.all([resolveImage(CABINET_PNG, 'cabinet')].concat(items.map(function (it) {
+      applyArrangement(items, lay);
+      applyHang(items, lay);
+      var pileImgs = {};
+      var pileJobs = [];
+      items.forEach(function (it) {
+        if (it.pile) it.pile.forEach(function (c, i) { pileJobs.push(resolveImage(c.img, null).then(function (r) { pileImgs[it.key + '#' + i] = r; })); });
+      });
+      return Promise.all(pileJobs).then(function () { return Promise.all([resolveImage(CABINET_SRC, 'cabinet')].concat(items.map(function (it) {
         if (it.jersey) return Promise.resolve({ src: '', aspect: 0.75, real: false });
+        if (it.style) return Promise.resolve({ src: '', aspect: HANG_AR[it.style], real: false });
+        if (it.pile) return Promise.resolve({ src: (pileImgs[it.key + '#0'] || {}).src || '', aspect: 1, real: true });
         if (it.anim === 'custom') {
           return resolveImage(it.img, null).then(function (r) {
             var f = Math.max(2, parseInt(it.frames, 10) || 2);
@@ -1288,29 +1457,168 @@
         }
         if (it.anim) return resolveImage(it.img, null, ANIMS[it.anim].svg);
         return resolveImage(it.img, it.awardId);
-      }))).then(function (imgs) {
+      }))); }).then(function (imgs) {
         var cab = imgs[0];
-        var L = layoutFor(files, cab);
+        var L = layoutFor(files, cab, lay);
         var images = {};
-        items.forEach(function (it, i) { images[it.key] = imgs[i + 1]; });
+        items.forEach(function (it, i) { images[it.key] = imgs[i + 1]; if (it.pile) it.pile.forEach(function (c, j) { images[it.key + '#' + j] = pileImgs[it.key + '#' + j]; }); });
         placeItems(items, L, images, slug);
-        return { slug: slug, files: files, items: items, images: images, layout: L, cabinet: cab };
+        return { slug: slug, files: files, items: items, images: images, layout: L, cabinet: cab, lay: lay };
       });
     });
+  }
+
+  // Hanging awards (layout "hang"): { autoType: { style: 'ribbon'|'medal', color, hooks: [hook index, ...], w } }.
+  // Matching awards, oldest first, hang from the listed hooks, drawn as engine ribbons / medals.
+  var HANG_AR = { ribbon: 0.3, medal: 0.52 };
+  var HANG_COLOR = { champion: '#E8B238', runnerUp: '#EAE6DC', third: '#C83E37', regSeasonBest: '#C83E37', pointsLeader: '#2E6BB0', weeklyHigh: '#6E468F', lastPlace: '#3B7A52' };
+  function applyHang(items, lay) {
+    if (!V2 || !lay || !lay.hang) return;
+    Object.keys(lay.hang).forEach(function (type) {
+      var cfg = lay.hang[type], hooks = (cfg.hooks || []).slice();
+      items.filter(function (it) { return it.auto === type && it.hookIdx == null && !it.handPlaced; })
+        .sort(function (a, b) { return (a.year || 0) - (b.year || 0); })
+        .forEach(function (it) {
+          if (!hooks.length) return;
+          it.hookIdx = hooks.shift(); it.autoHang = true; it.handPlaced = true; it.place = 'hang'; it.rows = 1;
+          it.style = cfg.style === 'medal' ? 'medal' : 'ribbon';
+          it.color = cfg.color || HANG_COLOR[type] || '#2f6fd6';
+          it.plate = false; it.w = cfg.w || (it.style === 'medal' ? 7 : 5.5); it.wFixed = true;
+        });
+    });
+  }
+
+  // Per-manager arrangement (layout "items"): { "<item key>": { shelf, x, w | inches, rotate | lean, hook, place, rows, z, raise } }.
+  // Keys are the ones the editor shows: "l<n>" for the n-th entry of the manager's list in lockers.json,
+  // "a-<auto>-<year>" for an automatic award. This keeps lockers.json about WHAT a manager owns and the layout about WHERE it goes.
+  function applyArrangement(items, lay) {
+    if (!V2 || !lay || !lay.items) return;
+    for (var hi = items.length - 1; hi >= 0; hi--) if (lay.items[items[hi].key] && lay.items[items[hi].key].hide) items.splice(hi, 1);   // folded into a pile elsewhere
+    items.forEach(function (it) {
+      var o = lay.items[it.key];
+      if (!o) return;
+      if (Array.isArray(o.pile) && o.pile.length) {
+        it.pile = o.pile.map(function (c) { return { img: c.custom || c.img || '', inches: num(c.inches) || 8, rotate: c.rotate, dx: c.dx }; });
+        it.img = it.pile[0].img; it.inches = null; it.wFixed = false;
+      }
+      if (o.free) { it.shelf = undefined; it.x = undefined; }      // drop any position pinned in lockers.json
+      if (typeof o.shelf === 'number') it.shelf = o.shelf;
+      if (typeof o.x === 'number') it.x = o.x;
+      if (typeof o.w === 'number') { it.w = o.w; it.wFixed = true; it.inches = null; }
+      else if (typeof o.inches === 'number') { it.inches = o.inches; it.wFixed = false; }
+      if (o.place) it.place = normPlace(o.place);
+      if (o.rows) it.rows = o.rows === 2 ? 2 : 1;
+      if (typeof o.z === 'number') it.z = o.z;
+      if (typeof o.raise === 'number') it.raise = Math.max(0, o.raise);
+      if (o.rotate != null) it.rot = num(o.rotate);
+      if (o.lean === 'left' || o.lean === 'right') { if (o.rotate == null) it.rot = o.lean === 'right' ? 10 : -10; it.hug = o.lean; }
+      if (typeof o.hook === 'number') it.hookIdx = o.hook;
+      it.handPlaced = (typeof it.shelf === 'number' && typeof it.x === 'number') || it.hookIdx != null;
+    });
+  }
+
+  // A pile of different objects, bottom to top, slightly offset and tilted so it reads as a hand-stacked heap.
+  function pileLayout(children, ars) {
+    var maxIn = Math.max.apply(null, children.map(function (c) { return c.inches; }));
+    var y = 0, out = [];
+    children.forEach(function (c, i) {
+      var cw = c.inches / maxIn, ch = cw / (ars[i] || 1);
+      var dx = c.dx != null ? num(c.dx) : (i % 2 ? 3 : -3) * (i ? 1 : 0);
+      var rot = c.rotate != null ? num(c.rotate) : (i ? (i % 2 ? 2.5 : -2) : 0);
+      out.push({ bottom: y, cw: cw, ch: ch, dx: dx, rot: rot });
+      y += ch * 0.94;
+    });
+    var last = out[out.length - 1], H = last.bottom + last.ch;
+    return { aspect: 1 / H, maxInches: maxIn, copies: out.map(function (o) {
+      return { left: (1 - o.cw) / 2 * 100 + o.dx, bottom: o.bottom / H * 100, w: o.cw * 100, h: o.ch / H * 100, rot: o.rot };
+    }) };
   }
 
   function itemLabel(it) {
     return (it.year ? it.year + ' ' : '') + it.name + (it.count ? ' \u00d7' + it.count : '') + (it.stack > 1 ? ' (' + it.stack + ')' : '');
   }
 
+
+  // ---------------------------------------------------------------------------
+  // Cabinet kit (v2): boards, ledges, dividers and hooks drawn from a layout.
+  // ---------------------------------------------------------------------------
+  function kitSvg(L, uid) {
+    // Style bible: flat cel shading, ink #1B1208 outline (3 px on the 520 px cabinet), light from the upper left.
+    var X = function (p) { return p * 5.2; }, Y = function (p) { return p * 11.2; };
+    var INK = '#1B1208', WOOD = '#7A5E48', WOOD_SH = '#574131', WALL_SH = '#6B737B', CREAM = '#F7F1E3';
+    var G = shelfGeom(L), o = '<svg class="gntc-kit" viewBox="0 0 520 1120" preserveAspectRatio="none" aria-hidden="true">';
+    var board = function (x1, y, w, h) {
+      return '<rect x="' + x1.toFixed(1) + '" y="' + (y + h + 1.5).toFixed(1) + '" width="' + w.toFixed(1) + '" height="11" fill="' + WALL_SH + '"/>' +   // hard cast shadow
+        '<rect x="' + x1.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + WOOD + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+        '<rect x="' + (x1 + 1.5).toFixed(1) + '" y="' + (y + h * 0.58).toFixed(1) + '" width="' + (w - 3).toFixed(1) + '" height="' + (h * 0.42 - 1.5).toFixed(1) + '" fill="' + WOOD_SH + '"/>' +
+        '<rect x="' + (x1 + 5).toFixed(1) + '" y="' + (y + 2.5).toFixed(1) + '" width="' + Math.min(60, w * 0.25).toFixed(1) + '" height="2.5" rx="1.25" fill="' + CREAM + '" opacity=".85"/>';
+    };
+    L.shelves.forEach(function (sh, si) {
+      if (sh.base >= 95.5) return;                       // the floor is part of the frame art
+      var x1 = sh.left != null && sh.left > 6.6 ? Math.max(32, X(sh.left) - 6) : 32;
+      var x2 = sh.right != null ? Math.min(488, X(sh.right) + 6) : 488;
+      var y = Y(sh.base), h = Math.max(9, Y(G.lipOf(si)) - y);
+      o += board(x1, y, x2 - x1, h);
+    });
+    (L.dividers || []).forEach(function (d) {
+      var x = X(d.x) - 5, y = Y(d.top), h = Y(d.bottom) - y;
+      o += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="10" height="' + h.toFixed(1) + '" fill="' + WOOD + '" stroke="' + INK + '" stroke-width="3"/>' +
+        '<rect x="' + (x + 6).toFixed(1) + '" y="' + (y + 1.5).toFixed(1) + '" width="2.5" height="' + (h - 3).toFixed(1) + '" fill="' + WOOD_SH + '"/>' +
+        '<rect x="' + (x + 2.5).toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" width="2" height="' + Math.min(40, h * 0.3).toFixed(1) + '" rx="1" fill="' + CREAM + '" opacity=".85"/>';
+    });
+    (L.hooks || []).forEach(function (hk) {
+      var cx = X(hk.x), cy = Y(hk.y);
+      var hook = 'M' + cx.toFixed(1) + ' ' + (cy + 5).toFixed(1) + 'v7q0 9 8 9t8-8';
+      o += '<rect x="' + (cx - 7).toFixed(1) + '" y="' + (cy - 8).toFixed(1) + '" width="14" height="17" rx="4" fill="#2B2E30" stroke="' + INK + '" stroke-width="3"/>' +
+        '<circle cx="' + cx.toFixed(1) + '" cy="' + (cy - 1).toFixed(1) + '" r="2" fill="' + CREAM + '"/>' +
+        '<path d="' + hook + '" fill="none" stroke="' + INK + '" stroke-width="8" stroke-linecap="round"/>' +
+        '<path d="' + hook + '" fill="none" stroke="#2B2E30" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<path d="M' + (cx - 0.8).toFixed(1) + ' ' + (cy + 8).toFixed(1) + 'v5" stroke="' + WALL_SH + '" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<rect x="' + (cx + 7).toFixed(1) + '" y="' + (cy + 22).toFixed(1) + '" width="14" height="4" fill="' + WALL_SH + '" opacity="0"/>';
+    });
+    return o + '</svg>';
+  }
+
+  // Engine-drawn hanging awards (a colored ribbon, or a medal on a V ribbon) with the year in the medallion.
+  function hangSvg(it, uid) {
+    // Style bible: flat base + one hard shadow plane + one cream highlight, ink outline.
+    var SHADE = { '#2E6BB0': '#214E83', '#C83E37': '#9B2E29', '#3B7A52': '#2B5A3C', '#6E468F': '#52346B', '#EAE6DC': '#B9B4A6', '#E8B238': '#B8821B' };
+    var col = String(it.color || '#2E6BB0').toUpperCase();
+    var sh = SHADE[col] || '#000';
+    var shOp = SHADE[col] ? 1 : 0.25;
+    var label = it.year ? String(it.year) : it.count ? '\u00d7' + it.count : '';
+    var fs = label.length > 3 ? 12 : 16;
+    var INK = '#1B1208', CREAM = '#F7F1E3';
+    var medal = function (cy) {
+      return '<circle cx="30" cy="' + cy + '" r="24" fill="#E8B238" stroke="' + INK + '" stroke-width="6"/>' +
+        '<path d="M30 ' + (cy - 24) + 'A24 24 0 0 1 30 ' + (cy + 24) + 'A17 17 0 0 0 30 ' + (cy - 24) + 'Z" fill="#B8821B" opacity=".0"/>' +
+        '<path d="M47 ' + (cy + 12) + 'A24 24 0 0 1 14 ' + (cy + 17) + 'A21 21 0 0 0 44 ' + (cy + 4) + 'Z" fill="#B8821B"/>' +
+        '<circle cx="30" cy="' + cy + '" r="16" fill="none" stroke="#B8821B" stroke-width="3"/>' +
+        '<rect x="15" y="' + (cy - 15) + '" width="11" height="4" rx="2" transform="rotate(-35 20 ' + (cy - 13) + ')" fill="' + CREAM + '"/>' +
+        '<text x="30" y="' + (cy + 6) + '" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="' + fs + '" fill="' + INK + '">' + esc(label) + '</text>';
+    };
+    if (it.style === 'medal') {                           // viewBox 60 x 118: V ribbon, round medal
+      return '<svg class="gntc-svg" viewBox="0 0 60 118" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' +
+        '<path d="M12 3 L30 56 L48 3 Z" fill="' + col + '" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round"/>' +
+        '<path d="M30 56 L48 3 L38 3 L30 28 Z" fill="' + sh + '" opacity="' + shOp + '"/>' +
+        '<path d="M16 6 L21 6 L28 26" fill="none" stroke="' + CREAM + '" stroke-width="2.5" stroke-linecap="round"/>' +
+        medal(84) + '</svg>';
+    }
+    return '<svg class="gntc-svg" viewBox="0 0 60 200" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' +   // ribbon with a notched end
+      '<path d="M15 3 H45 V132 L30 119 L15 132 Z" fill="' + col + '" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round"/>' +
+      '<path d="M32 3 H45 V132 L30 119 L32 116 Z" fill="' + sh + '" opacity="' + shOp + '"/>' +
+      '<path d="M21 9 V104" stroke="' + CREAM + '" stroke-width="3" stroke-linecap="round" opacity=".9"/>' +
+      medal(162) + '</svg>';
+  }
+
   function stageHtml(model, opts) {
     var L = model.layout, m = managerBySlug(model.slug);
     var hasAnim = model.items.some(function (it) { return it.anim; });
     var html = '<div class="gntc-stage' + (opts.mini ? ' gntc-mini' : '') + (hasAnim ? ' gntc-has-anim' : '') + '" style="aspect-ratio:' + L.aspect + '">' +
-      '<img class="gntc-bg" src="' + esc(model.cabinet.src) + '" alt="" draggable="false">';
+      '<img class="gntc-bg" src="' + esc(model.cabinet.src) + '" alt="" draggable="false">' + (L.kit ? kitSvg(L, ++uidSeq) : '');
     if (L.namePlate && m) {
       var np = L.namePlate;
-      html += '<div class="gntc-name" aria-hidden="true" style="left:' + np.left + '%;top:' + np.top + '%;width:' + np.width + '%;height:' + np.height + '%">' + esc(m.name) + '</div>';
+      html += '<div class="gntc-name" aria-hidden="true" style="left:' + np.left + '%;top:' + np.top + '%;width:' + np.width + '%;height:' + np.height + '%' + (np.color ? ';color:' + np.color : '') + '">' + esc(m.name) + '</div>';
     }
     // Back row first, then each shelf top to bottom, left to right: keyboard order.
     var rank = { back: 0, front: 1, hang: 2 };
@@ -1320,13 +1628,22 @@
       var img = model.images[it.key];
       var style = 'left:' + it.x.toFixed(2) + '%;width:' + it.w.toFixed(2) + '%;' +
         (it.place === 'hang' ? 'top:' + it.top.toFixed(2) + '%;' : 'bottom:' + it.bottom.toFixed(2) + '%;') +
-        'height:' + it.h.toFixed(2) + '%;z-index:' + it.z;
-      var tag = opts.mini ? 'div' : 'button';
-      var cls = 'gntc-item' + (it.place !== 'front' ? ' gntc-' + it.place : '');
+        'height:' + it.h.toFixed(2) + '%;z-index:' + it.z + (it.rot ? ';--rot:' + it.rot + 'deg' : '');
+      var tag = opts.mini || opts.edit ? 'div' : 'button';
+      var cls = 'gntc-item' + (it.place !== 'front' ? ' gntc-' + it.place : '') + (opts.edit ? ' gntc-ed' : '');
       html += '<' + tag + ' class="' + cls + '" data-key="' + esc(it.key) + '" style="' + style + '"' +
-        (opts.mini ? ' aria-hidden="true"' : ' type="button" aria-label="' + esc(itemLabel(it)) + '"') + '>';
+        (opts.mini ? ' aria-hidden="true"' : opts.edit ? ' tabindex="0" role="button" aria-label="' + esc(itemLabel(it)) + '"' : ' type="button" aria-label="' + esc(itemLabel(it)) + '"') + '>';
       if (it.jersey) {
         html += jerseySvg(it.jersey, ++uidSeq);
+      } else if (it.style) {
+        html += hangSvg(it, ++uidSeq);
+      } else if (it.pileLayout) {
+        it.pileLayout.copies.forEach(function (c, j) {
+          var ci = model.images[it.key + '#' + j];
+          html += '<img class="gntc-copy" src="' + esc(ci ? ci.src : '') + '" alt="" draggable="false" loading="lazy" decoding="async" style="left:' +
+            c.left.toFixed(2) + '%;bottom:' + c.bottom.toFixed(2) + '%;width:' + c.w.toFixed(2) + '%;height:' + c.h.toFixed(2) + '%' +
+            (c.rot ? ';transform:rotate(' + c.rot + 'deg);transform-origin:50% 100%' : '') + '">';
+        });
       } else if (it.anim) {
         var A = ANIMS[it.anim];
         if (it.anim !== 'custom' || !img.real) html += '<img src="' + esc(img.src) + '" alt="" draggable="false" decoding="async">';
@@ -1345,15 +1662,21 @@
       }
       if (it.plate && it.year) {
         var p = L.plates[it.awardId] || L.plates['default'];
-        html += '<span class="gntc-plate" style="left:' + p.left + '%;width:' + p.width + '%;bottom:' + p.bottom + '%;height:' + p.height +
+        html += '<span class="gntc-plate" style="' + (p.color ? 'color:' + p.color + ';text-shadow:0 1px 1px rgba(0,0,0,.7);' : '') + 'left:' + p.left + '%;width:' + p.width + '%;bottom:' + p.bottom + '%;height:' + p.height +
           '%;font-size:' + (it.w * 0.15).toFixed(2) + 'cqw">' + it.year + '</span>';
+      }
+      if (it.overlay) {
+        it.overlay.forEach(function (o) {
+          html += '<span class="gntc-print" style="left:' + num(o.left) + '%;top:' + num(o.top) + '%;width:' + (num(o.width) || 60) + '%;height:' + (num(o.height) || 20) + '%;font-size:' +
+            (it.w * (num(o.size) || 12) / 100).toFixed(2) + 'cqw;color:' + esc(o.color || '#1b1208') + (o.rot ? ';transform:rotate(' + num(o.rot) + 'deg)' : '') + '">' + esc(o.text || '') + '</span>';
+        });
       }
       if (it.count) {
         html += '<span class="gntc-count" style="font-size:' + (it.w * 0.17).toFixed(2) + 'cqw">\u00d7' + it.count + '</span>';
       }
       html += '</' + tag + '>';
     });
-    if (!opts.mini) html += '<div class="gntc-card" role="tooltip" id="gntc-card" hidden></div>';
+    if (!opts.mini && !opts.edit) html += '<div class="gntc-card" role="tooltip" id="gntc-card" hidden></div>';
     return html + '</div>';
   }
 
@@ -1446,10 +1769,26 @@
 
   // ---- Pop-up --------------------------------------------------------------
   var openState = null;
+  // ?edit=1 loads the layout editor on demand; visitors never download it.
+  var EDIT_MODE = /[?&]edit=1(&|$)/.test(location.search || '');
+  var editorLoading = null;
+  function loadEditor() {
+    if (window.GNTrophyEditor) return Promise.resolve();
+    if (!editorLoading) editorLoading = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = 'js/trophy-editor.js';
+      sc.onload = resolve;
+      sc.onerror = function () { reject(new Error('js/trophy-editor.js did not load')); };
+      document.head.appendChild(sc);
+    });
+    return editorLoading;
+  }
   var FOCUSABLE = 'a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])';
 
   function open(slugOrName) {
     injectCss();
+    // ?edit=1 swaps the pop-up for the layout editor (js/trophy-editor.js).
+    if (EDIT_MODE && window.GNTrophyEditor) { window.GNTrophyEditor.open(slugOrName); return; }
     var m = managerBySlug(slugOrName);
     if (!m) { console.warn('Trophy case: no manager "' + slugOrName + '"'); return; }
     if (openState) close();
@@ -1552,8 +1891,8 @@
     containerEl.innerHTML =
       '<h2 class="mb-2 border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Trophy Room</h2>' +
       '<p class="mb-6 ml-5 text-sm text-[var(--text-muted)]">Every current manager\u2019s cabinet. Open one to read the story behind each piece.</p>' +
-      '<div class="gntc-room grid gap-6 md:grid-cols-2">' +
-      managers.map(function () { return '<div class="skeleton aspect-[4/5] rounded-2xl"></div>'; }).join('') + '</div>';
+      '<div class="gntc-room grid gap-6 md:grid-cols-2' + (VARIANT ? ' lg:grid-cols-3' : '') + '">' +
+      managers.map(function () { return '<div class="skeleton rounded-2xl" style="aspect-ratio:' + (VARIANT ? '1/1.9' : '4/5') + '"></div>'; }).join('') + '</div>';
 
     Promise.all(managers.map(function (m) { return prepare(m.slug); })).then(function (models) {
       if (token !== roomToken) return;
@@ -1591,5 +1930,13 @@
   function has(slugOrName) { return !!managerBySlug(slugOrName); }
 
   window.GNTrophyCase = { open: open, close: close, renderRoom: renderRoom, has: has };
+  // Used by js/trophy-editor.js. Not a public API.
+  window.GNTrophyCase._internals = {
+    prepare: prepare, stageHtml: stageHtml, shelfGeom: shelfGeom, injectCss: injectCss, loadFiles: loadFiles,
+    currentManagers: currentManagers, managerBySlug: managerBySlug, itemLabel: itemLabel, watchAnims: watchAnims,
+    unwatchAnims: unwatchAnims, summary: summary, countsLine: countsLine, avatarHtml: avatarHtml, palette: palette, esc: esc,
+    lockersPath: lockersPath, classic: CLASSIC, v2: V2, kitSvg: kitSvg
+  };
+  if (EDIT_MODE) loadEditor().catch(function (e) { console.error('Trophy editor', e); });
   try { window.dispatchEvent(new Event('gn:trophycase-ready')); } catch (e) { /* old browsers */ }
 })();

@@ -1,5 +1,6 @@
 {
-  "_note": "Shelf positions on the cabinet art, in % of the cabinet. 'placeholder' is used until img/trophy-case/awards/cabinet.webp exists; then 'png' is used (the name is historical) and the aspect ratio is read from the image (1200x1500, 4:5; shelves measured from the art's pixels). Per shelf: 'top' = ceiling, 'base' = shelf surface the items stand on, 'lip' = bottom edge of the shelf's front lip (hanging items hang from it). Line these up with the art. 'overlap' lets automatic trophies tuck under each other, 'minScale' is how far a full row shrinks before spilling to the next shelf, 'backScale'/'backRaise' size and lift the back row, 'hangDrop' is how far a hanging item may reach into the shelf below. 'plates' places the year on an award's blank plate, in % of the award image: one entry per award id, or 'default'.",
+  "inchesToW": 1.1,
+  "_note": "Shelf positions on the cabinet art, in % of the cabinet. 'placeholder' is used until img/trophy-case/awards/cabinet.webp exists; then 'png' is used (the name is historical) and the aspect ratio is read from the image (1200x1500, 4:5; shelves measured from the art's pixels). Per shelf: 'top' = ceiling, 'base' = shelf surface the items stand on, 'lip' = bottom edge of the shelf's front lip (hanging items hang from it). Line these up with the art. 'overlap' lets automatic trophies tuck under each other, 'minScale' is how far a full row shrinks before spilling to the next shelf, 'backScale'/'backRaise' size and lift the back row, 'hangDrop' is how far a hanging item may reach into the shelf below. 'inchesToW' (top level) is the one scale for real-world items: % of the cabinet width per inch, used for lockers.json items that give \"inches\" (their real width as drawn) instead of \"w\". 'plates' places the year on an award's blank plate, in % of the award image: one entry per award id, or 'default'.",
   "placeholder": {
     "aspect": 0.8,
     "inner": {
@@ -106,10 +107,11 @@
         "height": 11
       },
       "champion": {
-        "left": 21,
-        "width": 58,
-        "bottom": 8.5,
-        "height": 11
+        "left": 20,
+        "width": 60,
+        "bottom": 2.2,
+        "height": 6.5,
+        "color": "#F2D98A"
       },
       "runner-up": {
         "left": 21,
@@ -146,6 +148,63 @@
         "width": 36,
         "bottom": 2,
         "height": 12
+      }
+    }
+  },
+  "variants": {
+    "440": {
+      "_note": "Tall gray-wall cabinet after 440 & Friends (img/trophy-case/awards/cabinet-440.webp, 520x1120 art). Shelves alternate short ledges (A, C) and full boards (B, D, floor); 'left'/'right' on a shelf limit where items stand on it, open wall beside a ledge is for two-shelf pieces such as framed jerseys. Preview with ?cabinet=440.",
+      "inner": {
+        "left": 6.5,
+        "right": 93.2
+      },
+      "gap": 1.6,
+      "overlap": 0,
+      "minScale": 1,
+      "backScale": 0.85,
+      "backRaise": 2.5,
+      "hangDrop": 0.75,
+      "inchesToW": 1.35,
+      "awardScale": 1,
+      "awardRows": 1,
+      "autoShelves": { "champion": 1, "runnerUp": 2, "third": 2, "regSeasonBest": 3, "pointsLeader": 3, "weeklyHigh": 3 },
+      "shelves": [
+        {
+          "top": 5.2,
+          "base": 25.0,
+          "lip": 26.25,
+          "left": 6.5,
+          "right": 56.5
+        },
+        {
+          "top": 26.25,
+          "base": 44.64,
+          "lip": 45.9
+        },
+        {
+          "top": 45.9,
+          "base": 62.5,
+          "lip": 63.75,
+          "left": 6.5,
+          "right": 56.5
+        },
+        {
+          "top": 63.75,
+          "base": 80.36,
+          "lip": 81.6
+        },
+        {
+          "top": 81.6,
+          "base": 96.25,
+          "lip": 98.6
+        }
+      ],
+      "namePlate": {
+        "left": 22,
+        "top": 1.7,
+        "width": 56,
+        "height": 3.2,
+        "color": "#e9ecee"
       }
     }
   }

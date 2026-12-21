@@ -1,0 +1,161 @@
+{
+  "_note": "Cody's own shelving (v2, ?v2=1). Percentages of the cabinet. Keys under items: l<n> = n-th entry of Cody's list in lockers.json, a-<auto>-<year> = automatic award.",
+  "shelves": [
+    {
+      "top": 5.2,
+      "base": 22.0,
+      "lip": 23.25,
+      "left": 6.5,
+      "right": 56.5
+    },
+    {
+      "top": 23.25,
+      "base": 41.0,
+      "lip": 42.25
+    },
+    {
+      "top": 42.25,
+      "base": 62.0,
+      "lip": 63.25,
+      "left": 6.5,
+      "right": 62.0
+    },
+    {
+      "top": 63.25,
+      "base": 82.0,
+      "lip": 83.5
+    },
+    {
+      "top": 83.5,
+      "base": 96.25,
+      "lip": 98.6
+    }
+  ],
+  "hooks": [
+    {
+      "x": 72,
+      "y": 26
+    },
+    {
+      "x": 80,
+      "y": 26
+    },
+    {
+      "x": 88,
+      "y": 26
+    },
+    {
+      "x": 78,
+      "y": 46
+    },
+    {
+      "x": 39,
+      "y": 64.4
+    }
+  ],
+  "dividers": [
+    {
+      "x": 70,
+      "top": 63.25,
+      "bottom": 82.0
+    }
+  ],
+  "hang": {
+    "pointsLeader": {
+      "style": "ribbon",
+      "color": "#2E6BB0",
+      "hooks": [
+        0,
+        1,
+        2
+      ]
+    }
+  },
+  "autoShelves": {
+    "champion": 1,
+    "regSeasonBest": 2,
+    "runnerUp": 2,
+    "third": 2
+  },
+  "items": {
+    "l9": {
+      "free": true,
+      "shelf": 0,
+      "x": 65.2,
+      "w": 27,
+      "rows": 1
+    },
+    "l6": {
+      "free": true,
+      "shelf": 0,
+      "x": 8,
+      "place": "back"
+    },
+    "l0": {
+      "hide": true
+    },
+    "l7": {
+      "free": true,
+      "shelf": 3,
+      "x": 8,
+      "pile": [
+        {
+          "custom": "img/trophy-case/decor/cody-wrapped-magazine-book.png",
+          "inches": 6.5
+        },
+        {
+          "custom": "img/trophy-case/decor/cody-wrapped-magazine-book.png",
+          "inches": 5.5,
+          "rotate": -4,
+          "dx": -2
+        },
+        {
+          "custom": "img/trophy-case/decor/cody-comb-shades.png",
+          "inches": 4.2,
+          "rotate": 5
+        }
+      ]
+    },
+    "l3": {
+      "free": true,
+      "shelf": 0,
+      "x": 34
+    },
+    "l8": {
+      "free": true,
+      "shelf": 0,
+      "x": 40,
+      "lean": "right"
+    },
+    "l5": {
+      "free": true,
+      "shelf": 2,
+      "x": 40
+    },
+    "l1": {
+      "free": true,
+      "hook": 3
+    },
+    "l2": {
+      "free": true,
+      "hook": 4
+    },
+    "l4": {
+      "free": true,
+      "shelf": 3,
+      "x": 27,
+      "place": "front",
+      "rotate": 66
+    },
+    "l10": {
+      "free": true,
+      "shelf": 4,
+      "x": 60
+    },
+    "a-weeklyHigh-": {
+      "shelf": 1,
+      "x": 52
+    }
+  },
+  "allowEmpty": []
+}
