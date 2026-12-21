@@ -734,17 +734,6 @@
         "inches": 9
       },
       {
-        "custom": "img/trophy-case/decor/hudson-golf-driver.png",
-        "label": "Golf driver",
-        "inches": 8
-      },
-      {
-        "custom": "img/trophy-case/decor/hudson-golf-ball.png",
-        "label": "Golf balls",
-        "stack": 3,
-        "inches": 1.7
-      },
-      {
         "custom": "img/trophy-case/decor/hudson-mini-bat.png",
         "label": "Mini baseball bat",
         "inches": 2.6

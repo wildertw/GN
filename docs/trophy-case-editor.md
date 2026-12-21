@@ -119,7 +119,7 @@ The Gemini locker pictures are still images, so `ART_LIVE` in `GN-site/js/trophy
 | Shain | also a live wacky inflatable tube man with a blower (replaces the basketball) |
 | Cody | live singing largemouth bass on a wall plaque (replaces the record player); a mounted buck head hangs where the HARDY #2 jersey was |
 | Galt | a live bonsai lumberjack sawmill (replaces the chainsaw) |
-| Hudson | neon hot dog glow flickers |
+| Hudson | neon hot dog glow flickers; also a live trackball arcade golf cabinet (replaces the golf driver and balls) |
 | Ian | live fish tank (replaces the grill) |
 
 Each entry is `{ anim, box: [left, top, width, height], ... }` in pixels of the picture it was measured on (`base`), so a larger render of the same picture keeps working. `squash` flattens a circle into an ellipse, `clip` is a CSS clip-path for tapered shapes, `rot` rotates the box. Animations pause when off screen, when the tab is hidden, while a pop-up covers the room, and with reduced motion.
@@ -147,5 +147,7 @@ Each entry is `{ anim, box: [left, top, width, height], ... }` in pixels of the 
 **Bonsai sawmill (Lee Galt).** `createBonsaiSawmill` in `js/trophy-live.js` (source in `docs/design-handoff/live/bonsai-sawmill-source.html`) sits on the bay floor where the chainsaw was. The chainsaw is painted out of `galt.webp` by `tools/remove_galt_chainsaw.py` (the bit of guitar body it hid is redrawn) and removed from `lockers.json` and `lockers.classic.json`; its old overlays are gone from `ART_LIVE`. A tiny lumberjack saws a limb off the bonsai, mills a plank and stacks it in the lumber shed; tap it to jump to the next stage. The full view has Next Stage, Speed, Bundle Stack (empties the shed and regrows the bonsai), Pause (Space too) and Sound.
 
 **Coding laptop (Trey).** `createCodeLaptop` in `js/trophy-live.js` (source in `docs/design-handoff/live/coding-laptop-source.html`) sits where the painted laptop was; the old laptop is painted out of `trey.webp` by `tools/remove_trey_laptop.py`. The code types itself in the locker; tap it for the full view with Run Build!, Code (App Build, AI Agent, ...), Speed, Pause (Space also pauses) and Sound. In the locker version only the laptop is drawn; the full view also shows the desk and the energy drink can. The built-cabinet "Laptop" item is kept in `lockers.json`.
+
+**Trackball golf arcade (Josh Hudson).** `createGolfArcade` in `js/trophy-live.js` (source in `docs/design-handoff/live/golf-arcade-source.html`) stands in the bottom-right of the bay. The golf driver and the three golf balls are painted out of `hudson.webp` by `tools/remove_hudson_golf.py` and removed from `lockers.json` and `lockers.classic.json`. The cabinet plays holes on its own (Auto Play); tap it to rip a shot. The full view has Rip Shot!, Club (Driver, 7 Iron, Wedge ...), Backspin, Auto Play and Sound, and Space rips a shot. Re-run the tool on a larger render of the picture.
 
 Adding another live widget: add a `createX` factory and an entry in `GNLive.kinds` (crop, full size, buttons, status line), then a `{ type: 'x', box: [...] }` item in `ART_LIVE`.
