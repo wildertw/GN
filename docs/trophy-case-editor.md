@@ -104,6 +104,8 @@ Each manager's Trophy Room card and pop-up now shows their finished locker image
 The built, interactive cabinet is unchanged: add `?built=1` (the editor, `?v2=1` and `?cabinet=classic` also use it).
 To change one locker, replace its webp and, if the picture's shape changes, its `[width, height]` in `LOCKER_ART` in `js/trophy-case.js`.
 
+The pictures are 1560 px wide (about 3x the cropped Gemini images), enlarged with Real-ESRGAN's anime model by `tools/upscale_lockers.py`. It enlarged the pictures as they were on the site, so every painted-out or added object came along, and `ART_LIVE` boxes still work because they are in the pixels of their `base` picture. If you ever repaint a locker, run the small-picture tools (`tools/remove_*.py`, `swap_*.py`) on the 518 px picture from git history, then enlarge it again, or run them on the large picture (they scale to any width).
+
 ## Live motion on the locker pictures
 
 The Gemini locker pictures are still images, so `ART_LIVE` in `GN-site/js/trophy-case.js` lays the built cabinet's animations back over them:

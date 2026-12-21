@@ -1827,16 +1827,16 @@
   // It replaces the built cabinet in the Trophy Room and the pop-up. The built, interactive cabinet is
   // still there: add ?built=1 (also used by ?edit=1, ?v2=1 and ?cabinet=classic).
   var LOCKER_ART = {
-    cody: [518, 1118],
-    galt: [518, 1118],
-    hudson: [518, 1118],
-    ian: [518, 1118],
-    potter: [518, 1118],
-    shain: [518, 1118],
-    taylor: [672, 1192],
-    trey: [517, 1118],
-    twood: [518, 1118],
-    waivers: [517, 1118]
+    cody: [1560, 3367],
+    galt: [1560, 3367],
+    hudson: [1560, 3367],
+    ian: [1560, 3367],
+    potter: [1560, 3367],
+    shain: [1560, 3367],
+    taylor: [1560, 2767],
+    trey: [1560, 3373],
+    twood: [1560, 3367],
+    waivers: [1560, 3373]
   };
   var USE_LOCKER_ART = !EDIT_MODE && !V2 && !CLASSIC && !/[?&]built=1(&|$)/.test(location.search || '');
   var MINI_ASPECT = 518 / 1118;
