@@ -1846,11 +1846,11 @@
   // each box is [left, top, width, height] in those pixels, so they stay put if a larger render of the same
   // picture is installed. `anim` names a drawing from animInner(); `squash` flattens a circle into the
   // ellipse a round object makes in the picture; `clip` is a CSS clip-path for tapered shapes.
-  // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv', 'bass', 'tubeman', 'laptop') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
+  // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv', 'bass', 'tubeman', 'laptop', 'trex') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
   var ART_LIVE = {
     trey:    { base: [517, 1118], items: [{ type: 'laptop', label: 'Laptop', box: [66, 948, 160, 122] }] },
     potter:  { base: [518, 1118], items: [{ type: 'dvdtv', label: 'Live TV cycling through five DVDs', box: [78, 891, 366, 185] }] },
-    taylor:  { base: [672, 1192], items: [{ anim: 'tv-infomercial', box: [152, 1005, 112, 93], radius: '9% / 8%' }] },
+    taylor:  { base: [672, 1192], items: [{ anim: 'tv-infomercial', box: [152, 1005, 112, 93], radius: '9% / 8%' }, { type: 'trex', label: 'Wind-up T-Rex toy', box: [501, 487, 106, 69] }] },
     waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }] },
     twood:   { base: [518, 1118], items: [{ type: 'ncaatv', label: 'Live NCAA Football on an Xbox 360', box: [203, 916, 238, 155] }, { anim: 'lava-lamp', box: [401, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
     shain:   { base: [518, 1118], items: [{ type: 'tubeman', label: 'Live inflatable tube man', box: [76, 872, 153, 190] }, { anim: 'lava-lamp', box: [394, 160, 49, 80], clip: 'polygon(27% 0,70% 0,100% 90%,94% 100%,6% 100%,0 90%)', params: { colors: ['#e0453a', '#ffb02e'] } }] },
@@ -1867,6 +1867,7 @@
     fishtank: { open: 'Open the fish tank: feed the fish, make bubbles, tap the glass', hint: 'Tap the fish tank to feed the fish.' },
     doompc: { open: 'Open the 1998 PC: play the shooter on its screen', hint: 'Tap the old PC to play.' },
     laptop: { open: 'Open the laptop: watch the code type, run a build', hint: 'Tap the laptop to run a build.' },
+    trex: { open: 'Open the wind-up T-Rex: make it roar, wind it up', hint: 'Tap the T-Rex to make it roar.' },
     tubeman: { open: 'Open the tube man: blast him with a gust, change his color', hint: 'Tap the tube man to blast him with a gust.' },
     bass: { open: 'Open the singing bass: pick a tune, flap the tail', hint: 'Tap the bass to start a song.' },
     dvdtv: { open: 'Open the TV: switch between the five DVDs on the player', hint: 'Tap the TV or the DVD stack to switch movies.' },
@@ -2027,6 +2028,7 @@
       if (a === 'back') { closeView(); return; }
       var r = tank.act(a) || {};
       if (r.label) b.textContent = r.label;
+      if (r.cls !== undefined) b.className = 'gntc-tb ' + r.cls;
       if (r.pressed !== undefined) b.setAttribute('aria-pressed', r.pressed);
       if (!tank.isRunning()) tank.renderOnce();
     });

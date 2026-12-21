@@ -112,7 +112,7 @@ The Gemini locker pictures are still images, so `ART_LIVE` in `GN-site/js/trophy
 |---|---|
 | Trey | also a live coding laptop (replaces the painted laptop) |
 | Potter | live CRT TV and DVD player cycling through five DVDs, with the DVD stack beside them (replaces the TV, player and stack in the picture) |
-| Taylor | infomercial (figure, CALL NOW, ticker) |
+| Taylor | infomercial (figure, CALL NOW, ticker); also a live wind-up T-Rex |
 | Waivers | live 1998 PC playing a Doom-style shooter (replaces the iMac) |
 | T Wood | live CRT TV, Xbox 360 and a small controller playing NCAA Football (replaces the game stack, controller and surge protector), plus the lava lamp |
 | T Wood, Shain | lava lamps (colours match the painted lamps) |
@@ -141,6 +141,8 @@ Each entry is `{ anim, box: [left, top, width, height], ... }` in pixels of the 
 **Shain's cowboy hat.** The fedora on his small shelf is painted out of `shain.webp` and the cowboy hat (`img/trophy-case/decor/shain-cowboy-hat.png`) set there by `tools/swap_shain_hat.py`. In `lockers.json` and `lockers.classic.json` the fedora entry became "Cowboy hat". Re-run the tool on a larger render of the picture.
 
 **Pennants (Shain, Cody, T Wood).** Shain's wolf pennant is now NC State, Cody's is Atlanta Braves and T Wood's purple pirate is ECU Pirates. `tools/swap_pennants.py` (needs scipy) finds each old pennant by colour, rebuilds the wall under it and sets the new art (`docs/design-handoff/pennants/`) on top; it also writes the 720 px sprites in `img/trophy-case/decor/` used by `?built=1`. Cody's old "BRAVES" text overlay was removed because the new art has its own lettering.
+
+**Wind-up T-Rex (Taylor).** `createWindUpRex` in `js/trophy-live.js` (source in `docs/design-handoff/live/wind-up-trex-source.html`) replaces the little T-Rex figurine on Taylor's small shelf; the figurine is painted out of `taylor.webp` by `tools/remove_taylor_trex.py`. In the locker it stomps on the spot and roars now and then; the full view lets it patrol the shelf and has ROAR & Chomp!, Wind Up! (turbo), Color (Green, Red, Purple, Gold), Auto Stomp and Sound (Space also roars). The item is called "Wind-up T-Rex toy" in `lockers.json` and `lockers.classic.json`.
 
 **Coding laptop (Trey).** `createCodeLaptop` in `js/trophy-live.js` (source in `docs/design-handoff/live/coding-laptop-source.html`) sits where the painted laptop was; the old laptop is painted out of `trey.webp` by `tools/remove_trey_laptop.py`. The code types itself in the locker; tap it for the full view with Run Build!, Code (App Build, AI Agent, ...), Speed, Pause (Space also pauses) and Sound. In the locker version only the laptop is drawn; the full view also shows the desk and the energy drink can. The built-cabinet "Laptop" item is kept in `lockers.json`.
 

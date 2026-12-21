@@ -6432,6 +6432,670 @@
     };
   }
 
+  // ===========================================================================
+  // Wind-up T-Rex toy (Taylor's locker)
+  // Drawing code: docs/design-handoff/live/wind-up-trex-source.html, unchanged except where marked
+  // (no wall or shelf, and it stomps on the spot with no roar rings in a locker; DOM wiring replaced by the API below).
+  // ===========================================================================
+  var REX_CROP = { x: 308, y: 212, w: 380, h: 246 };   // the toy and the top of its shadow
+  var REX_FULL = { x: 0, y: 0, w: 960, h: 560 };
+
+  function createWindUpRex(canvas, opts) {
+    opts = opts || {};
+    var ctx, crop, TRANSPARENT = !!opts.transparent, onChange = opts.onChange || null;
+    var raf = 0, lastTs = 0, keysOn = false, loopOn = false;
+
+    function attach(cv, cr, scale, transparent) {
+      canvas = cv;
+      crop = cr || REX_CROP;
+      TRANSPARENT = !!transparent;
+      var s = scale || 0.5;
+      canvas.width = Math.max(40, Math.round(crop.w * s));
+      canvas.height = Math.max(24, Math.round(crop.h * s));
+      ctx = canvas.getContext('2d');
+    }
+    attach(canvas, opts.crop, opts.scale, opts.transparent);
+
+    // ---- the prototype ----
+      const PAL = {
+        ink: "#1B1208",
+        frame: "#4B525A",
+        wall: "#8A929A",
+        wood: "#7A5E48",
+        woodShade: "#574131",
+        gold: "#E8B238",
+        goldShade: "#B8821B",
+        cream: "#F7F1E3",
+        white: "#EAE6DC",
+        blue: "#2E6BB0",
+        red: "#C83E37",
+        redShade: "#8F2722",
+        green: "#3B7A52",
+        greenShade: "#265437",
+        greenLight: "#5B9E6D",
+        purple: "#6E468F",
+        purpleShade: "#4B2E64"
+      };
+
+      const COLORS = [
+        { name: "Green", base: PAL.green, shade: PAL.greenShade, hi: PAL.greenLight, belly: PAL.cream, btnClass: "btn-green" },
+        { name: "Red", base: PAL.red, shade: PAL.redShade, hi: "#DF625B", belly: PAL.gold, btnClass: "btn-red" },
+        { name: "Purple", base: PAL.purple, shade: PAL.purpleShade, hi: "#8F65B3", belly: PAL.gold, btnClass: "btn-purple" },
+        { name: "Gold", base: PAL.gold, shade: PAL.goldShade, hi: "#F4CB68", belly: PAL.cream, btnClass: "btn-gold" }
+      ];
+
+      const W = 960;
+      const H = 560;
+      const FLOOR_Y = 458;
+
+      let colorIdx = 0;
+      let autoStomp = true;
+      let soundOn = false;
+      let audioCtx = null;
+      let animId = null;
+      let lastTime = 0;
+
+      // Toy T-Rex State
+      const dino = {
+        x: 470,
+        dir: 1, // 1 = facing right, -1 = facing left
+        walkPhase: 0,
+        roarTimer: 0,
+        nextAutoRoar: 3.6,
+        turboTimer: 0,
+        keyAngle: 0,
+        jawOpen: 0,
+        shelfShake: 0,
+        lastStepSign: 1
+      };
+
+      let dustPuffs = [];
+      let roarRings = [];
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playSound(kind) {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        if (kind === "roar") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(115, now + 0.18);
+          osc.frequency.exponentialRampToValueAtTime(62, now + 0.45);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.48);
+        } else if (kind === "stomp") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (kind === "wind") {
+          // 4 rapid toy wind-up ratchet clicks
+          for (let i = 0; i < 4; i++) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(460 + i * 60, now + i * 0.055);
+            gain.gain.setValueAtTime(0.08, now + i * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.035);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.04);
+          }
+        }
+      }
+
+      function triggerRoar() {
+        dino.roarTimer = 1.15;
+        dino.shelfShake = 0.25;
+        playSound("roar");
+        roarRings.push({
+          x: dino.x + dino.dir * 126,
+          y: FLOOR_Y - 196,
+          r: 18,
+          life: 0.75,
+          dir: dino.dir
+        });
+        updateStatus();
+      }
+
+      function triggerWindUp() {
+        dino.turboTimer = 3.2;
+        playSound("wind");
+        updateStatus();
+      }
+
+      function spawnDust(fx) {
+        for (let i = 0; i < 4; i++) {
+          dustPuffs.push({
+            x: fx + (Math.random() - 0.5) * 26,
+            y: FLOOR_Y - 4,
+            vx: (Math.random() - 0.5) * 44,
+            vy: -22 - Math.random() * 24,
+            r: 6 + Math.random() * 6,
+            life: 0.45
+          });
+        }
+      }
+
+      function updateStatus() {
+        // (was DOM text and a status dot; now reported through onChange)
+        if (onChange) onChange(counts());
+      }
+
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function fillStrokeRR(x, y, w, h, r, fill, lw) {
+        roundRectPath(x, y, w, h, r);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (lw > 0) {
+          ctx.lineWidth = lw;
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      }
+
+      function drawBackdropAndShelf() {
+        if (TRANSPARENT) return;   // the locker picture supplies the wall and the shelf
+        const shakeY = dino.shelfShake > 0 ? Math.sin(dino.shelfShake * 70) * 3 : 0;
+
+        // Trophy Room Wall Backdrop
+        ctx.fillStyle = "#24332A";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#1D2A22";
+        ctx.fillRect(0, 0, W, 444);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, 444, W, 4);
+
+        // Walnut Trophy Room Shelf
+        ctx.save();
+        ctx.translate(0, shakeY);
+        ctx.fillStyle = PAL.wood;
+        ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y + 8);
+        ctx.fillStyle = PAL.woodShade;
+        ctx.fillRect(0, FLOOR_Y + 46, W, H - FLOOR_Y);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, FLOOR_Y, W, 5);
+        ctx.fillRect(0, FLOOR_Y + 44, W, 4);
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(26, FLOOR_Y + 7, 140, 5);
+        ctx.restore();
+      }
+
+      function drawTRexToy(time) {
+        const col = COLORS[colorIdx];
+        const isWalking = autoStomp && dino.roarTimer <= 0;
+        const stepSin = isWalking ? Math.sin(dino.walkPhase) : 0;
+        const stepCos = isWalking ? Math.cos(dino.walkPhase) : 0;
+        const bodyBob = isWalking ? Math.abs(stepSin) * -10 : Math.sin(time * 2.5) * -2;
+        const roarLean = dino.roarTimer > 0 ? 0.14 : 0;
+
+        // Ground shadow on walnut shelf
+        ctx.beginPath();
+        ctx.ellipse(dino.x - dino.dir * 8, FLOOR_Y + 6, 114, 14, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.34)";
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(dino.x, FLOOR_Y - 120 + bodyBob);
+        ctx.scale(dino.dir, 1);
+        ctx.rotate(roarLean);
+
+        // 1. Back Leg (Articulated Plastic Toy Leg)
+        drawDinoLeg(-24, 34, -stepSin * 0.36, col.shade, col.shade, true);
+
+        // 2. Chunky Swaying Tail (Left Side)
+        const tailWag = Math.sin(time * (dino.turboTimer > 0 ? 12 : 6)) * 10;
+        ctx.beginPath();
+        ctx.moveTo(-42, -2);
+        ctx.quadraticCurveTo(-132, -26 + tailWag, -188, -54 + tailWag * 1.4);
+        ctx.quadraticCurveTo(-148, 22 + tailWag * 0.6, -34, 48);
+        ctx.closePath();
+        ctx.fillStyle = col.base;
+        ctx.fill();
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Tail dorsal ridge spikes
+        ctx.fillStyle = col.shade;
+        const tailSpikes = [[-136, -34 + tailWag], [-104, -22 + tailWag * 0.6], [-72, -14 + tailWag * 0.3]];
+        for (const [sx, sy] of tailSpikes) {
+          ctx.beginPath();
+          ctx.moveTo(sx - 10, sy + 6);
+          ctx.lineTo(sx - 2, sy - 14);
+          ctx.lineTo(sx + 10, sy + 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+        }
+
+        // 3. Chunky Toy Torso
+        ctx.beginPath();
+        ctx.ellipse(-8, 6, 68, 56, -0.35, 0, Math.PI * 2);
+        ctx.fillStyle = col.base;
+        ctx.fill();
+
+        // Clipped Cream Belly & Cel Lower Shadow
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(-8, 6, 68, 56, -0.35, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Cream/gold belly plate
+        ctx.beginPath();
+        ctx.ellipse(26, 26, 46, 46, -0.25, 0, Math.PI * 2);
+        ctx.fillStyle = col.belly;
+        ctx.fill();
+
+        // Hard cel lower-right shadow crescent
+        ctx.beginPath();
+        ctx.ellipse(-4, 46, 74, 34, -0.2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.16)";
+        ctx.fill();
+        ctx.restore();
+
+        // Re-stroke torso outline
+        ctx.beginPath();
+        ctx.ellipse(-8, 6, 68, 56, -0.35, 0, Math.PI * 2);
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Crisp upper-left highlight on back
+        ctx.beginPath();
+        ctx.ellipse(-34, -28, 18, 7, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+
+        // 4. Spinning Gold Brass Wind-Up Key on Side of Toy!
+        ctx.save();
+        ctx.translate(-34, 8);
+        const keyScaleY = Math.cos(dino.keyAngle);
+        // Key hub rivet
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.gold;
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Spinning key bow wings
+        ctx.scale(1, Math.max(0.22, Math.abs(keyScaleY)));
+        fillStrokeRR(-22, -20, 44, 40, 12, PAL.gold, 3.8);
+        fillStrokeRR(-12, -10, 24, 20, 6, col.base, 3);
+        ctx.restore();
+
+        // 5. Front Articulated Leg with Plastic Toy Rivet Joint
+        drawDinoLeg(6, 36, stepSin * 0.36, col.base, col.shade, false);
+
+        // 6. Tiny Flailing T-Rex Toy Arm!
+        ctx.save();
+        ctx.translate(46, -12);
+        const armFlap = dino.roarTimer > 0
+          ? Math.sin(time * 28) * 0.45
+          : Math.sin(time * 6) * 0.12;
+        ctx.rotate(0.25 + armFlap);
+        fillStrokeRR(-4, -8, 34, 15, 7, col.base, 4);
+        // Tiny 2-claw hand
+        ctx.beginPath();
+        ctx.moveTo(28, -4);
+        ctx.lineTo(36, 2);
+        ctx.lineTo(28, 6);
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        // Toy shoulder rivet
+        ctx.beginPath();
+        ctx.arc(2, 0, 5, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.gold;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+        ctx.restore();
+
+        // 7. Big Chunky T-Rex Head with Hinged Chomping Jaw!
+        ctx.save();
+        ctx.translate(36, -68);
+        ctx.rotate(-0.08 - dino.jawOpen * 0.16);
+
+        // Lower Hinged Jaw (rotates open on ROAR!)
+        ctx.save();
+        ctx.translate(8, 12);
+        ctx.rotate(dino.jawOpen * 0.62);
+        fillStrokeRR(-8, -4, 72, 24, 10, col.base, 5);
+        // Lower teeth
+        ctx.fillStyle = PAL.cream;
+        for (let t = 0; t < 3; t++) {
+          ctx.beginPath();
+          ctx.moveTo(14 + t * 15, -4);
+          ctx.lineTo(20 + t * 15, -13);
+          ctx.lineTo(26 + t * 15, -4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+        }
+        // Red tongue when roaring
+        if (dino.jawOpen > 0.25) {
+          ctx.beginPath();
+          ctx.ellipse(26, 2, 18, 8, 0, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.red;
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Upper Snout & Cranium
+        ctx.beginPath();
+        ctx.moveTo(-24, 12);
+        ctx.quadraticCurveTo(-30, -48, 22, -46);
+        ctx.lineTo(78, -32);
+        ctx.quadraticCurveTo(96, -26, 94, -4);
+        ctx.quadraticCurveTo(92, 12, 72, 12);
+        ctx.lineTo(-24, 12);
+        ctx.closePath();
+        ctx.fillStyle = col.base;
+        ctx.fill();
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Upper-left cream highlight on snout bridge
+        ctx.fillStyle = PAL.cream;
+        roundRectPath(12, -38, 34, 7, 3.5);
+        ctx.fill();
+
+        // Nostril
+        ctx.beginPath();
+        ctx.arc(76, -18, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.ink;
+        ctx.fill();
+
+        // Upper Sharp Cartoon Teeth
+        ctx.fillStyle = PAL.cream;
+        for (let t = 0; t < 4; t++) {
+          ctx.beginPath();
+          ctx.moveTo(22 + t * 16, 12);
+          ctx.lineTo(28 + t * 16, 22);
+          ctx.lineTo(34 + t * 16, 12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+        }
+
+        // Big Expressive Cartoon Toy Eye
+        ctx.beginPath();
+        ctx.arc(16, -22, 14, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.gold;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(19, -22, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.ink;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(16, -25, 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+
+        // Fierce cartoon brow ridge when roaring
+        if (dino.roarTimer > 0) {
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineWidth = 5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(2, -38);
+          ctx.lineTo(28, -30);
+          ctx.stroke();
+        }
+
+        ctx.restore(); // end head
+        ctx.restore(); // end dino
+      }
+
+      function drawDinoLeg(ox, oy, angle, fillCol, shadeCol, isBack) {
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.rotate(angle);
+
+        // Chunky thigh & shin
+        fillStrokeRR(-22, -16, 44, 62, 18, fillCol, 5);
+        // Chunky flat toy foot with 3 cream claws
+        fillStrokeRR(-16, 42, 54, 24, 10, fillCol, 5);
+
+        // Cream toe claws
+        ctx.fillStyle = PAL.cream;
+        for (let c = 0; c < 2; c++) {
+          ctx.beginPath();
+          ctx.arc(34 + c * 4, 58, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+        }
+
+        // Toy hip joint screw/rivet on front leg
+        if (!isBack) {
+          ctx.beginPath();
+          ctx.arc(0, 2, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = shadeCol;
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawEffects() {
+        var skipRings = TRANSPARENT;
+        // Stomp dust puffs
+        for (const p of dustPuffs) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / 0.45);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.cream;
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Comic ROAR! sound wave rings & burst badge
+        for (const r of (skipRings ? [] : roarRings)) {
+          const alpha = Math.max(0, r.life / 0.75);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = PAL.gold;
+          ctx.lineWidth = 5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.r, r.dir > 0 ? -0.7 : Math.PI - 0.7, r.dir > 0 ? 0.7 : Math.PI + 0.7);
+          ctx.stroke();
+
+          if (r.life > 0.25) {
+            ctx.font = "900 28px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = PAL.ink;
+            ctx.strokeText("ROAR!!", r.x + r.dir * 52, r.y - 24);
+            ctx.fillStyle = PAL.gold;
+            ctx.fillText("ROAR!!", r.x + r.dir * 52, r.y - 24);
+          }
+          ctx.restore();
+        }
+      }
+
+      function update(dt) {
+        if (dino.shelfShake > 0) dino.shelfShake = Math.max(0, dino.shelfShake - dt);
+        if (dino.turboTimer > 0) {
+          dino.turboTimer = Math.max(0, dino.turboTimer - dt);
+          if (dino.turboTimer === 0) updateStatus();
+        }
+
+        if (dino.roarTimer > 0) {
+          dino.roarTimer = Math.max(0, dino.roarTimer - dt);
+          dino.jawOpen += (1.0 - dino.jawOpen) * Math.min(1, dt * 14);
+          if (dino.roarTimer === 0) {
+            dino.nextAutoRoar = 3.2 + Math.random() * 2.2;
+            updateStatus();
+          }
+        } else {
+          dino.jawOpen += (0.08 - dino.jawOpen) * Math.min(1, dt * 10);
+
+          if (autoStomp) {
+            const spd = dino.turboTimer > 0 ? 1.85 : 1.0;
+            dino.walkPhase += dt * 7.2 * spd;
+            dino.keyAngle += dt * 6.5 * spd;
+            if (!TRANSPARENT) dino.x += dino.dir * dt * 86 * spd;
+
+            // Footstep stomp detection
+            const sgn = Math.sin(dino.walkPhase) >= 0 ? 1 : -1;
+            if (sgn !== dino.lastStepSign) {
+              dino.lastStepSign = sgn;
+              dino.shelfShake = 0.09;
+              spawnDust(dino.x + dino.dir * 8);
+              playSound("stomp");
+            }
+
+            // Patrol bounce at shelf margins
+            if (TRANSPARENT) { dino.x = 470; dino.dir = 1; }
+            if (dino.x > W - 210) dino.dir = -1;
+            if (dino.x < 210) dino.dir = 1;
+
+            dino.nextAutoRoar -= dt;
+            if (dino.nextAutoRoar <= 0) {
+              triggerRoar();
+            }
+          }
+        }
+
+        for (let i = dustPuffs.length - 1; i >= 0; i--) {
+          dustPuffs[i].x += dustPuffs[i].vx * dt;
+          dustPuffs[i].y += dustPuffs[i].vy * dt;
+          dustPuffs[i].life -= dt;
+          if (dustPuffs[i].life <= 0) dustPuffs.splice(i, 1);
+        }
+
+        for (let i = roarRings.length - 1; i >= 0; i--) {
+          roarRings[i].r += dt * 130;
+          roarRings[i].life -= dt;
+          if (roarRings[i].life <= 0) roarRings.splice(i, 1);
+        }
+      }
+
+
+      function render() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var sx = canvas.width / crop.w, sy = canvas.height / crop.h;
+        ctx.setTransform(sx, 0, 0, sy, -crop.x * sx, -crop.y * sy);
+        drawBackdropAndShelf();
+        drawTRexToy(performance.now() / 1000);
+        drawEffects();
+      }
+      function frame(ts) {
+        if (!loopOn) return;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+        lastTs = ts;
+        update(dt);
+        render();
+        raf = requestAnimationFrame(frame);
+      }
+
+    // ---- wrapper API ----
+    function counts() {
+      return { name: COLORS[colorIdx].name, state: dino.roarTimer > 0 ? 'roar' : dino.turboTimer > 0 ? 'turbo' : autoStomp ? 'stomp' : 'standby' };
+    }
+    function onKeyDown(e) {
+      if (!keysOn || e.code !== 'Space') return;
+      e.preventDefault();
+      if (soundOn) initAudio();
+      triggerRoar();
+    }
+    window.addEventListener('keydown', onKeyDown);
+
+    return {
+      start: function () { if (loopOn) return; loopOn = true; lastTs = performance.now(); raf = requestAnimationFrame(frame); },
+      stop: function () { loopOn = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+      renderOnce: render, attach: attach,
+      isRunning: function () { return loopOn; },
+      enableKeys: function (on) { keysOn = !!on; },
+      act: function (name) {
+        if (name === 'roar') { if (soundOn) initAudio(); triggerRoar(); return {}; }
+        if (name === 'wind') { if (soundOn) initAudio(); triggerWindUp(); return {}; }
+        if (name === 'color') { colorIdx = (colorIdx + 1) % COLORS.length; updateStatus(); return { label: 'Color: ' + COLORS[colorIdx].name, cls: { Green: 'g', Red: 'r', Purple: 'p', Gold: '' }[COLORS[colorIdx].name] }; }
+        if (name === 'auto') { autoStomp = !autoStomp; updateStatus(); return { label: 'Auto Stomp: ' + (autoStomp ? 'ON' : 'OFF'), pressed: autoStomp }; }
+        if (name === 'sound') { soundOn = !soundOn; if (soundOn) initAudio(); return { label: 'Sound: ' + (soundOn ? 'On' : 'Off'), pressed: soundOn }; }
+        return {};
+      },
+      dropAt: function () { if (soundOn) initAudio(); triggerRoar(); },   // a click on the toy makes it roar
+      counts: counts,
+      setOnChange: function (fn) { onChange = fn; },
+      destroy: function () {
+        this.stop();
+        window.removeEventListener('keydown', onKeyDown);
+        if (audioCtx && audioCtx.close) { try { audioCtx.close(); } catch (e) { /* already closed */ } }
+        audioCtx = null; soundOn = false;
+      }
+    };
+  }
+
   window.GNLive = window.GNLive || {};
   window.GNLive.createFishTank = createFishTank;
   window.GNLive.CABINET_CROP = CABINET_CROP;
@@ -6488,6 +7152,13 @@
       canvasLabel: 'A laptop with code being typed on its screen. Click to trigger a build.',
       buttons: [['build', 'Run Build!', 'g'], ['mode', 'Code: App Build', 'b'], ['speed', 'Speed: Normal', ''], ['pause', 'Pause', 'p'], ['sound', 'Sound: Off', 's']],
       status: function (c) { return (c.running ? 'Running' : 'Paused') + ' \u00b7 ' + c.lines + ' lines'; }
+    },
+    trex: {
+      create: createWindUpRex, crop: REX_CROP, full: REX_FULL, title: 'Wind-up T-Rex',
+      hint: 'Click the T-Rex or press Space to make it roar. Wind Up! sends it into turbo stomp. Esc goes back to the locker.',
+      canvasLabel: 'A chunky wind-up plastic T-Rex toy stomping on the shelf. Click to make it roar.',
+      buttons: [['roar', 'ROAR & Chomp!', 'r'], ['wind', 'Wind Up!', ''], ['color', 'Color: Green', 'g'], ['auto', 'Auto Stomp: ON', 'b'], ['sound', 'Sound: Off', 's']],
+      status: function (c) { return { roar: 'ROARING!', turbo: 'TURBO WIND-UP', stomp: 'STOMPING', standby: 'STANDBY' }[c.state] + ' \u00b7 ' + c.name.toUpperCase(); }
     }
   };
 })();
