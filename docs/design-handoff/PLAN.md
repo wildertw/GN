@@ -38,7 +38,7 @@ Model names move quickly. Use the strongest option on your plan that matches the
    `docs/design-handoff/asset-manifest.csv` (106 current assets with real-world inches). Give both to every agent.
 1. **Style bible** (Gemini, then you choose). **Gate 1: you approve one style frame.**
 2. **Cabinet kit and engine** (Claude Code, in parallel with 3). Details in section 4.
-3. **Pilot locker: Cody** (Gemini mock-up, ChatGPT assets, Claude assembles). Cody is the pilot because he has the
+3. **Pilot locker: Cody (APPROVED, Gate 2 passed)** (Gemini mock-up, ChatGPT assets, Claude assembles). Cody is the pilot because he has the
    emptiest shelf problem. **Gate 2: you approve the pilot at 1280 and 375.**
 4. **Remaining nine** in three batches of three: Potter / Trey / Taylor, then Waivers / T Wood / Ian, then Shain / Hudson / Galt.
 5. **Polish and PR** (Claude Code): contact sheet, round-trip check, screenshots, PR description. You merge.

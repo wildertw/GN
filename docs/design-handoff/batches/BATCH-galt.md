@@ -14,6 +14,8 @@ For EACH object output ONE image:
 - Use the style bible palette; each object may add at most 3 accent colors.
 - Chunky, rounded, sticker-like proportions. Light from the upper left.
 - No text, numbers, years or logos baked in (blank plates and blank labels), except where the description says a printed word is part of the object.
+- Long, thin objects (shotgun, bat, club, cue): the outline % is of the LONGEST side. Do not thicken it; it should look the same weight as a short object at real size.
+- Pennants, banners, posters, signs and labels come out BLANK (no lettering). I print the words in code.
 - Name each result exactly as listed.
 
 file | description | real inches (longest side) | outline %

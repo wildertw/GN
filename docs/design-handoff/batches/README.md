@@ -15,3 +15,9 @@ Framed jerseys (`*.webp`) are the user-supplied art and are not redrawn. Cody an
 | `batches/BATCH-galt.md` | 7 |
 | `batches/BATCH-hudson.md` | 11 |
 | `batches/BATCH-league.md` | 10 |
+
+## Order (Gate 2 passed, Phase 4)
+1. **Round 1:** Potter + Trey (11 objects, one chat, or two) and Taylor (12, its own chat).
+2. Round 2: Waivers, T Wood, Ian.
+3. Round 3: Shain, Hudson, Galt, then the 10 remaining league pieces (`BATCH-league.md`).
+Send me the PNGs for each round; I key, QA, rebuild those lockers, and show you screenshots before the next round.
