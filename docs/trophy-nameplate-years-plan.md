@@ -1,24 +1,17 @@
-# Plan: years on the trophy name plates (locker pictures)
+# Years on the trophy name plates (built)
 
-The Gemini locker pictures show gold name plates under many trophies, but they are blank. Goal: show the season(s) on each plate, legibly on desktop and phone, without redrawing the pictures.
+Status: **built.** Each name plate in the finished locker pictures now shows its season, and hovering, focusing or tapping a trophy opens a card with the season, award name and story.
 
-## Approach: a live text overlay, not burned-in text
+## How it works
 
-Burning years into the webp would need a re-edit whenever a year changes and blurs when scaled. An overlay uses the data we already have (`lockers.json`) and stays crisp.
+- `GN-site/data/plates.json` lists every plate: `{ "t": award, "b": [left, top, width, height] }` in pixels of the 518 px wide base picture (so it scales with any render). `t` is `champion` (wooden football), `regSeasonBest` (crown), `runnerUp` (silver cup), `pointsLeader` (golden football) or `lastPlace` (toilet). Bronze medals (third place) and the weekly-high medals have no plate.
+- Years are not stored. `js/trophy-case.js` reads the same live data as the built cabinet (the sheet), collects each award's seasons oldest first, and puts them on that award's plates in reading order (shelf by shelf, left to right). Next season's trophy appears as a new year on the next plate once the picture has a plate for it; until then it is simply not shown.
+- A plate with no season stays blank. If a picture has more trophies than the data has seasons, the extra plates are blank; if the data has more, the newest seasons wait until the picture is redrawn.
+- The text is drawn over the plate, sized to the plate (`cqw` units, so it scales with the pop-up). Plates are tiny on a phone, so the card is the readable version.
+- Room cards (the small lockers on the Trophy Room page) show no years or cards.
 
-1. **Find the plates.** Add `PLATES` to `js/trophy-case.js`: per slug, a list of `[left, top, width, height]` boxes in pixels of the `base` picture (same system as `ART_LIVE`, so the 1560 px renders and Taylor's stretch need no changes). A helper script `tools/find_plates.py` detects them: threshold the gold plate colour (warm yellow, low blue), take connected components with a plate-like aspect (about 3:1 to 6:1) and size, and write a draft list for review. Plates that the detector misses or merges get fixed by hand.
-2. **Map plates to trophies.** Each plate gets the `id` of the trophy item above it (nearest item whose box sits directly over the plate). The mapping is stored next to the box so it is explicit and reviewable. Items with no plate (medals, jerseys, props) are skipped.
-3. **Draw the text.** For each plate, render a small absolutely positioned element over the picture: the year or years from the trophy's data (`2019`, `'19 '23`, or `×3` with a tooltip if there are more than three), in the plate's dark engraved colour, scaled with the picture (font size = plate height x 0.55). Use `container` units so it scales with the card and the pop-up.
-4. **Legibility on phones.** In the small card the plate is only about 10 px tall, so years there are hidden; they appear in the pop-up and in the hover/tap hint (`liveHints`). Long lists collapse to the latest year plus a count.
-5. **Gemini vs built mode.** The built cabinet already prints plates from data, so no change. `?built=1` is the fallback.
-6. **Checks.** A Playwright test opens every locker, compares plate count to trophy count per slug, flags overlays that overflow their plate, and takes screenshots at 375 and 1280 px.
+## Keeping it right
 
-## Open questions for the owner
-
-- Show only the championship year, or every season a trophy covers?
-- Should medals and jerseys also get a caption (they have no plate)?
-- OK to hand-place any plate the detector misses (about one per locker expected)?
-
-## Estimate
-
-About half a day: detector and mapping (1 to 2 h), overlay and scaling (1 h), review of all ten lockers (1 to 2 h).
+- `tools/find_plates.py <slug> [overlay.png]` finds gold and silver plate rectangles in a picture and draws them numbered.
+- `tools/build_plates.py` turns those finds into `plates.json`: its `SPEC` says which numbered plate is which award, and lists the few plates the finder misses (pale gold and tilted ones) by hand. After repainting or replacing a locker picture, re-run `find_plates.py`, check the numbers against the overlay, edit `SPEC`, and re-run `build_plates.py`.
+- Today every picture matches the data exactly (for example Trey: 2 champions, 4 best-record crowns, 2 runner-up cups, 2 points-leader footballs, 1 toilet). The check is `GNTrophyCase`'s pop-up: no plate is left blank.

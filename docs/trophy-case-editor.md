@@ -125,6 +125,10 @@ Each of these tools edits the 1560 px picture in place (give it a copy of the or
 
 The Shain tube man crop (`TUBE_CROP` in `js/trophy-live.js`) was widened so the swaying figure is no longer clipped.
 
+## Years on the name plates
+
+The finished pictures show each plate's season over the plate itself, with a card (season, award, story) when you hover, focus or tap the trophy. Where the plates are lives in `GN-site/data/plates.json`; the seasons come from the sheet data. See `docs/trophy-nameplate-years-plan.md` for how it works and how to update it after a picture changes (`tools/find_plates.py`, `tools/build_plates.py`).
+
 ## Live motion on the locker pictures
 
 The Gemini locker pictures are still images, so `ART_LIVE` in `GN-site/js/trophy-case.js` lays the built cabinet's animations back over them:
