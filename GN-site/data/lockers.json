@@ -310,6 +310,14 @@
         },
         "img": "img/trophy-case/decor/waivers-computer.png",
         "inches": 15
+      },
+      {
+        "custom": "img/trophy-case/decor/waivers-colombia-flag.png",
+        "label": "Colombian flag",
+        "place": "back",
+        "inches": 24,
+        "raise": 4,
+        "z": 30
       }
     ]
   },
@@ -612,6 +620,14 @@
         "x": 65.2,
         "w": 28,
         "rows": 1
+      },
+      {
+        "custom": "img/trophy-case/decor/ian-cuba-flag.png",
+        "label": "Cuban flag",
+        "place": "back",
+        "inches": 24,
+        "raise": 4,
+        "z": 30
       }
     ]
   },
@@ -657,6 +673,14 @@
         "x": 65.2,
         "w": 28,
         "rows": 1
+      },
+      {
+        "custom": "img/trophy-case/decor/galt-south-carolina-flag.png",
+        "label": "South Carolina flag",
+        "place": "back",
+        "inches": 24,
+        "raise": 4,
+        "z": 30
       }
     ]
   },
@@ -668,15 +692,6 @@
         "story": "Owner of a league-record four last-place finishes (2012, 2018, 2019, 2021).",
         "place": "back",
         "inches": 10
-      },
-      {
-        "custom": "img/trophy-case/decor/hudson-flint-tropics-pennant.png",
-        "label": "Flint Tropics \"100 Wins\" Pennant",
-        "story": "Jackie Moon-level celebration after crushing Cody 150.9–95.3 in 2026 Week 10 for career win #100.",
-        "place": "back",
-        "inches": 30,
-        "raise": 4,
-        "z": 30
       },
       {
         "custom": "img/trophy-case/decor/hudson-curious-george.png",
@@ -739,6 +754,14 @@
         },
         "img": "img/trophy-case/decor/hudson-neon-sign.png",
         "inches": 20
+      },
+      {
+        "custom": "img/trophy-case/decor/hudson-north-carolina-flag.png",
+        "label": "North Carolina flag",
+        "place": "back",
+        "inches": 24,
+        "raise": 4,
+        "z": 30
       }
     ]
   }

@@ -119,6 +119,7 @@ Each of these tools edits the 1560 px picture in place (give it a copy of the or
 | `tools/cody_cleanup.py` | Cody: red megaphone replaced by the Pirates megaphone with pom-poms (`img/trophy-case/decor/cody-pirates-megaphone.png`); Maker's Mark and two Natural Light cans on the floor. |
 | `tools/trey_cleanup.py` | Trey: Jameis Winston jersey frame painted out; a small wall shelf holds the Jameis bobblehead (`img/trophy-case/decor/trey-jameis-bobblehead.png`). |
 | `tools/stretch_taylor_bay.py` | Taylor: adds 600 rows to the empty bay under his lowest shelf so his picture is the same 1560 x 3367 shape as the others. `LOCKER_ART.taylor` and the `taylor` entry of `ART_LIVE` (base height 1451, T-Rex box moved down by 258) match. |
+| `tools/pennants_flags.py` | Swaps the painted Red Sox (Trey, Hudson) and Panthers (Waivers) pennants for the supplied ones and hangs flags: South Carolina (Galt), North Carolina (Hudson), Cuba (Ian), Colombia (Waivers). Hudson's Flint Tropics pennant is removed (picture and both JSON files). The old pennant is erased by rebuilding the wall (slat seams from a clean row, shading from the wall around it); trophies standing in front are put back on top. Sprites are `img/trophy-case/decor/*-pennant.png` and `*-flag.png`. Give it the untouched pictures with `--src DIR`. |
 | `tools/upscale_lockers.py` | Real-ESRGAN enlargement to 1560 px wide; run at most two at once (memory). |
 
 The Shain tube man crop (`TUBE_CROP` in `js/trophy-live.js`) was widened so the swaying figure is no longer clipped.
