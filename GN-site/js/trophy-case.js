@@ -1048,6 +1048,8 @@
         hookIdx: typeof it.hook === 'number' ? it.hook : null,          // hangs from layout hook #n
         pile: Array.isArray(it.pile) && it.pile.length ? it.pile.map(function (c) { return { img: c.custom || c.img || '', inches: num(c.inches) || 8, rotate: c.rotate, dx: c.dx }; }) : null,
         style: it.style === 'ribbon' || it.style === 'medal' ? it.style : null, color: it.color || null,
+        overlay: Array.isArray(it.overlay) ? it.overlay : null,         // printed words drawn over blank art: [{text,left,top,width,height,size,color,rot}] in % of the item box
+
         handPlaced: (typeof it.shelf === 'number' && typeof it.x === 'number') || typeof it.hook === 'number',
         placed: false
       });
@@ -1410,6 +1412,7 @@
     '.gntc-item:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}',
     '.gntc-mini .gntc-item{cursor:inherit;pointer-events:none}',
     '.gntc-plate{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.04em;color:#2b1a08;line-height:1;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.35)}',
+    '.gntc-print{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.03em;line-height:1;white-space:nowrap;pointer-events:none}',
     '.gntc-count{position:absolute;top:-4%;right:-6%;min-width:42%;aspect-ratio:1;border-radius:999px;background:#c0392b;color:#fff;border:.25cqw solid #1b1208;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;line-height:1;pointer-events:none}',
     '.gntc-name{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#2b1a08;font-size:2.1cqw;white-space:nowrap;overflow:hidden;pointer-events:none}',
     '.gntc-card{position:absolute;z-index:60;width:min(17rem,calc(100% - 8px));padding:.75rem .9rem;border-radius:.75rem;background:rgba(0,26,13,.97);border:1px solid #F2C14E;box-shadow:0 10px 30px rgba(0,0,0,.55);color:#fff;font-size:.85rem;line-height:1.35}',
@@ -1661,6 +1664,12 @@
         var p = L.plates[it.awardId] || L.plates['default'];
         html += '<span class="gntc-plate" style="' + (p.color ? 'color:' + p.color + ';text-shadow:0 1px 1px rgba(0,0,0,.7);' : '') + 'left:' + p.left + '%;width:' + p.width + '%;bottom:' + p.bottom + '%;height:' + p.height +
           '%;font-size:' + (it.w * 0.15).toFixed(2) + 'cqw">' + it.year + '</span>';
+      }
+      if (it.overlay) {
+        it.overlay.forEach(function (o) {
+          html += '<span class="gntc-print" style="left:' + num(o.left) + '%;top:' + num(o.top) + '%;width:' + (num(o.width) || 60) + '%;height:' + (num(o.height) || 20) + '%;font-size:' +
+            (it.w * (num(o.size) || 12) / 100).toFixed(2) + 'cqw;color:' + esc(o.color || '#1b1208') + (o.rot ? ';transform:rotate(' + num(o.rot) + 'deg)' : '') + '">' + esc(o.text || '') + '</span>';
+        });
       }
       if (it.count) {
         html += '<span class="gntc-count" style="font-size:' + (it.w * 0.17).toFixed(2) + 'cqw">\u00d7' + it.count + '</span>';

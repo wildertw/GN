@@ -101,17 +101,17 @@
       "pile": [
         {
           "custom": "img/trophy-case/decor/cody-wrapped-magazine-book.png",
-          "inches": 7.5
+          "inches": 6.5
         },
         {
           "custom": "img/trophy-case/decor/cody-wrapped-magazine-book.png",
-          "inches": 6.5,
+          "inches": 5.5,
           "rotate": -4,
           "dx": -2
         },
         {
           "custom": "img/trophy-case/decor/cody-comb-shades.png",
-          "inches": 5,
+          "inches": 4.2,
           "rotate": 5
         }
       ]
@@ -143,8 +143,9 @@
     "l4": {
       "free": true,
       "shelf": 3,
-      "x": 40,
-      "place": "back"
+      "x": 27,
+      "place": "front",
+      "rotate": 66
     },
     "l10": {
       "free": true,

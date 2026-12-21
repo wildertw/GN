@@ -639,7 +639,7 @@
       if (it.hookIdx != null) { o.hook = it.hookIdx; o.w = r2(it.reqW); o.z = it.z; }
       else {
         o.shelf = it.shelf; o.x = r2(it.x); o.w = r2(it.reqW); o.z = it.z; o.rows = it.rows;
-        if (it.place !== 'front') o.place = it.place;
+        if (it.place !== 'front' || (prev[it.key] && prev[it.key].place === 'front')) o.place = it.place;   // keep an explicit 'front' that overrides a 'back' default
         if (it.raise) o.raise = r2(it.raise);
       }
       if (it.rot) o.rotate = r2(it.rot);
