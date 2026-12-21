@@ -138,4 +138,6 @@ Each entry is `{ anim, box: [left, top, width, height], ... }` in pixels of the 
 
 **Tube man (Shain).** `createTubeMan` in `js/trophy-live.js` (source in `docs/design-handoff/live/tube-man-source.html`) stands in the bottom-left bay where the basketball was; the basketball is painted out of `shain.webp` by `tools/remove_shain_basketball.py` and removed from `lockers.json` and `lockers.classic.json`. Tap him for a wind gust; the full view has Big Gust, Wind (Wacky, Turbo, Breezy), Color, Blower on/off (off deflates him) and Sound.
 
+**Shain's cowboy hat.** The fedora on his small shelf is painted out of `shain.webp` and the cowboy hat (`img/trophy-case/decor/shain-cowboy-hat.png`) set there by `tools/swap_shain_hat.py`. In `lockers.json` and `lockers.classic.json` the fedora entry became "Cowboy hat". Re-run the tool on a larger render of the picture.
+
 Adding another live widget: add a `createX` factory and an entry in `GNLive.kinds` (crop, full size, buttons, status line), then a `{ type: 'x', box: [...] }` item in `ART_LIVE`.

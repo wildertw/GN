@@ -418,9 +418,8 @@
   "shain": {
     "items": [
       {
-        "custom": "img/trophy-case/decor/shain-fedora.png",
-        "label": "Monogrammed \"S.Coll\" Fedora",
-        "story": "Peak Shainline metrosexual style, straight out of the 2015 write-ups.",
+        "custom": "img/trophy-case/decor/shain-cowboy-hat.png",
+        "label": "Cowboy hat",
         "inches": 13
       },
       {
