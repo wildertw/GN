@@ -1833,7 +1833,7 @@
     ian: [1560, 3367],
     potter: [1560, 3367],
     shain: [1560, 3367],
-    taylor: [1560, 2767],
+    taylor: [1560, 3367],
     trey: [1560, 3373],
     twood: [1560, 3367],
     waivers: [1560, 3373]
@@ -1850,7 +1850,7 @@
   var ART_LIVE = {
     trey:    { base: [517, 1118], items: [{ type: 'laptop', label: 'Laptop', box: [66, 948, 160, 122] }] },
     potter:  { base: [518, 1118], items: [{ type: 'dvdtv', label: 'Live TV cycling through five DVDs', box: [78, 891, 366, 185] }] },
-    taylor:  { base: [672, 1192], items: [{ type: 'trex', label: 'Wind-up T-Rex toy', box: [75, 1007, 310, 134] }] },
+    taylor:  { base: [672, 1451], items: [{ type: 'trex', label: 'Wind-up T-Rex toy', box: [75, 1265, 310, 134] }] },
     waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }] },
     twood:   { base: [518, 1118], items: [{ type: 'ncaatv', label: 'Live NCAA Football on an Xbox 360', box: [203, 916, 238, 155] }, { anim: 'lava-lamp', box: [401, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
     shain:   { base: [518, 1118], items: [{ type: 'tubeman', label: 'Live inflatable tube man', box: [32, 860, 240, 202] }, { anim: 'lava-lamp', box: [394, 160, 49, 80], clip: 'polygon(27% 0,70% 0,100% 90%,94% 100%,6% 100%,0 90%)', params: { colors: ['#e0453a', '#ffb02e'] } }] },

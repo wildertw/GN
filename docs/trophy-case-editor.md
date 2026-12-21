@@ -100,11 +100,28 @@ Example pilot: `data/layouts/cody.json`.
 ## Finished locker artwork (Gemini round)
 
 Each manager's Trophy Room card and pop-up now shows their finished locker image from `GN-site/img/trophy-case/lockers/<slug>.webp`
-(cropped from `docs/design-handoff/mockups/<slug>.jpg`). Under the picture the pop-up lists what is inside, with years and counts from the data.
+(cropped from `docs/design-handoff/mockups/<slug>.jpg`). The pop-up shows the picture with its live widgets and tap hints; the old "What's inside" list was removed.
 The built, interactive cabinet is unchanged: add `?built=1` (the editor, `?v2=1` and `?cabinet=classic` also use it).
 To change one locker, replace its webp and, if the picture's shape changes, its `[width, height]` in `LOCKER_ART` in `js/trophy-case.js`.
 
 The pictures are 1560 px wide (about 3x the cropped Gemini images), enlarged with Real-ESRGAN's anime model by `tools/upscale_lockers.py`. It enlarged the pictures as they were on the site, so every painted-out or added object came along, and `ART_LIVE` boxes still work because they are in the pixels of their `base` picture. If you ever repaint a locker, run the small-picture tools (`tools/remove_*.py`, `swap_*.py`) on the 518 px picture from git history, then enlarge it again, or run them on the large picture (they scale to any width).
+
+## Locker edits (props, painted-out objects, Taylor's height)
+
+Each of these tools edits the 1560 px picture in place (give it a copy of the original; they scale from the 672/518 px base coordinates). They rebuild the wall or floor behind a removed object by copying clean rows or slats, then composite the new sprites with soft shadows.
+
+| Tool | What it does |
+|---|---|
+| `tools/make_locker_props.py` | Draws the cartoon props into `img/trophy-case/props/` (Rumple Minze, Tito's, Bud Light, Maker's Mark, generic Kentucky Bourbon, Natural Light can, two fishing poles). These are procedural, simplified labels, not Gemini art. |
+| `tools/galt_cleanup.py` | Galt: poster and sneakers painted out, bourbon bottle on the shelf. The built-cabinet guitar sprite still has sneakers; the standalone LeBron and Harbaugh poster items are gone from both JSON files. |
+| `tools/ian_cleanup.py` | Ian: caveman outfit and club painted out, two fishing poles leaning on the wall. |
+| `tools/hudson_cleanup.py` | Hudson: Ouija board and planchette painted out; Rumple Minze, Tito's and two Bud Light bottles on the floor. |
+| `tools/cody_cleanup.py` | Cody: red megaphone replaced by the Pirates megaphone with pom-poms (`img/trophy-case/decor/cody-pirates-megaphone.png`); Maker's Mark and two Natural Light cans on the floor. |
+| `tools/trey_cleanup.py` | Trey: Jameis Winston jersey frame painted out; a small wall shelf holds the Jameis bobblehead (`img/trophy-case/decor/trey-jameis-bobblehead.png`). |
+| `tools/stretch_taylor_bay.py` | Taylor: adds 600 rows to the empty bay under his lowest shelf so his picture is the same 1560 x 3367 shape as the others. `LOCKER_ART.taylor` and the `taylor` entry of `ART_LIVE` (base height 1451, T-Rex box moved down by 258) match. |
+| `tools/upscale_lockers.py` | Real-ESRGAN enlargement to 1560 px wide; run at most two at once (memory). |
+
+The Shain tube man crop (`TUBE_CROP` in `js/trophy-live.js`) was widened so the swaying figure is no longer clipped.
 
 ## Live motion on the locker pictures
 
