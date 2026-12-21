@@ -40,14 +40,10 @@
         "z": 30
       },
       {
-        "kind": "jersey",
-        "sport": "football",
-        "team": "Florida State Seminoles",
-        "player": "WINSTON",
-        "number": 5,
-        "primary": "#782F40",
-        "secondary": "#CEB888",
-        "inches": 24
+        "custom": "img/trophy-case/decor/trey-jameis-bobblehead.png",
+        "label": "Jameis Winston bobblehead",
+        "story": "Florida State's #5, standing in for the framed jersey.",
+        "inches": 9
       },
       {
         "custom": "img/trophy-case/jerseys/bryant_24.webp",
@@ -531,8 +527,8 @@
         "inches": 8
       },
       {
-        "custom": "img/trophy-case/decor/cody-megaphone.png",
-        "label": "Cheerleader megaphone",
+        "custom": "img/trophy-case/decor/cody-pirates-megaphone.png",
+        "label": "Cheerleader megaphone & pom-poms",
         "inches": 10
       },
       {

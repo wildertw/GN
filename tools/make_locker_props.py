@@ -217,7 +217,7 @@ def natty_can():
     out.alpha_composite(shaded((36, 92, 190, 255), body))
     band = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     bd = ImageDraw.Draw(band)
-    bd.polygon([(0, int(h * .62)), (w, int(h * .38)), (w, int(h * .62)), (0, int(h * .86))], fill=(244, 246, 248, 255))
+    bd.rectangle([0, int(h * .50), w, int(h * .72)], fill=(244, 246, 248, 255))
     band.putalpha(ImageChops.multiply(band.getchannel("A"), body))
     out.alpha_composite(shaded((244, 246, 248, 255), ImageChops.multiply(band.getchannel("A"), body), 0.0, 0.18))
     d = ImageDraw.Draw(out)
@@ -230,8 +230,8 @@ def natty_can():
     hm = Image.new("L", (w, h), 0)
     ImageDraw.Draw(hm).rounded_rectangle([int(w * .17), int(h * .18), int(w * .27), int(h * .82)], radius=4 * SS, fill=255)
     out.alpha_composite(flat((255, 255, 255, 110), ImageChops.multiply(hm, body)))
-    fit_text(ImageDraw.Draw(out), (w * .16, h * .22, w * .84, h * .40), "NATURAL", F_BOLD, (255, 255, 255, 255), pad=0.04)
-    fit_text(ImageDraw.Draw(out), (w * .22, h * .66, w * .78, h * .80), "LIGHT", F_BOLD, (30, 70, 160, 255), pad=0.04)
+    fit_text(ImageDraw.Draw(out), (w * .14, h * .26, w * .86, h * .44), "NATURAL", F_BOLD, (255, 255, 255, 255), pad=0.04)
+    fit_text(ImageDraw.Draw(out), (w * .20, h * .525, w * .80, h * .70), "LIGHT", F_BOLD, (30, 70, 160, 255), pad=0.04)
     finish(out, "natty-light-can")
 
 
