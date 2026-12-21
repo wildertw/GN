@@ -682,18 +682,6 @@
         "x": 65.2,
         "w": 28,
         "rows": 1
-      },
-      {
-        "anim": "chainsaw",
-        "label": "Chainsaw",
-        "screen": {
-          "left": 44.43,
-          "top": 53.22,
-          "width": 53.91,
-          "height": 31.19
-        },
-        "img": "img/trophy-case/decor/galt-chainsaw.png",
-        "inches": 24
       }
     ]
   },

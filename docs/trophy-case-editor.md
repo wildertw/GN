@@ -118,7 +118,7 @@ The Gemini locker pictures are still images, so `ART_LIVE` in `GN-site/js/trophy
 | T Wood, Shain | lava lamps (colours match the painted lamps) |
 | Shain | also a live wacky inflatable tube man with a blower (replaces the basketball) |
 | Cody | live singing largemouth bass on a wall plaque (replaces the record player); a mounted buck head hangs where the HARDY #2 jersey was |
-| Galt | chainsaw chain runs, exhaust puffs |
+| Galt | a live bonsai lumberjack sawmill (replaces the chainsaw) |
 | Hudson | neon hot dog glow flickers |
 | Ian | live fish tank (replaces the grill) |
 
@@ -143,6 +143,8 @@ Each entry is `{ anim, box: [left, top, width, height], ... }` in pixels of the 
 **Pennants (Shain, Cody, T Wood).** Shain's wolf pennant is now NC State, Cody's is Atlanta Braves and T Wood's purple pirate is ECU Pirates. `tools/swap_pennants.py` (needs scipy) finds each old pennant by colour, rebuilds the wall under it and sets the new art (`docs/design-handoff/pennants/`) on top; it also writes the 720 px sprites in `img/trophy-case/decor/` used by `?built=1`. Cody's old "BRAVES" text overlay was removed because the new art has its own lettering.
 
 **Wind-up T-Rex (Taylor).** `createWindUpRex` in `js/trophy-live.js` (source in `docs/design-handoff/live/wind-up-trex-source.html`) stands in the bottom bay where Taylor's TV was. The TV is painted out of `taylor.webp` by `tools/remove_taylor_tv.py` and removed from `lockers.json` and `lockers.classic.json`; the little T-Rex figurine on his small shelf is painted out by `tools/remove_taylor_trex.py` (the shelf spot is now empty). In the locker the toy paces a short stretch of the bay floor and roars now and then; the full view lets it patrol the whole shelf and has ROAR & Chomp!, Wind Up! (turbo), Color (Green, Red, Purple, Gold), Auto Stomp and Sound (Space also roars). The item is called "Wind-up T-Rex toy" in the data files.
+
+**Bonsai sawmill (Lee Galt).** `createBonsaiSawmill` in `js/trophy-live.js` (source in `docs/design-handoff/live/bonsai-sawmill-source.html`) sits on the bay floor where the chainsaw was. The chainsaw is painted out of `galt.webp` by `tools/remove_galt_chainsaw.py` (the bit of guitar body it hid is redrawn) and removed from `lockers.json` and `lockers.classic.json`; its old overlays are gone from `ART_LIVE`. A tiny lumberjack saws a limb off the bonsai, mills a plank and stacks it in the lumber shed; tap it to jump to the next stage. The full view has Next Stage, Speed, Bundle Stack (empties the shed and regrows the bonsai), Pause (Space too) and Sound.
 
 **Coding laptop (Trey).** `createCodeLaptop` in `js/trophy-live.js` (source in `docs/design-handoff/live/coding-laptop-source.html`) sits where the painted laptop was; the old laptop is painted out of `trey.webp` by `tools/remove_trey_laptop.py`. The code types itself in the locker; tap it for the full view with Run Build!, Code (App Build, AI Agent, ...), Speed, Pause (Space also pauses) and Sound. In the locker version only the laptop is drawn; the full view also shows the desk and the energy drink can. The built-cabinet "Laptop" item is kept in `lockers.json`.
 
