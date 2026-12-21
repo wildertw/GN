@@ -547,18 +547,7 @@
         "place": "back",
         "inches": 30,
         "raise": 4,
-        "z": 30,
-        "overlay": [
-          {
-            "text": "BRAVES",
-            "left": 10,
-            "top": 30,
-            "width": 55,
-            "height": 36,
-            "size": 15,
-            "color": "#f4efe2"
-          }
-        ]
+        "z": 30
       },
       {
         "custom": "img/trophy-case/decor/cody-wrapped-magazine-book.png",

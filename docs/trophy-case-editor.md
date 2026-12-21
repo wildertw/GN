@@ -140,6 +140,8 @@ Each entry is `{ anim, box: [left, top, width, height], ... }` in pixels of the 
 
 **Shain's cowboy hat.** The fedora on his small shelf is painted out of `shain.webp` and the cowboy hat (`img/trophy-case/decor/shain-cowboy-hat.png`) set there by `tools/swap_shain_hat.py`. In `lockers.json` and `lockers.classic.json` the fedora entry became "Cowboy hat". Re-run the tool on a larger render of the picture.
 
+**Pennants (Shain, Cody, T Wood).** Shain's wolf pennant is now NC State, Cody's is Atlanta Braves and T Wood's purple pirate is ECU Pirates. `tools/swap_pennants.py` (needs scipy) finds each old pennant by colour, rebuilds the wall under it and sets the new art (`docs/design-handoff/pennants/`) on top; it also writes the 720 px sprites in `img/trophy-case/decor/` used by `?built=1`. Cody's old "BRAVES" text overlay was removed because the new art has its own lettering.
+
 **Coding laptop (Trey).** `createCodeLaptop` in `js/trophy-live.js` (source in `docs/design-handoff/live/coding-laptop-source.html`) sits where the painted laptop was; the old laptop is painted out of `trey.webp` by `tools/remove_trey_laptop.py`. The code types itself in the locker; tap it for the full view with Run Build!, Code (App Build, AI Agent, ...), Speed, Pause (Space also pauses) and Sound. In the locker version only the laptop is drawn; the full view also shows the desk and the energy drink can. The built-cabinet "Laptop" item is kept in `lockers.json`.
 
 Adding another live widget: add a `createX` factory and an entry in `GNLive.kinds` (crop, full size, buttons, status line), then a `{ type: 'x', box: [...] }` item in `ART_LIVE`.
