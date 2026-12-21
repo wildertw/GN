@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wacky Inflatable Arm-Flailing Tube Man (Trophy Room Style)</title>
+  <style>
+    :root {
+      --ink: #1B1208;
+      --frame: #4B525A;
+      --wall: #8A929A;
+      --wood: #7A5E48;
+      --wood-shade: #574131;
+      --gold: #E8B238;
+      --cream: #F7F1E3;
+      --white: #EAE6DC;
+      --blue: #2E6BB0;
+      --red: #C83E37;
+      --green: #3B7A52;
+      --purple: #6E468F;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: #1A261E;
+      color: var(--cream);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .canvas-shell {
+      width: 100%;
+      aspect-ratio: 960 / 570;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 4px solid var(--ink);
+      background: #233028;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .toolbar {
+      width: 100%;
+      background: var(--wood);
+      border: 4px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: inset 0 -5px 0 var(--wood-shade);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 3px solid var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      box-shadow: inset 0 -3px 0 rgba(27, 18, 8, 0.28);
+    }
+
+    button:active {
+      transform: translateY(2px);
+    }
+
+    .btn-gold { background: var(--gold); color: var(--ink); }
+    .btn-blue { background: var(--blue); color: var(--cream); }
+    .btn-red { background: var(--red); color: var(--cream); }
+    .btn-purple { background: var(--purple); color: var(--cream); }
+    .btn-green { background: var(--green); color: var(--cream); }
+    .btn-slate { background: var(--frame); color: var(--cream); }
+
+    .status-pill {
+      background: #2B2E33;
+      color: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #58C26A;
+      border: 2px solid var(--ink);
+      display: inline-block;
+    }
+
+    .status-dot.off {
+      background: var(--red);
+    }
+
+    .hint-line {
+      font-size: 12px;
+      color: #B9C4BC;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      button { font-size: 12px; padding: 6px 9px; }
+      .status-pill { font-size: 11.5px; padding: 4px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <div class="canvas-shell">
+      <canvas id="tubeCanvas" width="960" height="570" aria-label="Animated Wacky Waving Inflatable Arm-Flailing Tube Man in Trophy Room cel-shaded style"></canvas>
+    </div>
+
+    <div class="toolbar">
+      <div class="btn-group">
+        <button id="btnGust" class="btn-gold" type="button">Big Gust!</button>
+        <button id="btnWind" class="btn-blue" type="button">Wind: Wacky</button>
+        <button id="btnColor" class="btn-red" type="button">Color: Red</button>
+        <button id="btnBlower" class="btn-green" type="button">Blower: ON</button>
+        <button id="btnSound" class="btn-slate" type="button">Sound: Off</button>
+      </div>
+      <div class="status-pill">
+        <span id="blowerDot" class="status-dot"></span>
+        <span id="statusReadout">BLOWER ON &bull; WACKY</span>
+      </div>
+    </div>
+
+    <div class="hint-line">
+      Click anywhere to blast him with a wind gust &bull; Toggle Blower OFF to watch him deflate and flop onto the stand!
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("tubeCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const btnGust = document.getElementById("btnGust");
+      const btnWind = document.getElementById("btnWind");
+      const btnColor = document.getElementById("btnColor");
+      const btnBlower = document.getElementById("btnBlower");
+      const btnSound = document.getElementById("btnSound");
+      const statusReadout = document.getElementById("statusReadout");
+      const blowerDot = document.getElementById("blowerDot");
+
+      // Style Bible Locked 16-Color Master Palette
+      const PAL = {
+        ink: "#1B1208",
+        frame: "#4B525A",
+        frameDark: "#353B42",
+        wall: "#8A929A",
+        wallShade: "#6B737B",
+        wood: "#7A5E48",
+        woodShade: "#574131",
+        gold: "#E8B238",
+        goldShade: "#B8821B",
+        cream: "#F7F1E3",
+        white: "#EAE6DC",
+        blue: "#2E6BB0",
+        blueShade: "#1E4B7F",
+        red: "#C83E37",
+        redShade: "#8F2722",
+        green: "#3B7A52",
+        greenShade: "#265437",
+        purple: "#6E468F",
+        purpleShade: "#4B2E64"
+      };
+
+      const COLORS = [
+        { name: "Red", base: PAL.red, shade: PAL.redShade, btnClass: "btn-red" },
+        { name: "Gold", base: PAL.gold, shade: PAL.goldShade, btnClass: "btn-gold" },
+        { name: "Purple", base: PAL.purple, shade: PAL.purpleShade, btnClass: "btn-purple" },
+        { name: "Blue", base: PAL.blue, shade: PAL.blueShade, btnClass: "btn-blue" },
+        { name: "Green", base: PAL.green, shade: PAL.greenShade, btnClass: "btn-green" }
+      ];
+
+      const WIND_MODES = [
+        { name: "Wacky", speed: 1.0, amp: 1.0 },
+        { name: "Turbo", speed: 1.65, amp: 1.38 },
+        { name: "Breezy", speed: 0.65, amp: 0.72 }
+      ];
+
+      const W = 960;
+      const H = 570;
+      const BASE_X = W / 2;
+      const BASE_Y = 434;
+
+      let colorIdx = 0;
+      let windIdx = 0;
+      let blowerOn = true;
+      let inflation = 1.0; // 1 = fully inflated, 0 = deflated heap
+      let gustBoost = 0;
+      let soundOn = false;
+      let audioCtx = null;
+      let animId = null;
+      let lastTime = 0;
+      let simTime = 0;
+
+      // Cel-shaded air puff streaks rising from blower & wind gusts
+      let puffs = [];
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playWhoosh(high) {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const bufSize = Math.floor(audioCtx.sampleRate * 0.28);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufSize) * Math.PI);
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(high ? 420 : 620, now);
+        filter.frequency.exponentialRampToValueAtTime(high ? 1150 : 180, now + 0.26);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(now);
+      }
+
+      function triggerGust() {
+        if (!blowerOn) {
+          blowerOn = true;
+          btnBlower.textContent = "Blower: ON";
+          btnBlower.className = "btn-green";
+          blowerDot.className = "status-dot";
+        }
+        gustBoost = 1.0;
+        for (let i = 0; i < 9; i++) {
+          puffs.push({
+            x: BASE_X + (Math.random() - 0.5) * 90,
+            y: BASE_Y - 12 - Math.random() * 40,
+            vx: (Math.random() - 0.5) * 110,
+            vy: -220 - Math.random() * 140,
+            len: 22 + Math.random() * 24,
+            life: 0.65
+          });
+        }
+        playWhoosh(true);
+        updateStatus();
+      }
+
+      function updateStatus() {
+        const wm = WIND_MODES[windIdx];
+        statusReadout.textContent = blowerOn
+          ? "BLOWER ON \u2022 " + wm.name.toUpperCase()
+          : "BLOWER OFF \u2022 DEFLATED";
+      }
+
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function fillStrokeRR(x, y, w, h, r, fill, lw) {
+        roundRectPath(x, y, w, h, r);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (lw > 0) {
+          ctx.lineWidth = lw;
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      }
+
+      // Draw a cel-shaded tubular limb (body or arm) along a chain of points with #1B1208 ink outline,
+      // base fill, lower-right shadow stripe, and upper-left cream highlight!
+      function drawCelTube(pts, radius, baseCol, shadeCol, includeHighlight) {
+        if (pts.length < 2) return;
+
+        // 1. Thick outer #1B1208 outline pass
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineWidth = radius * 2 + 12;
+        ctx.stroke();
+
+        // 2. Main flat base fill pass
+        ctx.strokeStyle = baseCol;
+        ctx.lineWidth = radius * 2;
+        ctx.stroke();
+
+        // 3. Hard cel shadow stripe offset toward lower-right
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x + radius * 0.34, pts[0].y + radius * 0.14);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x + radius * 0.34, pts[i].y + radius * 0.14);
+        }
+        ctx.strokeStyle = shadeCol;
+        ctx.lineWidth = radius * 0.72;
+        ctx.stroke();
+
+        // 4. Crisp #F7F1E3 upper-left highlight stripe (stops cleanly below head)
+        if (includeHighlight) {
+          const hlEnd = radius > 20 ? pts.length - 1 : pts.length;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x - radius * 0.44, pts[0].y - radius * 0.1);
+          for (let i = 1; i < hlEnd; i++) {
+            ctx.lineTo(pts[i].x - radius * 0.44, pts[i].y - radius * 0.1);
+          }
+          ctx.strokeStyle = PAL.cream;
+          ctx.lineWidth = Math.max(4, radius * 0.22);
+          ctx.stroke();
+        }
+      }
+
+      function computeTubeKinematics(t) {
+        const wm = WIND_MODES[windIdx];
+        const amp = (wm.amp + gustBoost * 0.65) * inflation;
+
+        // Occasional classic tube-man "waist buckle & snap-back" wave!
+        const buckleWave = Math.sin(t * 1.15);
+        const buckleDip = buckleWave > 0.78 ? (buckleWave - 0.78) * 3.2 * inflation : 0;
+
+        // Body spine: 10 chained segments from blower base upward
+        const segCount = 10;
+        const segLen = 29 * (0.28 + 0.72 * inflation);
+        const spine = [{ x: BASE_X, y: BASE_Y }];
+
+        let curAngle = -Math.PI / 2;
+        for (let i = 1; i <= segCount; i++) {
+          const frac = i / segCount;
+          const sway =
+            Math.sin(t * 4.4 - frac * 2.8) * 0.22 * amp +
+            Math.sin(t * 7.8 - frac * 4.6) * 0.11 * amp;
+
+          // Deflate flop to the right when blower is off
+          const flopBend = (1 - inflation) * (0.22 + frac * 0.36);
+          // Waist buckle dip near middle segments
+          const buckleBend = (i >= 3 && i <= 6) ? buckleDip * 0.35 : 0;
+
+          curAngle += sway + flopBend + buckleBend;
+          // Keep collapsed body above the shelf floor
+          const prev = spine[i - 1];
+          let nx = prev.x + Math.cos(curAngle) * segLen;
+          let ny = prev.y + Math.sin(curAngle) * segLen;
+          if (ny > BASE_Y + 6) ny = BASE_Y + 6;
+          spine.push({ x: nx, y: ny, angle: curAngle });
+        }
+
+        // Shoulder anchor at segment 6
+        const sh = spine[7];
+        const shAngle = sh.angle || -Math.PI / 2;
+        const perpX = -Math.sin(shAngle);
+        const perpY = Math.cos(shAngle);
+
+        // Left & Right crazy flailing arms (7 segments each!)
+        const armSegs = 7;
+        const armLen = 22 * (0.35 + 0.65 * inflation);
+
+        const leftArm = [{ x: sh.x - perpX * 26, y: sh.y - perpY * 26 }];
+        let la = shAngle - 1.15 + Math.sin(t * 6.5) * 0.85 * amp;
+        for (let i = 1; i <= armSegs; i++) {
+          const f = i / armSegs;
+          la +=
+            Math.sin(t * 10.5 - f * 4.2) * 0.44 * amp +
+            Math.cos(t * 6.2 - f * 2.5) * 0.22 * amp +
+            (1 - inflation) * 0.28;
+          const p = leftArm[i - 1];
+          let ax = p.x + Math.cos(la) * armLen;
+          let ay = p.y + Math.sin(la) * armLen;
+          if (ay > BASE_Y + 12) ay = BASE_Y + 12;
+          leftArm.push({ x: ax, y: ay });
+        }
+
+        const rightArm = [{ x: sh.x + perpX * 26, y: sh.y + perpY * 26 }];
+        let ra = shAngle + 1.15 + Math.cos(t * 7.1) * 0.85 * amp;
+        for (let i = 1; i <= armSegs; i++) {
+          const f = i / armSegs;
+          ra +=
+            Math.cos(t * 11.2 - f * 4.5) * 0.44 * amp +
+            Math.sin(t * 5.8 - f * 2.8) * 0.22 * amp +
+            (1 - inflation) * 0.26;
+          const p = rightArm[i - 1];
+          let ax = p.x + Math.cos(ra) * armLen;
+          let ay = p.y + Math.sin(ra) * armLen;
+          if (ay > BASE_Y + 12) ay = BASE_Y + 12;
+          rightArm.push({ x: ax, y: ay });
+        }
+
+        return { spine, leftArm, rightArm };
+      }
+
+      function drawBackdropAndStand() {
+        // Trophy Room wall backdrop
+        ctx.fillStyle = "#24332A";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#1D2A22";
+        ctx.fillRect(0, 0, W, 456);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, 456, W, 4);
+
+        // Walnut Trophy Room shelf/stand
+        ctx.fillStyle = PAL.wood;
+        ctx.fillRect(0, 470, W, 100);
+        ctx.fillStyle = PAL.woodShade;
+        ctx.fillRect(0, 520, W, 50);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, 470, W, 5);
+        ctx.fillRect(0, 518, W, 4);
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(26, 477, 138, 5);
+      }
+
+      function drawBlowerBase(t) {
+        const bx = BASE_X - 66;
+        const by = BASE_Y - 4;
+        const bw = 132;
+        const bh = 62;
+
+        // Flat shadow on stand
+        ctx.beginPath();
+        ctx.ellipse(BASE_X, by + bh + 4, 78, 12, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.34)";
+        ctx.fill();
+
+        // Main chunky dark slate blower drum
+        fillStrokeRR(bx, by, bw, bh, 14, PAL.frame, 5);
+        // Cel right shadow strip
+        ctx.fillStyle = PAL.frameDark;
+        ctx.fillRect(bx + bw - 22, by + 6, 17, bh - 12);
+        roundRectPath(bx, by, bw, bh, 14);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Upper-left cream highlight pill
+        ctx.fillStyle = PAL.cream;
+        roundRectPath(bx + 12, by + 8, 44, 5, 3);
+        ctx.fill();
+
+        // Circular spinning fan intake grille on front
+        const fx = BASE_X - 18;
+        const fy = by + 32;
+        ctx.beginPath();
+        ctx.arc(fx, fy, 18, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.frameDark;
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Spinning fan blades
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.rotate(blowerOn ? t * 18 : 0.4);
+        ctx.strokeStyle = PAL.wall;
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        for (let b = 0; b < 3; b++) {
+          const ang = (b / 3) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(ang) * 12, Math.sin(ang) * 12);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Blower Power LED & Gold Plate on right side
+        ctx.beginPath();
+        ctx.arc(bx + bw - 34, by + 24, 6, 0, Math.PI * 2);
+        ctx.fillStyle = blowerOn ? "#58C26A" : PAL.red;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        fillStrokeRR(bx + bw - 54, by + 38, 38, 12, 3, PAL.gold, 2.2);
+      }
+
+      function drawTubeManFaceAndHair(head, neck, col, t) {
+        const ang = Math.atan2(head.y - neck.y, head.x - neck.x) + Math.PI / 2;
+
+        ctx.save();
+        ctx.translate(head.x, head.y);
+        ctx.rotate(ang);
+
+        // 5 Wildly Flailing Spiky Cloth Hair Ribbons on Top of Head!
+        for (let h = -2; h <= 2; h++) {
+          const hx = h * 11;
+          const flutter = Math.sin(t * 16 + h * 1.4) * (10 * inflation + gustBoost * 8);
+          ctx.beginPath();
+          ctx.moveTo(hx - 4, -22);
+          ctx.quadraticCurveTo(hx + flutter * 0.6, -44, hx + flutter, -58 - (2 - Math.abs(h)) * 6);
+          ctx.lineTo(hx + 6 + flutter * 0.7, -42);
+          ctx.lineTo(hx + 4, -22);
+          ctx.closePath();
+          ctx.fillStyle = col.base;
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineJoin = "round";
+          ctx.stroke();
+        }
+
+        // Goofy Wide-Eyed Cartoon Eyes!
+        const eyeY = -4;
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.arc(side * 12, eyeY, 9.5, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.cream;
+          ctx.fill();
+          ctx.lineWidth = 3.2;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+
+          // Bouncing pupils
+          const px = side * 12 + Math.sin(t * 5) * 2.5;
+          const py = eyeY + Math.cos(t * 6) * 1.8;
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.ink;
+          ctx.fill();
+        }
+
+        // Huge Ecstatic Open Cartoon Grin!
+        ctx.beginPath();
+        ctx.arc(0, 12, 16, 0.08 * Math.PI, 0.92 * Math.PI);
+        ctx.closePath();
+        ctx.fillStyle = PAL.ink;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Bright white top teeth strip
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(-11, 13, 22, 5);
+
+        ctx.restore();
+      }
+
+      function drawAirPuffs() {
+        for (const p of puffs) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / 0.65);
+          ctx.strokeStyle = PAL.cream;
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - p.vx * 0.06, p.y + p.len);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function update(dt) {
+        const wm = WIND_MODES[windIdx];
+        const targetInf = blowerOn ? 1.0 : 0.0;
+        inflation += (targetInf - inflation) * Math.min(1, dt * (blowerOn ? 5.5 : 3.2));
+        if (gustBoost > 0) gustBoost = Math.max(0, gustBoost - dt * 1.4);
+
+        simTime += dt * (wm.speed + gustBoost * 1.1);
+
+        // Ambient air puff lines when blower is running
+        if (blowerOn && Math.random() < dt * (7 + gustBoost * 16)) {
+          puffs.push({
+            x: BASE_X + (Math.random() - 0.5) * 76,
+            y: BASE_Y - 12,
+            vx: (Math.random() - 0.5) * 35,
+            vy: -170 - Math.random() * 90,
+            len: 14 + Math.random() * 14,
+            life: 0.55
+          });
+        }
+
+        for (let i = puffs.length - 1; i >= 0; i--) {
+          const p = puffs[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) puffs.splice(i, 1);
+        }
+      }
+
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+        lastTime = ts;
+
+        update(dt);
+        drawBackdropAndStand();
+        drawAirPuffs();
+
+        const col = COLORS[colorIdx];
+        const kin = computeTubeKinematics(simTime);
+
+        // Draw flailing arms behind/beside body, then chunky torso, then goofy face & hair!
+        drawCelTube(kin.leftArm, 15, col.base, col.shade, true);
+        drawCelTube(kin.rightArm, 15, col.base, col.shade, true);
+        drawCelTube(kin.spine, 31, col.base, col.shade, true);
+
+        const head = kin.spine[kin.spine.length - 1];
+        const neck = kin.spine[kin.spine.length - 2];
+        drawTubeManFaceAndHair(head, neck, col, simTime);
+
+        // Blower drum in front of bottom seam
+        drawBlowerBase(simTime);
+
+        animId = requestAnimationFrame(loop);
+      }
+
+      // Event Listeners
+      canvas.addEventListener("pointerdown", () => {
+        if (soundOn) initAudio();
+        triggerGust();
+      });
+
+      btnGust.addEventListener("click", () => {
+        if (soundOn) initAudio();
+        triggerGust();
+      });
+
+      btnWind.addEventListener("click", () => {
+        windIdx = (windIdx + 1) % WIND_MODES.length;
+        btnWind.textContent = "Wind: " + WIND_MODES[windIdx].name;
+        updateStatus();
+      });
+
+      btnColor.addEventListener("click", () => {
+        colorIdx = (colorIdx + 1) % COLORS.length;
+        const c = COLORS[colorIdx];
+        btnColor.textContent = "Color: " + c.name;
+        btnColor.className = c.btnClass;
+      });
+
+      btnBlower.addEventListener("click", () => {
+        blowerOn = !blowerOn;
+        btnBlower.textContent = blowerOn ? "Blower: ON" : "Blower: OFF";
+        btnBlower.className = blowerOn ? "btn-green" : "btn-slate";
+        blowerDot.className = blowerOn ? "status-dot" : "status-dot off";
+        if (soundOn) {
+          initAudio();
+          playWhoosh(blowerOn);
+        }
+        updateStatus();
+      });
+
+      btnSound.addEventListener("click", () => {
+        soundOn = !soundOn;
+        btnSound.textContent = soundOn ? "Sound: On" : "Sound: Off";
+        if (soundOn) initAudio();
+      });
+
+      window.onload = function () {
+        updateStatus();
+        if (animId) cancelAnimationFrame(animId);
+        lastTime = performance.now();
+        animId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>

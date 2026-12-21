@@ -116,6 +116,7 @@ The Gemini locker pictures are still images, so `ART_LIVE` in `GN-site/js/trophy
 | Waivers | live 1998 PC playing a Doom-style shooter (replaces the iMac) |
 | T Wood | live CRT TV, Xbox 360 and a small controller playing NCAA Football (replaces the game stack, controller and surge protector), plus the lava lamp |
 | T Wood, Shain | lava lamps (colours match the painted lamps) |
+| Shain | also a live wacky inflatable tube man with a blower (replaces the basketball) |
 | Cody | live singing largemouth bass on a wall plaque (replaces the record player); a mounted buck head hangs where the HARDY #2 jersey was |
 | Galt | chainsaw chain runs, exhaust puffs |
 | Hudson | neon hot dog glow flickers |
@@ -134,5 +135,7 @@ Each entry is `{ anim, box: [left, top, width, height], ... }` in pixels of the 
 **TV and DVD player (Potter).** `createDvdTv` in `js/trophy-live.js` (source in `docs/design-handoff/live/dvd-tv-source.html`; the DVD stack sprite is `img/trophy-case/live/dvd-stack.webp`). It cycles Joe Dirt, Rounders, Zoolander, Austin Powers and Get Rich or Die Tryin' on its own. Tap the TV or the stack for the next DVD; the full view has Next DVD, Pause/Play, Auto Cycle, Scanlines, Power and Sound, and Space pauses. The TV, player and DVD stack are painted out of `potter.webp` by `tools/remove_potter_bay.py`; re-run it on a larger render. The old DVD-logo bounce stays only in the built cabinet (`?built=1`).
 
 **Singing bass and buck mount (Cody).** The framed HARDY #2 jersey and the record player are painted out of `cody.webp` by `tools/paint_cody_bay.py`, which also places the mounted buck head (`img/trophy-case/decor/cody-buck-mount.png`) where the jersey hung. `createBassMount` in `js/trophy-live.js` (source in `docs/design-handoff/live/singing-bass-source.html`) hangs the singing bass on the wall where the record player stood. Tap the bass or the red button to start a song; the full view has Press Red Button, Tune, Tail Flap, Auto Sing and Sound. In `lockers.json` and `lockers.classic.json` the jersey entry (#9) became the buck mount and the record-player entry was removed, so the saved v2 layout (`data/layouts/cody.json`) still lines up. Re-run the tool on a larger render of the picture.
+
+**Tube man (Shain).** `createTubeMan` in `js/trophy-live.js` (source in `docs/design-handoff/live/tube-man-source.html`) stands in the bottom-left bay where the basketball was; the basketball is painted out of `shain.webp` by `tools/remove_shain_basketball.py` and removed from `lockers.json` and `lockers.classic.json`. Tap him for a wind gust; the full view has Big Gust, Wind (Wacky, Turbo, Breezy), Color, Blower on/off (off deflates him) and Sound.
 
 Adding another live widget: add a `createX` factory and an entry in `GNLive.kinds` (crop, full size, buttons, status line), then a `{ type: 'x', box: [...] }` item in `ART_LIVE`.

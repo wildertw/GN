@@ -444,11 +444,6 @@
         "z": 30
       },
       {
-        "custom": "img/trophy-case/decor/shain-basketball.png",
-        "label": "Basketball",
-        "inches": 9.5
-      },
-      {
         "custom": "img/trophy-case/decor/shain-craft-beer-bottle.png",
         "label": "Craft beer bottles",
         "stack": 3,
