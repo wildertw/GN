@@ -5197,7 +5197,7 @@
   // Drawing code: docs/design-handoff/live/tube-man-source.html, unchanged except where marked
   // (no backdrop or stand in a locker, DOM wiring replaced by the API below).
   // ===========================================================================
-  var TUBE_CROP = { x: 304, y: 72, w: 352, h: 436 };   // the tube man, his flailing arms and the blower (no wall, no stand)
+  var TUBE_CROP = { x: 204, y: 44, w: 552, h: 464 };   // the tube man, his flailing arms and the blower (no wall, no stand)
   var TUBE_FULL = { x: 0, y: 0, w: 960, h: 570 };
 
   function createTubeMan(canvas, opts) {

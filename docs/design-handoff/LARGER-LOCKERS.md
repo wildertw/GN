@@ -1,5 +1,7 @@
 # Larger locker pictures
 
+**Done:** the ten pictures are now 1560 px wide, enlarged with Real-ESRGAN (anime model) by `tools/upscale_lockers.py`. The notes below are for replacing them with even better art later.
+
 The ten locker pictures on the site are about 520 px wide (cropped from 756 px Gemini images), so they look soft on phones.
 Goal: the same ten pictures at 1500 px or wider.
 

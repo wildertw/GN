@@ -40,17 +40,10 @@
         "z": 30
       },
       {
-        "kind": "jersey",
-        "sport": "football",
-        "team": "Florida State Seminoles",
-        "player": "WINSTON",
-        "number": 5,
-        "primary": "#782F40",
-        "secondary": "#CEB888",
-        "shelf": 0,
-        "x": 65.2,
-        "w": 28,
-        "rows": 1
+        "custom": "img/trophy-case/decor/trey-jameis-bobblehead.png",
+        "label": "Jameis Winston bobblehead",
+        "story": "Florida State's #5, standing in for the framed jersey.",
+        "inches": 9
       },
       {
         "custom": "img/trophy-case/jerseys/bryant_24.webp",
@@ -317,6 +310,14 @@
         },
         "img": "img/trophy-case/decor/waivers-computer.png",
         "inches": 15
+      },
+      {
+        "custom": "img/trophy-case/decor/waivers-colombia-flag.png",
+        "label": "Colombian flag",
+        "place": "back",
+        "inches": 24,
+        "raise": 4,
+        "z": 30
       }
     ]
   },
@@ -544,8 +545,8 @@
         "inches": 8
       },
       {
-        "custom": "img/trophy-case/decor/cody-megaphone.png",
-        "label": "Cheerleader megaphone",
+        "custom": "img/trophy-case/decor/cody-pirates-megaphone.png",
+        "label": "Cheerleader megaphone & pom-poms",
         "inches": 10
       },
       {
@@ -568,12 +569,6 @@
         "label": "Miniature Toy Hammer (\"If I Had a Hammer\")",
         "story": "The lullaby he sang to put Curry to bed — and what his 2026 offense did to the rest of the league.",
         "inches": 6
-      },
-      {
-        "custom": "img/trophy-case/decor/ian-flintstone-club.png",
-        "label": "Fred Flintstone Club & Leopard Tunic",
-        "story": "Honoring his iconic Halloween costume and prehistoric 2026 defense (90th of 90 all-time).",
-        "inches": 12
       },
       {
         "custom": "img/trophy-case/decor/ian-hard-hat.png",
@@ -625,6 +620,14 @@
         "x": 65.2,
         "w": 28,
         "rows": 1
+      },
+      {
+        "custom": "img/trophy-case/decor/ian-cuba-flag.png",
+        "label": "Cuban flag",
+        "place": "back",
+        "inches": 24,
+        "raise": 4,
+        "z": 30
       }
     ]
   },
@@ -635,13 +638,6 @@
         "label": "Mullet Comb (\"Business / Party\")",
         "story": "Official emblem of the Director of Business in the Front and Director of Party in the Back.",
         "inches": 9
-      },
-      {
-        "custom": "img/trophy-case/decor/galt-harbaugh-poster.png",
-        "label": "Framed Harbaugh Brothers \"Wanted\" Poster",
-        "story": "Jim ruined his 1.01 pick (Omarion Hampton) and John benched Cam Skattebo for zero touches in Week 6.",
-        "place": "back",
-        "inches": 18
       },
       {
         "custom": "img/trophy-case/decor/galt-guitar-griddy-sneakers.png",
@@ -661,11 +657,6 @@
         "inches": 1.4
       },
       {
-        "custom": "img/trophy-case/decor/galt-lebron-14s.png",
-        "label": "Bright green LeBron 14s",
-        "inches": 13
-      },
-      {
         "custom": "img/trophy-case/decor/galt-plant.png",
         "label": "Plants",
         "stack": 2,
@@ -682,32 +673,25 @@
         "x": 65.2,
         "w": 28,
         "rows": 1
+      },
+      {
+        "custom": "img/trophy-case/decor/galt-south-carolina-flag.png",
+        "label": "South Carolina flag",
+        "place": "back",
+        "inches": 24,
+        "raise": 4,
+        "z": 30
       }
     ]
   },
   "hudson": {
     "items": [
       {
-        "custom": "img/trophy-case/decor/hudson-ouija-board.png",
-        "label": "Ouija Board (\"The Séance Award — 10 Ruled-Out Starters\")",
-        "story": "Leads the league with 10 confirmed-out starters since 2018, including back-to-back weeks in 2026.",
-        "inches": 20
-      },
-      {
         "custom": "img/trophy-case/decor/hudson-maddy-frame.png",
         "label": "Four-Time Maddy \"Hall of Shame\" Picture Frame",
         "story": "Owner of a league-record four last-place finishes (2012, 2018, 2019, 2021).",
         "place": "back",
         "inches": 10
-      },
-      {
-        "custom": "img/trophy-case/decor/hudson-flint-tropics-pennant.png",
-        "label": "Flint Tropics \"100 Wins\" Pennant",
-        "story": "Jackie Moon-level celebration after crushing Cody 150.9–95.3 in 2026 Week 10 for career win #100.",
-        "place": "back",
-        "inches": 30,
-        "raise": 4,
-        "z": 30
       },
       {
         "custom": "img/trophy-case/decor/hudson-curious-george.png",
@@ -770,6 +754,14 @@
         },
         "img": "img/trophy-case/decor/hudson-neon-sign.png",
         "inches": 20
+      },
+      {
+        "custom": "img/trophy-case/decor/hudson-north-carolina-flag.png",
+        "label": "North Carolina flag",
+        "place": "back",
+        "inches": 24,
+        "raise": 4,
+        "z": 30
       }
     ]
   }
