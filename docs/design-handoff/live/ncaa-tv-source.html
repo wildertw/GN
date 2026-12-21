@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRT TV — NCAA Football 2012 &amp; Xbox 360 (Trophy Room Style)</title>
+  <style>
+    :root {
+      --ink: #1B1208;
+      --frame: #4B525A;
+      --wall: #8A929A;
+      --wall-shade: #6B737B;
+      --wood: #7A5E48;
+      --wood-shade: #574131;
+      --gold: #E8B238;
+      --gold-shade: #B8821B;
+      --cream: #F7F1E3;
+      --white: #EAE6DC;
+      --blue: #2E6BB0;
+      --red: #C83E37;
+      --green: #3B7A52;
+      --purple: #6E468F;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: #1A261E;
+      color: var(--cream);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .canvas-shell {
+      width: 100%;
+      aspect-ratio: 960 / 590;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 4px solid var(--ink);
+      background: #233028;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .toolbar {
+      width: 100%;
+      background: var(--wood);
+      border: 4px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: inset 0 -5px 0 var(--wood-shade);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 3px solid var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      box-shadow: inset 0 -3px 0 rgba(27, 18, 8, 0.28);
+    }
+
+    button:active {
+      transform: translateY(2px);
+    }
+
+    .btn-purple {
+      background: var(--purple);
+      color: var(--cream);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: var(--cream);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: var(--cream);
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: var(--cream);
+    }
+
+    .btn-slate {
+      background: var(--frame);
+      color: var(--cream);
+    }
+
+    .status-pill {
+      background: #2B2E33;
+      color: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #58C26A;
+      border: 2px solid var(--ink);
+      display: inline-block;
+    }
+
+    .status-dot.off {
+      background: var(--red);
+    }
+
+    .hint-line {
+      font-size: 12px;
+      color: #B9C4BC;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      button {
+        font-size: 12px;
+        padding: 6px 9px;
+      }
+      .status-pill {
+        font-size: 11.5px;
+        padding: 4px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <div class="canvas-shell">
+      <canvas id="tvCanvas" width="960" height="590" aria-label="CRT TV playing NCAA Football 2012 with an Xbox 360 and one controller"></canvas>
+    </div>
+
+    <div class="toolbar">
+      <div class="btn-group">
+        <button id="btnAction" class="btn-purple" type="button">Snap / Pass!</button>
+        <button id="btnPlayType" class="btn-gold" type="button">Play: Deep Pass</button>
+        <button id="btnAuto" class="btn-blue" type="button">Auto Play: ON</button>
+        <button id="btnScanlines" class="btn-slate" type="button">Scanlines: ON</button>
+        <button id="btnPower" class="btn-green" type="button">Power: ON</button>
+        <button id="btnSound" class="btn-slate" type="button">Sound: Off</button>
+      </div>
+      <div class="status-pill">
+        <span id="powerDot" class="status-dot"></span>
+        <span id="scoreReadout">ECU 21 &ndash; 17 &bull; Q4</span>
+      </div>
+    </div>
+
+    <div class="hint-line">
+      Click the TV screen or press Spacebar to snap the ball &amp; launch a pass &bull; Watch the Xbox 360 controller react live.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("tvCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const btnAction = document.getElementById("btnAction");
+      const btnPlayType = document.getElementById("btnPlayType");
+      const btnAuto = document.getElementById("btnAuto");
+      const btnScanlines = document.getElementById("btnScanlines");
+      const btnPower = document.getElementById("btnPower");
+      const btnSound = document.getElementById("btnSound");
+      const scoreReadout = document.getElementById("scoreReadout");
+      const powerDot = document.getElementById("powerDot");
+
+      // Style Bible Locked 16-Color Master Palette
+      const PAL = {
+        ink: "#1B1208",
+        frame: "#4B525A",
+        frameDark: "#353B42",
+        wall: "#8A929A",
+        wallShade: "#6B737B",
+        wood: "#7A5E48",
+        woodShade: "#574131",
+        trophyWood: "#A86434",
+        trophyWoodShade: "#78431F",
+        gold: "#E8B238",
+        goldShade: "#B8821B",
+        cream: "#F7F1E3",
+        white: "#EAE6DC",
+        whiteShade: "#C7C2B6",
+        blue: "#2E6BB0",
+        blueShade: "#1E4B7F",
+        red: "#C83E37",
+        redShade: "#8F2722",
+        green: "#3B7A52",
+        greenDark: "#2E6341",
+        greenBright: "#58C26A",
+        purple: "#6E468F",
+        purpleShade: "#4B2E64",
+        crtOff: "#1D1B1A"
+      };
+
+      const W = 960;
+      const H = 590;
+
+      // CRT TV Inner Screen Viewport
+      const SCR = {
+        x: 158,
+        y: 78,
+        w: 448,
+        h: 292,
+        r: 20
+      };
+
+      // App & Game State
+      let autoPlay = true;
+      let playType = "pass"; // "pass" | "run"
+      let scanlines = true;
+      let powerOn = true;
+      let powerAnim = 1.0;
+      let soundOn = false;
+      let audioCtx = null;
+      let animId = null;
+      let lastTime = 0;
+
+      // NCAA 2012 Match State
+      const game = {
+        ecuScore: 21,
+        oppScore: 17,
+        clockSec: 112, // 1:52 in Q4
+        down: 1,
+        toGo: 10,
+        phase: "presnap", // "presnap" | "dropback" | "air" | "rac" | "td"
+        phaseTimer: 0,
+        fieldScroll: 0,
+        ball: { x: 0.5, y: 0.72, z: 0, sx: 0.5, sy: 0.72, tx: 0.5, ty: 0.35, t: 0 },
+        qb: { x: 0.5, y: 0.74 },
+        rb: { x: 0.41, y: 0.78 },
+        wrLeft: { x: 0.2, y: 0.65 },
+        wrRight: { x: 0.8, y: 0.65 },
+        te: { x: 0.66, y: 0.66 },
+        defenders: [
+          { x: 0.22, y: 0.52 },
+          { x: 0.78, y: 0.52 },
+          { x: 0.5, y: 0.44 },
+          { x: 0.38, y: 0.57 },
+          { x: 0.62, y: 0.57 }
+        ],
+        targetWr: "right", // "right" | "left"
+        confetti: []
+      };
+
+      // Controller button/stick animation state
+      const padAnim = {
+        stickX: 0,
+        stickY: 0,
+        btnA: 0,
+        btnB: 0,
+        btnX: 0,
+        btnY: 0
+      };
+
+      function resetPlay() {
+        game.phase = "presnap";
+        game.phaseTimer = 0;
+        game.fieldScroll = 0;
+        game.qb = { x: 0.5, y: 0.74 };
+        game.rb = { x: 0.41, y: 0.79 };
+        game.wrLeft = { x: 0.18, y: 0.65 };
+        game.wrRight = { x: 0.82, y: 0.65 };
+        game.te = { x: 0.66, y: 0.66 };
+        game.defenders = [
+          { x: 0.21, y: 0.52 },
+          { x: 0.79, y: 0.52 },
+          { x: 0.5, y: 0.42 },
+          { x: 0.39, y: 0.57 },
+          { x: 0.61, y: 0.57 }
+        ];
+        game.ball = { x: 0.5, y: 0.72, z: 0, sx: 0.5, sy: 0.72, tx: 0.5, ty: 0.35, t: 0 };
+        game.targetWr = Math.random() > 0.5 ? "right" : "left";
+        game.confetti = [];
+      }
+
+      // Web Audio API Retro Sports SFX
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playSound(kind) {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        if (kind === "snap") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(90, now + 0.08);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (kind === "throw") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (kind === "td") {
+          // Brass-like 3-note stadium horn fanfare
+          const notes = [392, 493.88, 587.33];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            gain.gain.setValueAtTime(0.09, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.28);
+          });
+        } else if (kind === "power") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(powerOn ? 180 : 520, now);
+          osc.frequency.exponentialRampToValueAtTime(powerOn ? 520 : 120, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        }
+      }
+
+      function updateScoreReadout() {
+        scoreReadout.textContent = "ECU " + game.ecuScore + " \u2013 " + game.oppScore + " \u2022 Q4";
+      }
+
+      function triggerAction() {
+        if (!powerOn) return;
+        if (game.phase === "presnap") {
+          game.phase = "dropback";
+          game.phaseTimer = 0;
+          padAnim.btnA = 0.28;
+          playSound("snap");
+        } else if (game.phase === "dropback" && playType === "pass") {
+          launchPass();
+        } else if (game.phase === "td") {
+          resetPlay();
+          padAnim.btnA = 0.25;
+        }
+      }
+
+      function launchPass() {
+        game.phase = "air";
+        game.phaseTimer = 0;
+        const wr = game.targetWr === "right" ? game.wrRight : game.wrLeft;
+        game.ball.sx = game.qb.x;
+        game.ball.sy = game.qb.y;
+        game.ball.tx = game.targetWr === "right" ? 0.68 : 0.32;
+        game.ball.ty = Math.max(0.27, wr.y - 0.14);
+        game.ball.t = 0;
+        if (game.targetWr === "right") padAnim.btnB = 0.35;
+        else padAnim.btnX = 0.35;
+        playSound("throw");
+      }
+
+      function triggerTouchdown() {
+        game.phase = "td";
+        game.phaseTimer = 0;
+        game.ecuScore += 7;
+        padAnim.btnY = 0.45;
+        updateScoreReadout();
+        playSound("td");
+        game.confetti = [];
+        const cols = [PAL.purple, PAL.gold, PAL.cream, PAL.blue, PAL.red];
+        for (let i = 0; i < 28; i++) {
+          game.confetti.push({
+            x: SCR.x + 24 + Math.random() * (SCR.w - 48),
+            y: SCR.y + 30 + Math.random() * 60,
+            vx: (Math.random() - 0.5) * 60,
+            vy: 35 + Math.random() * 65,
+            size: 5 + Math.random() * 4,
+            col: cols[i % cols.length]
+          });
+        }
+      }
+
+      // Drawing Helpers — Strict Style Bible Flat Cel Shading + #1B1208 Ink
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function fillStrokeRR(x, y, w, h, r, fill, lw) {
+        roundRectPath(x, y, w, h, r);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (lw > 0) {
+          ctx.lineWidth = lw;
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      }
+
+      // Field coordinate helper (perspective trapezoid projection inside CRT)
+      function fieldToScreen(nx, ny) {
+        const topY = SCR.y + 62;
+        const botY = SCR.y + SCR.h - 32;
+        const sy = topY + ny * (botY - topY);
+        // Perspective narrowing toward top of field
+        const persp = 0.64 + ny * 0.36;
+        const cx = SCR.x + SCR.w / 2;
+        const sx = cx + (nx - 0.5) * (SCR.w * 0.96) * persp;
+        const scale = 0.65 + ny * 0.45;
+        return { x: sx, y: sy, scale };
+      }
+
+      function drawPlayerSprite(nx, ny, team, hasBall, time, isRunning) {
+        const pt = fieldToScreen(nx, ny);
+        const s = pt.scale;
+        const stride = isRunning ? Math.sin(time * 16 + nx * 10) * 3.5 * s : 0;
+
+        const jersey = team === "ecu" ? PAL.purple : PAL.red;
+        const helmet = team === "ecu" ? PAL.gold : PAL.white;
+
+        // Ground shadow oval (flat cel dark green)
+        ctx.beginPath();
+        ctx.ellipse(pt.x, pt.y + 7 * s, 9 * s, 4 * s, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#20492E";
+        ctx.fill();
+
+        // Active player ring (NCAA 12 style circle under user/ball-carrier)
+        if (hasBall) {
+          ctx.beginPath();
+          ctx.ellipse(pt.x, pt.y + 7 * s, 14 * s, 6 * s, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = PAL.gold;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // Legs
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineWidth = 3 * s;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(pt.x - 3 * s, pt.y + 1 * s);
+        ctx.lineTo(pt.x - 4 * s, pt.y + 7 * s + stride);
+        ctx.moveTo(pt.x + 3 * s, pt.y + 1 * s);
+        ctx.lineTo(pt.x + 4 * s, pt.y + 7 * s - stride);
+        ctx.stroke();
+
+        // Chunky shoulder pads / jersey
+        fillStrokeRR(pt.x - 8 * s, pt.y - 10 * s, 16 * s, 13 * s, 4 * s, jersey, 2.2);
+
+        // Helmet
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y - 14 * s, 6.2 * s, 0, Math.PI * 2);
+        ctx.fillStyle = helmet;
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Helmet highlight dot
+        ctx.beginPath();
+        ctx.arc(pt.x - 2 * s, pt.y - 16 * s, 1.8 * s, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+
+        // Tucked football if carrying
+        if (hasBall && game.phase !== "air") {
+          ctx.beginPath();
+          ctx.ellipse(pt.x + 7 * s, pt.y - 4 * s, 4.2 * s, 2.6 * s, 0.3, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.trophyWood;
+          ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+        }
+      }
+
+      // Draw NCAA Football 2012 Animated Broadcast inside CRT Screen
+      function drawNcaaScreen(time) {
+        ctx.save();
+        roundRectPath(SCR.x, SCR.y, SCR.w, SCR.h, SCR.r);
+        ctx.clip();
+
+        ctx.fillStyle = PAL.crtOff;
+        ctx.fillRect(SCR.x, SCR.y, SCR.w, SCR.h);
+
+        if (powerAnim <= 0.02) {
+          // Subtle glass glare on powered-off CRT
+          ctx.fillStyle = "rgba(247, 241, 227, 0.12)";
+          ctx.beginPath();
+          ctx.moveTo(SCR.x + 32, SCR.y + 18);
+          ctx.lineTo(SCR.x + 96, SCR.y + 18);
+          ctx.lineTo(SCR.x + 48, SCR.y + 128);
+          ctx.lineTo(SCR.x + 16, SCR.y + 128);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+          return;
+        }
+
+        if (powerAnim < 0.99) {
+          const midY = SCR.y + SCR.h / 2;
+          const halfH = Math.max(2, (SCR.h / 2) * powerAnim);
+          ctx.fillStyle = PAL.cream;
+          ctx.fillRect(SCR.x, midY - halfH, SCR.w, halfH * 2);
+          ctx.restore();
+          return;
+        }
+
+        // 1. Stadium Night Sky & Crowded Upper Stands
+        ctx.fillStyle = "#1E2B3A";
+        ctx.fillRect(SCR.x, SCR.y, SCR.w, 64);
+
+        // Stadium bowl tiers
+        ctx.fillStyle = PAL.frame;
+        ctx.fillRect(SCR.x, SCR.y + 24, SCR.w, 40);
+        // Cheering crowd dots (purple, gold, cream, red)
+        const crowdCols = [PAL.purple, PAL.gold, PAL.cream, PAL.blue, PAL.red];
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 34; c++) {
+            const hop = Math.sin(time * 9 + c * 1.7 + r) > 0.65 ? -2 : 0;
+            ctx.fillStyle = crowdCols[(c + r * 3) % crowdCols.length];
+            ctx.fillRect(SCR.x + 10 + c * 13, SCR.y + 30 + r * 10 + hop, 7, 5);
+          }
+        }
+        // Stadium wall border
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(SCR.x, SCR.y + 60, SCR.w, 3);
+
+        // Goalpost centered at back of end zone
+        const gpx = SCR.x + SCR.w / 2;
+        ctx.strokeStyle = PAL.gold;
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(gpx, SCR.y + 62);
+        ctx.lineTo(gpx, SCR.y + 44);
+        ctx.moveTo(gpx - 22, SCR.y + 44);
+        ctx.lineTo(gpx + 22, SCR.y + 44);
+        ctx.moveTo(gpx - 22, SCR.y + 44);
+        ctx.lineTo(gpx - 22, SCR.y + 18);
+        ctx.moveTo(gpx + 22, SCR.y + 44);
+        ctx.lineTo(gpx + 22, SCR.y + 18);
+        ctx.stroke();
+
+        // 2. Lush Alternating Turf Stripes & Purple End Zone
+        const fieldTop = SCR.y + 62;
+        const fieldH = SCR.h - 62 - 32;
+        const scrollPx = (game.fieldScroll * 180) % 48;
+
+        for (let i = -1; i < 8; i++) {
+          const sy = fieldTop + i * 32 + scrollPx;
+          ctx.fillStyle = i % 2 === 0 ? PAL.green : PAL.greenDark;
+          ctx.fillRect(SCR.x, sy, SCR.w, 32);
+          // Crisp white yard line
+          ctx.fillStyle = PAL.cream;
+          ctx.fillRect(SCR.x + 28, sy, SCR.w - 56, 2);
+        }
+
+        // Purple End Zone at top of field (slides down smoothly during RAC/TD!)
+        const ezHeight = Math.min(92, 34 + game.fieldScroll * 110);
+        ctx.fillStyle = PAL.purple;
+        ctx.fillRect(SCR.x, fieldTop, SCR.w, ezHeight);
+        // End zone gold diagonal accent stripes & goal line
+        ctx.fillStyle = PAL.gold;
+        ctx.font = "900 18px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("PIRATES", SCR.x + SCR.w / 2, fieldTop + ezHeight * 0.65);
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(SCR.x, fieldTop + ezHeight, SCR.w, 4);
+
+        // White sidelines with perspective slant
+        ctx.fillStyle = PAL.cream;
+        ctx.beginPath();
+        ctx.moveTo(SCR.x, fieldTop);
+        ctx.lineTo(SCR.x + 44, fieldTop);
+        ctx.lineTo(SCR.x + 8, SCR.y + SCR.h - 32);
+        ctx.lineTo(SCR.x, SCR.y + SCR.h - 32);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(SCR.x + SCR.w, fieldTop);
+        ctx.lineTo(SCR.x + SCR.w - 44, fieldTop);
+        ctx.lineTo(SCR.x + SCR.w - 8, SCR.y + SCR.h - 32);
+        ctx.lineTo(SCR.x + SCR.w, SCR.y + SCR.h - 32);
+        ctx.closePath();
+        ctx.fill();
+
+        // Line of scrimmage (blue) & First-down line (gold)
+        const losPt = fieldToScreen(0.5, 0.65);
+        const fdPt = fieldToScreen(0.5, 0.42);
+        ctx.fillStyle = PAL.blue;
+        ctx.fillRect(SCR.x + 22, losPt.y, SCR.w - 44, 3);
+        ctx.fillStyle = PAL.gold;
+        ctx.fillRect(SCR.x + 32, fdPt.y, SCR.w - 64, 3);
+
+        // 3. Pre-Snap NCAA 12 Route Art Overlay (arrows + receiver button icons!)
+        if (game.phase === "presnap") {
+          drawRouteArrow(game.wrRight.x, game.wrRight.y, 0.72, 0.25, PAL.red, "B");
+          drawRouteArrow(game.wrLeft.x, game.wrLeft.y, 0.3, 0.28, PAL.blue, "X");
+          if (playType === "run") {
+            drawRouteArrow(game.rb.x, game.rb.y, 0.72, 0.48, PAL.gold, "A");
+          } else {
+            drawRouteArrow(game.te.x, game.te.y, 0.56, 0.44, PAL.gold, "Y");
+          }
+        }
+
+        // 4. Offensive Linemen (5 chunky purple linemen at LOS)
+        const lineRunning = game.phase !== "presnap";
+        for (let ol = -2; ol <= 2; ol++) {
+          const lx = 0.5 + ol * 0.065;
+          const ly = 0.65 + (lineRunning ? -0.02 : 0);
+          drawPlayerSprite(lx, ly, "ecu", false, time, lineRunning);
+        }
+
+        // Defenders
+        for (const d of game.defenders) {
+          drawPlayerSprite(d.x, d.y, "opp", false, time, lineRunning);
+        }
+
+        // Skill Players
+        const qbHasBall = game.phase === "presnap" || (game.phase === "dropback" && playType === "pass");
+        const rbHasBall = playType === "run" && (game.phase === "dropback" || game.phase === "rac" || game.phase === "td");
+        const wrRightHas = playType === "pass" && game.targetWr === "right" && (game.phase === "rac" || game.phase === "td");
+        const wrLeftHas = playType === "pass" && game.targetWr === "left" && (game.phase === "rac" || game.phase === "td");
+
+        drawPlayerSprite(game.wrLeft.x, game.wrLeft.y, "ecu", wrLeftHas, time, lineRunning);
+        drawPlayerSprite(game.wrRight.x, game.wrRight.y, "ecu", wrRightHas, time, lineRunning);
+        drawPlayerSprite(game.te.x, game.te.y, "ecu", false, time, lineRunning);
+        drawPlayerSprite(game.rb.x, game.rb.y, "ecu", rbHasBall, time, lineRunning);
+        drawPlayerSprite(game.qb.x, game.qb.y, "ecu", qbHasBall, time, lineRunning);
+
+        // 5. Spiraling Football in Flight
+        if (game.phase === "air") {
+          const bpt = fieldToScreen(game.ball.x, game.ball.y);
+          // Turf shadow
+          ctx.beginPath();
+          ctx.ellipse(bpt.x, bpt.y + 6, 7, 3, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(27, 18, 8, 0.35)";
+          ctx.fill();
+          // Football elevated by arc z
+          const by = bpt.y - game.ball.z * 58;
+          ctx.save();
+          ctx.translate(bpt.x, by);
+          ctx.rotate(-0.4 + game.ball.t * 0.8);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 8, 4.8, 0, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.trophyWood;
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+          // White laces
+          ctx.fillStyle = PAL.cream;
+          ctx.fillRect(-3, -1.2, 6, 2.2);
+          ctx.restore();
+        }
+
+        // 6. TOUCHDOWN! Celebration Banner & Confetti
+        if (game.phase === "td") {
+          for (const cf of game.confetti) {
+            ctx.fillStyle = cf.col;
+            ctx.fillRect(cf.x, cf.y, cf.size, cf.size);
+            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = PAL.ink;
+            ctx.strokeRect(cf.x, cf.y, cf.size, cf.size);
+          }
+          fillStrokeRR(SCR.x + 68, SCR.y + 114, SCR.w - 136, 56, 10, PAL.purple, 4);
+          ctx.fillStyle = PAL.gold;
+          ctx.font = "900 28px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("TOUCHDOWN!", SCR.x + SCR.w / 2, SCR.y + 151);
+        }
+
+        // 7. Classic NCAA Football 12 Bottom Broadcast Scorebug
+        const sbY = SCR.y + SCR.h - 32;
+        ctx.fillStyle = "#23282E";
+        ctx.fillRect(SCR.x, sbY, SCR.w, 32);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(SCR.x, sbY, SCR.w, 3);
+
+        // NCAA 12 Badge
+        fillStrokeRR(SCR.x + 8, sbY + 5, 62, 22, 4, PAL.blue, 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.font = "900 10px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("NCAA 12", SCR.x + 39, sbY + 19);
+
+        // ECU Score Box
+        fillStrokeRR(SCR.x + 78, sbY + 5, 92, 22, 4, PAL.purple, 2);
+        ctx.fillStyle = PAL.gold;
+        ctx.font = "900 12px Inter, sans-serif";
+        ctx.fillText("ECU  " + game.ecuScore, SCR.x + 124, sbY + 20);
+
+        // OPP Score Box
+        fillStrokeRR(SCR.x + 176, sbY + 5, 92, 22, 4, PAL.red, 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fillText("OPP  " + game.oppScore, SCR.x + 222, sbY + 20);
+
+        // Clock & Down/Distance
+        const mins = Math.floor(game.clockSec / 60);
+        const secs = String(Math.floor(game.clockSec % 60)).padStart(2, "0");
+        ctx.fillStyle = PAL.cream;
+        ctx.font = "800 11.5px Inter, sans-serif";
+        ctx.fillText("4TH  " + mins + ":" + secs, SCR.x + 318, sbY + 20);
+
+        fillStrokeRR(SCR.x + 368, sbY + 5, 72, 22, 4, PAL.gold, 2);
+        ctx.fillStyle = PAL.ink;
+        ctx.font = "900 10.5px Inter, sans-serif";
+        ctx.fillText("1ST & 10", SCR.x + 404, sbY + 20);
+
+        // Optional CRT Scanlines
+        if (scanlines) {
+          ctx.fillStyle = "rgba(27, 18, 8, 0.14)";
+          for (let sy = SCR.y; sy < SCR.y + SCR.h; sy += 4) {
+            ctx.fillRect(SCR.x, sy, SCR.w, 1.4);
+          }
+        }
+
+        // Crisp upper-left CRT glass reflection pill
+        ctx.fillStyle = "rgba(247, 241, 227, 0.11)";
+        ctx.beginPath();
+        ctx.moveTo(SCR.x + 20, SCR.y + 10);
+        ctx.lineTo(SCR.x + 70, SCR.y + 10);
+        ctx.lineTo(SCR.x + 28, SCR.y + 98);
+        ctx.lineTo(SCR.x + 10, SCR.y + 98);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawRouteArrow(x1, y1, x2, y2, color, btnLabel) {
+        const p1 = fieldToScreen(x1, y1);
+        const p2 = fieldToScreen(x2, y2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y - 6);
+        ctx.quadraticCurveTo(p1.x, (p1.y + p2.y) / 2, p2.x, p2.y);
+        ctx.stroke();
+
+        // Arrowhead circle with Xbox button letter
+        ctx.beginPath();
+        ctx.arc(p2.x, p2.y, 9, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+        ctx.fillStyle = color === PAL.gold ? PAL.ink : PAL.cream;
+        ctx.font = "900 10px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(btnLabel, p2.x, p2.y + 3.5);
+      }
+
+      // Draw CRT TV, Xbox 360 Console & One Wireless Controller
+      function drawLivingRoomSetup(time) {
+        // 1. Trophy Room Wall Backdrop (flat cel bands)
+        ctx.fillStyle = "#24332A";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#1D2A22";
+        ctx.fillRect(0, 0, W, 412);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, 412, W, 4);
+
+        // 2. Walnut Wooden Entertainment Stand (Style Bible Shelf Wood)
+        ctx.fillStyle = PAL.wood;
+        ctx.fillRect(0, 434, W, 156);
+        ctx.fillStyle = PAL.woodShade;
+        ctx.fillRect(0, 496, W, 94);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, 434, W, 5);
+        ctx.fillRect(0, 494, W, 4);
+        // Upper-left specular highlight on stand
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(24, 441, 138, 5);
+
+        // 3. Chunky Retro CRT TV (left-center)
+        const tvX = 88;
+        const tvY = 38;
+        const tvW = 588;
+        const tvH = 408;
+
+        // TV Base Stand
+        fillStrokeRR(tvX + 64, tvY + tvH - 12, tvW - 128, 22, 6, PAL.frameDark, 4.5);
+
+        // Main CRT TV Housing (dark slate #4B525A with cel lower-right shade)
+        fillStrokeRR(tvX, tvY, tvW, tvH, 24, PAL.frame, 5.5);
+        ctx.save();
+        roundRectPath(tvX + 3, tvY + 3, tvW - 6, tvH - 6, 21);
+        ctx.clip();
+        ctx.fillStyle = PAL.frameDark;
+        ctx.fillRect(tvX + tvW - 28, tvY, 28, tvH);
+        ctx.fillRect(tvX, tvY + tvH - 28, tvW, 28);
+        ctx.restore();
+        roundRectPath(tvX, tvY, tvW, tvH, 24);
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Crisp upper-left cream highlight pill on CRT TV top
+        ctx.fillStyle = PAL.cream;
+        roundRectPath(tvX + 24, tvY + 10, 156, 6, 3);
+        ctx.fill();
+
+        // Left & Right Built-in TV Speaker Grilles
+        drawTvSpeakerGrille(tvX + 18, tvY + 96, 36, 226);
+        drawTvSpeakerGrille(tvX + tvW - 54, tvY + 96, 36, 226);
+
+        // Inner Recessed Curved CRT Screen Bezel
+        fillStrokeRR(SCR.x - 12, SCR.y - 12, SCR.w + 24, SCR.h + 24, 24, PAL.frameDark, 4);
+        fillStrokeRR(SCR.x - 4, SCR.y - 4, SCR.w + 8, SCR.h + 8, 21, PAL.ink, 3);
+
+        // Front TV Chin: Brand Plate, AV RCA Inputs (Yellow/White/Red), Buttons & Power LED
+        fillStrokeRR(tvX + tvW / 2 - 42, tvY + tvH - 42, 84, 18, 4, PAL.wall, 2.8);
+        ctx.fillStyle = PAL.ink;
+        ctx.font = "900 10px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("TRINITRON", tvX + tvW / 2, tvY + tvH - 29);
+
+        // Front RCA AV Jacks (Yellow Video, White Audio L, Red Audio R)
+        const rcaY = tvY + tvH - 33;
+        drawRcaJack(tvX + 92, rcaY, PAL.gold);
+        drawRcaJack(tvX + 114, rcaY, PAL.white);
+        drawRcaJack(tvX + 136, rcaY, PAL.red);
+
+        // Channel/Vol buttons + Power LED on right chin
+        for (let b = 0; b < 3; b++) {
+          fillStrokeRR(tvX + tvW - 168 + b * 24, tvY + tvH - 39, 16, 11, 3, PAL.wallShade, 2.2);
+        }
+        ctx.beginPath();
+        ctx.arc(tvX + tvW - 82, tvY + tvH - 33, 6, 0, Math.PI * 2);
+        ctx.fillStyle = powerOn ? PAL.greenBright : PAL.red;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // 4. Render Live NCAA Football 2012 Gameplay inside CRT!
+        drawNcaaScreen(time);
+
+        // 5. Standing White Xbox 360 Console (right of CRT TV)
+        drawXbox360(728, 126, time);
+
+        // 6. One Wireless Xbox 360 Controller (front center-right on walnut stand)
+        drawXbox360Controller(488, 466);
+      }
+
+      function drawTvSpeakerGrille(x, y, w, h) {
+        fillStrokeRR(x, y, w, h, 8, PAL.frameDark, 3);
+        ctx.fillStyle = PAL.ink;
+        for (let sy = y + 12; sy < y + h - 8; sy += 10) {
+          ctx.fillRect(x + 6, sy, w - 12, 3.2);
+        }
+      }
+
+      function drawRcaJack(cx, cy, color) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.ink;
+        ctx.fill();
+      }
+
+      function drawXbox360(x, y, time) {
+        const w = 132;
+        const h = 324;
+
+        // Top Hard Drive Cap (classic silver/gray beveled Xbox 360 HDD attachment)
+        fillStrokeRR(x + 12, y - 16, w - 24, 24, 8, PAL.wall, 4.5);
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(x + 22, y - 11, 40, 4);
+
+        // Iconic Concave-Waist White Xbox 360 Body
+        ctx.beginPath();
+        ctx.moveTo(x + 8, y);
+        ctx.lineTo(x + w - 8, y);
+        ctx.quadraticCurveTo(x + w - 18, y + h / 2, x + w - 6, y + h);
+        ctx.lineTo(x + 6, y + h);
+        ctx.quadraticCurveTo(x + 18, y + h / 2, x + 8, y);
+        ctx.closePath();
+        ctx.fillStyle = PAL.white;
+        ctx.fill();
+
+        // Lower-right cel shadow strip clipped to body
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = PAL.whiteShade;
+        ctx.fillRect(x + w - 30, y, 30, h);
+        ctx.fillRect(x, y + h - 18, w, 18);
+        ctx.restore();
+
+        // Re-stroke bold #1B1208 outline
+        ctx.beginPath();
+        ctx.moveTo(x + 8, y);
+        ctx.lineTo(x + w - 8, y);
+        ctx.quadraticCurveTo(x + w - 18, y + h / 2, x + w - 6, y + h);
+        ctx.lineTo(x + 6, y + h);
+        ctx.quadraticCurveTo(x + 18, y + h / 2, x + 8, y);
+        ctx.closePath();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Crisp upper-left specular highlight
+        ctx.fillStyle = PAL.cream;
+        roundRectPath(x + 16, y + 10, 10, 86, 5);
+        ctx.fill();
+
+        // Silver/Chrome Disc Drive Bezel (vertical slot on left side of faceplate)
+        fillStrokeRR(x + 24, y + 26, 26, 136, 6, PAL.wall, 3.2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(x + 28, y + 32, 6, 52);
+        // Eject button
+        fillStrokeRR(x + 54, y + 138, 12, 22, 3, PAL.wallShade, 2.2);
+
+        // Two horizontal Memory Unit slots
+        fillStrokeRR(x + 24, y + 178, 36, 11, 3, PAL.whiteShade, 2.5);
+        fillStrokeRR(x + 68, y + 178, 36, 11, 3, PAL.whiteShade, 2.5);
+
+        // Iconic Xbox 360 Ring of Light Power Button!
+        const rcx = x + w / 2 + 2;
+        const rcy = y + 244;
+        // Outer recessed silver ring
+        ctx.beginPath();
+        ctx.arc(rcx, rcy, 26, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.wall;
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Ring of Light 4 Quadrants (Player 1 top-left quadrant glowing bright green!)
+        const pulse = powerOn ? (0.85 + Math.sin(time * 4) * 0.15) : 0;
+        ctx.beginPath();
+        ctx.arc(rcx, rcy, 19, Math.PI, Math.PI * 1.5);
+        ctx.lineWidth = 6.5;
+        ctx.strokeStyle = powerOn ? PAL.greenBright : PAL.frameDark;
+        ctx.stroke();
+
+        // Subtle dim ring for other 3 quadrants
+        ctx.beginPath();
+        ctx.arc(rcx, rcy, 19, -Math.PI * 0.5, Math.PI);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = PAL.frame;
+        ctx.stroke();
+
+        // Center silver power button
+        ctx.beginPath();
+        ctx.arc(rcx, rcy, 12, 0, Math.PI * 2);
+        ctx.fillStyle = pulse > 0 ? PAL.cream : PAL.whiteShade;
+        ctx.fill();
+        ctx.lineWidth = 2.8;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Power icon inside center button
+        ctx.strokeStyle = powerOn ? PAL.green : PAL.frame;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(rcx, rcy, 5.5, -Math.PI * 0.25, Math.PI * 1.25);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(rcx, rcy - 7);
+        ctx.lineTo(rcx, rcy - 1);
+        ctx.stroke();
+
+        // Bottom IR receiver & USB flap
+        fillStrokeRR(x + 28, y + 292, 74, 14, 4, PAL.whiteShade, 2.5);
+      }
+
+      function drawXbox360Controller(cx, cy) {
+        // Ergonomic One Xbox 360 Wireless Controller
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Subtle desk shadow under controller
+        ctx.beginPath();
+        ctx.ellipse(0, 72, 92, 16, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.3)";
+        ctx.fill();
+
+        // Left & Right Shoulder Bumpers (LB / RB)
+        fillStrokeRR(-78, -8, 44, 18, 7, PAL.wall, 3.8);
+        fillStrokeRR(34, -8, 44, 18, 7, PAL.wall, 3.8);
+
+        // Main Sculpted White Controller Shell
+        ctx.beginPath();
+        ctx.moveTo(-66, 0);
+        ctx.quadraticCurveTo(0, -10, 66, 0);
+        ctx.quadraticCurveTo(96, 6, 102, 56);
+        ctx.quadraticCurveTo(106, 98, 76, 102);
+        ctx.quadraticCurveTo(56, 104, 42, 68);
+        ctx.quadraticCurveTo(0, 58, -42, 68);
+        ctx.quadraticCurveTo(-56, 104, -76, 102);
+        ctx.quadraticCurveTo(-106, 98, -102, 56);
+        ctx.quadraticCurveTo(-96, 6, -66, 0);
+        ctx.closePath();
+        ctx.fillStyle = PAL.white;
+        ctx.fill();
+
+        // Cel lower-right shadow clipped to controller shell
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = PAL.whiteShade;
+        ctx.fillRect(-110, 52, 220, 60);
+        ctx.fillRect(58, -10, 60, 120);
+        ctx.restore();
+
+        // Re-stroke #1B1208 outline
+        ctx.lineWidth = 4.8;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Upper-left cream highlight
+        ctx.fillStyle = PAL.cream;
+        roundRectPath(-64, 5, 42, 6, 3);
+        ctx.fill();
+
+        // Center Xbox Guide Button (glowing green P1 ring!)
+        ctx.beginPath();
+        ctx.arc(0, 22, 14, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.wall;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 22, 10, Math.PI, Math.PI * 1.5);
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = powerOn ? PAL.greenBright : PAL.frameDark;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 22, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Back & Start small buttons
+        fillStrokeRR(-28, 19, 10, 7, 3, PAL.wall, 2);
+        fillStrokeRR(18, 19, 10, 7, 3, PAL.wall, 2);
+
+        // Left Analog Stick (tilts with live gameplay!)
+        const lsx = -56 + padAnim.stickX * 5;
+        const lsy = 26 + padAnim.stickY * 4;
+        ctx.beginPath();
+        ctx.arc(-56, 26, 15, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.frameDark;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(lsx, lsy, 11.5, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.wall;
+        ctx.fill();
+        ctx.stroke();
+
+        // D-Pad (lower-left)
+        ctx.beginPath();
+        ctx.arc(-28, 48, 13, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.frame;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+        ctx.fillStyle = PAL.wall;
+        ctx.fillRect(-31, 39, 6, 18);
+        ctx.fillRect(-37, 45, 18, 6);
+
+        // Right Analog Stick (lower-right)
+        ctx.beginPath();
+        ctx.arc(28, 48, 13, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.frameDark;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(28, 48, 9.5, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.wall;
+        ctx.fill();
+        ctx.stroke();
+
+        // Iconic Xbox 360 ABXY Face Buttons (light up when pressed!)
+        drawFaceBtn(56, 39, PAL.green, "A", padAnim.btnA > 0);
+        drawFaceBtn(70, 26, PAL.red, "B", padAnim.btnB > 0);
+        drawFaceBtn(42, 26, PAL.blue, "X", padAnim.btnX > 0);
+        drawFaceBtn(56, 13, PAL.gold, "Y", padAnim.btnY > 0);
+
+        ctx.restore();
+      }
+
+      function drawFaceBtn(x, y, col, label, lit) {
+        ctx.beginPath();
+        ctx.arc(x, y, lit ? 8.2 : 7, 0, Math.PI * 2);
+        ctx.fillStyle = lit ? PAL.cream : col;
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+        ctx.fillStyle = lit ? PAL.ink : (col === PAL.gold ? PAL.ink : PAL.cream);
+        ctx.font = "900 8px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(label, x, y + 3);
+      }
+
+      // Simulation Update
+      function update(dt) {
+        const targetPower = powerOn ? 1.0 : 0.0;
+        powerAnim += (targetPower - powerAnim) * Math.min(1, dt * 10);
+
+        if (padAnim.btnA > 0) padAnim.btnA -= dt;
+        if (padAnim.btnB > 0) padAnim.btnB -= dt;
+        if (padAnim.btnX > 0) padAnim.btnX -= dt;
+        if (padAnim.btnY > 0) padAnim.btnY -= dt;
+
+        if (!powerOn) return;
+
+        game.phaseTimer += dt;
+
+        if (game.phase === "presnap") {
+          padAnim.stickX *= 0.85;
+          padAnim.stickY *= 0.85;
+          if (autoPlay && game.phaseTimer > 1.35) {
+            triggerAction();
+          }
+        } else if (game.phase === "dropback") {
+          game.clockSec = Math.max(12, game.clockSec - dt);
+          if (playType === "pass") {
+            // QB drops back, receivers sprint routes
+            game.qb.y = Math.min(0.84, game.qb.y + dt * 0.14);
+            game.wrRight.y = Math.max(0.24, game.wrRight.y - dt * 0.34);
+            game.wrRight.x = Math.max(0.66, game.wrRight.x - dt * 0.12);
+            game.wrLeft.y = Math.max(0.24, game.wrLeft.y - dt * 0.34);
+            game.wrLeft.x = Math.min(0.34, game.wrLeft.x + dt * 0.12);
+            game.te.y = Math.max(0.42, game.te.y - dt * 0.22);
+            game.defenders[0].y = Math.max(0.28, game.defenders[0].y - dt * 0.25);
+            game.defenders[1].y = Math.max(0.28, game.defenders[1].y - dt * 0.25);
+            game.defenders[3].y += dt * 0.08;
+            game.defenders[4].y += dt * 0.08;
+
+            padAnim.stickX = game.targetWr === "right" ? 0.6 : -0.6;
+            padAnim.stickY = 0.7;
+
+            if (autoPlay && game.phaseTimer > 0.95) {
+              launchPass();
+            }
+          } else {
+            // Sweep Run Play! RB takes handoff and sprints up the right sideline
+            game.rb.x = Math.min(0.76, game.rb.x + dt * 0.38);
+            game.rb.y = Math.max(0.35, game.rb.y - dt * 0.28);
+            game.fieldScroll += dt * 0.28;
+            game.defenders.forEach((d) => {
+              d.x += (game.rb.x - d.x) * dt * 1.1;
+              d.y += (game.rb.y - d.y) * dt * 0.9;
+            });
+            padAnim.stickX = 0.85;
+            padAnim.stickY = -0.8;
+            if (game.phaseTimer > 1.8) {
+              triggerTouchdown();
+            }
+          }
+        } else if (game.phase === "air") {
+          game.clockSec = Math.max(12, game.clockSec - dt);
+          game.ball.t = Math.min(1, game.ball.t + dt * 1.55);
+          const t = game.ball.t;
+          game.ball.x = game.ball.sx + (game.ball.tx - game.ball.sx) * t;
+          game.ball.y = game.ball.sy + (game.ball.ty - game.ball.sy) * t;
+          game.ball.z = Math.sin(t * Math.PI);
+
+          // Target WR converges on landing spot
+          const wr = game.targetWr === "right" ? game.wrRight : game.wrLeft;
+          wr.x += (game.ball.tx - wr.x) * dt * 5;
+          wr.y += (game.ball.ty - wr.y) * dt * 5;
+          game.fieldScroll += dt * 0.16;
+
+          if (t >= 1) {
+            game.phase = "rac";
+            game.phaseTimer = 0;
+          }
+        } else if (game.phase === "rac") {
+          game.clockSec = Math.max(12, game.clockSec - dt);
+          const wr = game.targetWr === "right" ? game.wrRight : game.wrLeft;
+          wr.y = Math.max(0.14, wr.y - dt * 0.22);
+          game.fieldScroll += dt * 0.34;
+          padAnim.stickX = 0;
+          padAnim.stickY = -1.0;
+
+          // Defenders chase from behind
+          game.defenders.forEach((d) => {
+            d.x += (wr.x - d.x) * dt * 0.9;
+            d.y = Math.min(0.88, d.y + dt * 0.12);
+          });
+
+          if (game.phaseTimer > 1.25) {
+            triggerTouchdown();
+          }
+        } else if (game.phase === "td") {
+          padAnim.stickX = 0;
+          padAnim.stickY = 0;
+          for (const cf of game.confetti) {
+            cf.x += cf.vx * dt;
+            cf.y += cf.vy * dt;
+          }
+          if (autoPlay && game.phaseTimer > 2.2) {
+            // Alternate pass and run automatically for variety
+            resetPlay();
+          }
+        }
+      }
+
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+        lastTime = ts;
+        const time = ts / 1000;
+
+        update(dt);
+        drawLivingRoomSetup(time);
+
+        animId = requestAnimationFrame(loop);
+      }
+
+      // Event Listeners
+      canvas.addEventListener("pointerdown", () => {
+        if (soundOn) initAudio();
+        triggerAction();
+      });
+
+      btnAction.addEventListener("click", () => {
+        if (soundOn) initAudio();
+        triggerAction();
+      });
+
+      btnPlayType.addEventListener("click", () => {
+        playType = playType === "pass" ? "run" : "pass";
+        btnPlayType.textContent = playType === "pass" ? "Play: Deep Pass" : "Play: Sweep Run";
+        resetPlay();
+      });
+
+      btnAuto.addEventListener("click", () => {
+        autoPlay = !autoPlay;
+        btnAuto.textContent = autoPlay ? "Auto Play: ON" : "Auto Play: OFF";
+        btnAuto.className = autoPlay ? "btn-blue" : "btn-slate";
+      });
+
+      btnScanlines.addEventListener("click", () => {
+        scanlines = !scanlines;
+        btnScanlines.textContent = scanlines ? "Scanlines: ON" : "Scanlines: OFF";
+      });
+
+      btnPower.addEventListener("click", () => {
+        powerOn = !powerOn;
+        btnPower.textContent = powerOn ? "Power: ON" : "Power: OFF";
+        btnPower.className = powerOn ? "btn-green" : "btn-red";
+        powerDot.className = powerOn ? "status-dot" : "status-dot off";
+        if (soundOn) {
+          initAudio();
+          playSound("power");
+        }
+      });
+
+      btnSound.addEventListener("click", () => {
+        soundOn = !soundOn;
+        btnSound.textContent = soundOn ? "Sound: On" : "Sound: Off";
+        if (soundOn) initAudio();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault();
+          if (soundOn) initAudio();
+          triggerAction();
+        }
+      });
+
+      window.onload = function () {
+        if (animId) cancelAnimationFrame(animId);
+        lastTime = performance.now();
+        animId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>

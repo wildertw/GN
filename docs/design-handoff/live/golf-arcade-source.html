@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animated Trackball Arcade Golf Cabinet (Trophy Room Style)</title>
+  <style>
+    :root {
+      --ink: #1B1208;
+      --frame: #4B525A;
+      --wall: #8A929A;
+      --wood: #7A5E48;
+      --wood-shade: #574131;
+      --gold: #E8B238;
+      --cream: #F7F1E3;
+      --white: #EAE6DC;
+      --blue: #2E6BB0;
+      --red: #C83E37;
+      --green: #3B7A52;
+      --purple: #6E468F;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: #1A261E;
+      color: var(--cream);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .canvas-shell {
+      width: 100%;
+      aspect-ratio: 960 / 600;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 4px solid var(--ink);
+      background: #233028;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .toolbar {
+      width: 100%;
+      background: var(--wood);
+      border: 4px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: inset 0 -5px 0 var(--wood-shade);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 3px solid var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      box-shadow: inset 0 -3px 0 rgba(27, 18, 8, 0.28);
+    }
+
+    button:active {
+      transform: translateY(2px);
+    }
+
+    .btn-gold { background: var(--gold); color: var(--ink); }
+    .btn-blue { background: var(--blue); color: var(--cream); }
+    .btn-red { background: var(--red); color: var(--cream); }
+    .btn-green { background: var(--green); color: var(--cream); }
+    .btn-slate { background: var(--frame); color: var(--cream); }
+
+    .status-pill {
+      background: #2B2E33;
+      color: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #58C26A;
+      border: 2px solid var(--ink);
+      display: inline-block;
+    }
+
+    .hint-line {
+      font-size: 12px;
+      color: #B9C4BC;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      button { font-size: 12px; padding: 6px 9px; }
+      .status-pill { font-size: 11.5px; padding: 4px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <div class="canvas-shell">
+      <canvas id="golfCanvas" width="960" height="600" aria-label="Animated trackball arcade golf cabinet in Trophy Room cel-shaded style"></canvas>
+    </div>
+
+    <div class="toolbar">
+      <div class="btn-group">
+        <button id="btnSwing" class="btn-gold" type="button">Rip Shot!</button>
+        <button id="btnClub" class="btn-blue" type="button">Club: 7 Iron</button>
+        <button id="btnSpin" class="btn-red" type="button">Backspin: ON</button>
+        <button id="btnAuto" class="btn-green" type="button">Auto Play: ON</button>
+        <button id="btnSound" class="btn-slate" type="button">Sound: Off</button>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span id="scoreReadout">HOLE 7 &bull; -2 UNDER</span>
+      </div>
+    </div>
+
+    <div class="hint-line">
+      Click the trackball or screen (or press Spacebar) to rip a shot &bull; Toggle Backspin to watch the ball zip back toward the pin!
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("golfCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const btnSwing = document.getElementById("btnSwing");
+      const btnClub = document.getElementById("btnClub");
+      const btnSpin = document.getElementById("btnSpin");
+      const btnAuto = document.getElementById("btnAuto");
+      const btnSound = document.getElementById("btnSound");
+      const scoreReadout = document.getElementById("scoreReadout");
+
+      // Style Bible Locked 16-Color Master Palette
+      const PAL = {
+        ink: "#1B1208",
+        frame: "#4B525A",
+        frameDark: "#2E333A",
+        wall: "#8A929A",
+        wallShade: "#6B737B",
+        wood: "#7A5E48",
+        woodShade: "#574131",
+        gold: "#E8B238",
+        goldShade: "#B8821B",
+        cream: "#F7F1E3",
+        white: "#EAE6DC",
+        blue: "#2E6BB0",
+        blueShade: "#1D497C",
+        blueLight: "#6BB8E8",
+        red: "#C83E37",
+        redShade: "#8F2722",
+        green: "#3B7A52",
+        greenDark: "#275738",
+        greenLight: "#5B9E6D",
+        purple: "#6E468F"
+      };
+
+      const W = 960;
+      const H = 600;
+
+      // Widescreen Arcade Monitor Viewport
+      const SCR = {
+        x: 256,
+        y: 98,
+        w: 448,
+        h: 244,
+        r: 10
+      };
+
+      const CLUBS = [
+        { name: "7 Iron", arcH: 104, speed: 1.0, yds: 168 },
+        { name: "Driver", arcH: 76, speed: 1.25, yds: 274 },
+        { name: "Wedge", arcH: 132, speed: 0.85, yds: 112 }
+      ];
+
+      let clubIdx = 0;
+      let backspin = true;
+      let autoPlay = true;
+      let soundOn = false;
+      let audioCtx = null;
+      let animId = null;
+      let lastTime = 0;
+
+      // Arcade Golf State Machine
+      // Phases: "ready" -> "backswing" -> "flight" -> "roll" -> "celebrate"
+      const golf = {
+        hole: 7,
+        scoreUnder: -2,
+        phase: "ready",
+        timer: 0,
+        swingAngle: 0, // -1 backswing, 0 address, +1 follow-through
+        trackballSpin: 0, // visual roll offset on trackball
+        ballX: 0,
+        ballY: 0,
+        ballT: 0,
+        tracer: [],
+        bannerText: "",
+        confetti: [],
+        windMph: 6
+      };
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playSound(kind) {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        if (kind === "hit") {
+          // Crisp golf club strike
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(680, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (kind === "cup") {
+          // Classic ball rattle + 3-note arcade fanfare!
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.08, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.2);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.22);
+          });
+        }
+      }
+
+      function updateScoreReadout() {
+        const s = golf.scoreUnder < 0 ? golf.scoreUnder + " UNDER" : "EVEN";
+        scoreReadout.textContent = "HOLE " + golf.hole + " \u2022 " + s;
+      }
+
+      function startShot() {
+        if (golf.phase === "ready" || golf.phase === "celebrate") {
+          golf.phase = "backswing";
+          golf.timer = 0;
+          golf.tracer = [];
+          golf.confetti = [];
+          golf.bannerText = "";
+        }
+      }
+
+      function triggerCelebrate() {
+        golf.phase = "celebrate";
+        golf.timer = 0;
+        const ace = Math.random() < 0.35;
+        golf.bannerText = ace ? "HOLE IN ONE!!" : (backspin ? "PIN SEEKER!" : "BIRDIE!!");
+        golf.scoreUnder -= ace ? 2 : 1;
+        playSound("cup");
+        updateScoreReadout();
+
+        const cols = [PAL.gold, PAL.cream, PAL.blueLight, PAL.red, PAL.greenLight];
+        golf.confetti = [];
+        for (let i = 0; i < 24; i++) {
+          golf.confetti.push({
+            x: SCR.x + 40 + Math.random() * (SCR.w - 80),
+            y: SCR.y + 24 + Math.random() * 50,
+            vx: (Math.random() - 0.5) * 65,
+            vy: 30 + Math.random() * 60,
+            size: 5 + Math.random() * 4,
+            col: cols[i % cols.length]
+          });
+        }
+      }
+
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function fillStrokeRR(x, y, w, h, r, fill, lw) {
+        roundRectPath(x, y, w, h, r);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (lw > 0) {
+          ctx.lineWidth = lw;
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      }
+
+      // === Live Animated Golf Gameplay Inside the Widescreen Monitor ===
+      function drawGolfScreen(time) {
+        ctx.save();
+        roundRectPath(SCR.x, SCR.y, SCR.w, SCR.h, SCR.r);
+        ctx.clip();
+
+        const sx = SCR.x;
+        const sy = SCR.y;
+        const sw = SCR.w;
+        const sh = SCR.h;
+
+        // 1. Bright Sky & Drifting Flat Cel Clouds
+        ctx.fillStyle = PAL.blueLight;
+        ctx.fillRect(sx, sy, sw, sh * 0.44);
+
+        ctx.fillStyle = PAL.cream;
+        const c1 = sx + ((time * 14) % (sw + 100)) - 50;
+        const c2 = sx + ((time * 9 + 220) % (sw + 100)) - 50;
+        roundRectPath(c1, sy + 20, 68, 16, 8);
+        ctx.fill();
+        roundRectPath(c2, sy + 42, 54, 14, 7);
+        ctx.fill();
+
+        // Distant Tree Line Silhouette
+        ctx.fillStyle = PAL.greenDark;
+        for (let tx = 0; tx < 16; tx++) {
+          ctx.beginPath();
+          ctx.arc(sx + tx * 32, sy + sh * 0.44, 22 + (tx % 3) * 6, Math.PI, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. Fairway, Water Hazard (Left), Sand Bunker & Elevated Putting Green
+        ctx.fillStyle = PAL.green;
+        ctx.fillRect(sx, sy + sh * 0.44, sw, sh * 0.56);
+
+        // Shimmering Blue Water Hazard on Left
+        ctx.beginPath();
+        ctx.moveTo(sx, sy + sh * 0.44);
+        ctx.lineTo(sx + 178, sy + sh * 0.44);
+        ctx.quadraticCurveTo(sx + 150, sy + sh * 0.68, sx + 88, sy + sh * 0.85);
+        ctx.lineTo(sx, sy + sh * 0.85);
+        ctx.closePath();
+        ctx.fillStyle = PAL.blue;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Water sparkle dashes
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(sx + 48 + Math.sin(time * 3) * 6, sy + sh * 0.54, 24, 3);
+        ctx.fillRect(sx + 78 - Math.sin(time * 2.5) * 5, sy + sh * 0.66, 18, 3);
+
+        // Golden Sand Bunker right of Green
+        ctx.beginPath();
+        ctx.ellipse(sx + 324, sy + sh * 0.57, 36, 12, 0.1, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.gold;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Target Putting Green (Center-Right)
+        const gx = sx + 258;
+        const gy = sy + sh * 0.54;
+        ctx.beginPath();
+        ctx.ellipse(gx, gy, 54, 18, 0, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.greenLight;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Cup & Waving Red Pin Flag!
+        ctx.beginPath();
+        ctx.ellipse(gx, gy - 2, 5, 2.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.ink;
+        ctx.fill();
+
+        ctx.strokeStyle = PAL.cream;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy - 2);
+        ctx.lineTo(gx, gy - 44);
+        ctx.stroke();
+
+        const flagWave = Math.sin(time * 8) * 3;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy - 44);
+        ctx.lineTo(gx + 22, gy - 37 + flagWave);
+        ctx.lineTo(gx, gy - 30);
+        ctx.closePath();
+        ctx.fillStyle = PAL.red;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Foreground Tee Box Oval
+        const teeX = sx + 198;
+        const teeY = sy + sh - 26;
+        ctx.beginPath();
+        ctx.ellipse(teeX, teeY + 12, 118, 36, 0, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.greenLight;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // 3. Chunky Cel-Shaded Golfer on Tee Box!
+        drawGolfer(teeX - 36, teeY - 12);
+
+        // 4. Golf Ball & Golden Shot Tracer!
+        if (golf.tracer.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(golf.tracer[0].x, golf.tracer[0].y);
+          for (let i = 1; i < golf.tracer.length; i++) {
+            ctx.lineTo(golf.tracer[i].x, golf.tracer[i].y);
+          }
+          ctx.strokeStyle = PAL.gold;
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+
+        const ballPos = getBallScreenPos(teeX + 8, teeY - 6, gx, gy - 2);
+        const br = golf.phase === "flight" ? Math.max(3, 5.5 - golf.ballT * 2.4) : (golf.phase === "roll" || golf.phase === "celebrate" ? 3.4 : 5);
+        ctx.beginPath();
+        ctx.arc(ballPos.x, ballPos.y, br, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // 5. Arcade HUD Overlays (Brand-Free!)
+        // Top-left Hole & Wind Box
+        fillStrokeRR(sx + 10, sy + 10, 128, 38, 6, PAL.frameDark, 2.5);
+        ctx.fillStyle = PAL.gold;
+        ctx.font = "900 11px Inter, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("HOLE " + golf.hole + "  \u2022  PAR 3", sx + 18, sy + 25);
+        ctx.fillStyle = PAL.cream;
+        ctx.font = "800 10px Inter, sans-serif";
+        ctx.fillText(CLUBS[clubIdx].yds + " YDS  \u2022  " + golf.windMph + " MPH \u2192", sx + 18, sy + 40);
+
+        // Bottom-right Club & Power Meter Box
+        fillStrokeRR(sx + sw - 96, sy + sh - 58, 86, 48, 6, PAL.frameDark, 2.5);
+        ctx.fillStyle = PAL.cream;
+        ctx.font = "900 10.5px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(CLUBS[clubIdx].name.toUpperCase(), sx + sw - 53, sy + sh - 42);
+        // Power bar
+        fillStrokeRR(sx + sw - 88, sy + sh - 32, 70, 14, 4, PAL.ink, 1.8);
+        const pwr = golf.phase === "backswing" ? Math.min(1, golf.timer / 0.65) : (golf.phase === "flight" ? 1 : 0.25);
+        ctx.fillStyle = pwr > 0.8 ? PAL.red : PAL.gold;
+        ctx.fillRect(sx + sw - 86, sy + sh - 30, Math.max(4, pwr * 66), 10);
+
+        // 6. Celebration Banner & Confetti
+        if (golf.phase === "celebrate") {
+          for (const cf of golf.confetti) {
+            ctx.fillStyle = cf.col;
+            ctx.fillRect(cf.x, cf.y, cf.size, cf.size);
+            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = PAL.ink;
+            ctx.strokeRect(cf.x, cf.y, cf.size, cf.size);
+          }
+          fillStrokeRR(sx + 84, sy + 88, sw - 168, 48, 9, PAL.blue, 3.8);
+          ctx.fillStyle = PAL.gold;
+          ctx.font = "900 24px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(golf.bannerText, sx + sw / 2, sy + 120);
+        }
+
+        // Subtle glass reflection stripe
+        ctx.fillStyle = "rgba(247, 241, 227, 0.09)";
+        ctx.beginPath();
+        ctx.moveTo(sx + 20, sy + 6);
+        ctx.lineTo(sx + 68, sy + 6);
+        ctx.lineTo(sx + 28, sy + 96);
+        ctx.lineTo(sx + 10, sy + 96);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function getBallScreenPos(startX, startY, endX, endY) {
+        if (golf.phase === "ready" || golf.phase === "backswing") {
+          return { x: startX, y: startY };
+        }
+        if (golf.phase === "flight") {
+          const t = golf.ballT;
+          const x = startX + (endX + (backspin ? 22 : -10) - startX) * t;
+          const baseLineY = startY + (endY - startY) * t;
+          const arcY = Math.sin(t * Math.PI) * CLUBS[clubIdx].arcH;
+          return { x, y: baseLineY - arcY };
+        }
+        if (golf.phase === "roll") {
+          const t = Math.min(1, golf.timer / 0.85);
+          const landX = endX + (backspin ? 22 : -10);
+          return {
+            x: landX + (endX - landX) * t,
+            y: endY
+          };
+        }
+        return { x: endX, y: endY };
+      }
+
+      function drawGolfer(x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Khaki pants legs
+        fillStrokeRR(-10, -2, 8, 28, 3, "#C6B497", 2.5);
+        fillStrokeRR(2, -2, 8, 28, 3, "#C6B497", 2.5);
+
+        // Blue polo torso
+        fillStrokeRR(-12, -32, 24, 32, 7, PAL.blue, 2.8);
+
+        // Head & Gold Cap
+        ctx.beginPath();
+        ctx.arc(0, -44, 11, 0, Math.PI * 2);
+        ctx.fillStyle = "#F0C5A2";
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, -47, 11, Math.PI, Math.PI * 2);
+        ctx.fillStyle = PAL.gold;
+        ctx.fill();
+        ctx.stroke();
+
+        // Articulated Golf Club Swing!
+        ctx.save();
+        ctx.translate(8, -22);
+        // swingAngle: -1 = full backswing, 0 = address, +1 = full follow-through
+        const clubRot = 0.55 - golf.swingAngle * 2.1;
+        ctx.rotate(clubRot);
+        ctx.strokeStyle = PAL.wall;
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(30, 32);
+        ctx.stroke();
+        // Club head
+        fillStrokeRR(26, 28, 12, 7, 3, PAL.frameDark, 2);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // === Draw the Standing Trackball Arcade Golf Cabinet (Brand-Free!) ===
+      function drawArcadeCabinet(time) {
+        // 1. Trophy Room Wall & Walnut Floor
+        ctx.fillStyle = "#24332A";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#1D2A22";
+        ctx.fillRect(0, 0, W, 520);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, 520, W, 4);
+
+        ctx.fillStyle = PAL.wood;
+        ctx.fillRect(0, 524, W, 76);
+        ctx.fillStyle = PAL.woodShade;
+        ctx.fillRect(0, 560, W, 40);
+
+        // Ground shadow under pedestal base
+        ctx.beginPath();
+        ctx.ellipse(W / 2, 574, 210, 18, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.36)";
+        ctx.fill();
+
+        // 2. Rear Vertical Pedestal Column
+        fillStrokeRR(348, 344, 264, 218, 12, PAL.frameDark, 5);
+        // Side blue accent stripes on cabinet column
+        ctx.fillStyle = PAL.blue;
+        ctx.fillRect(356, 356, 12, 194);
+        ctx.fillRect(592, 356, 12, 194);
+
+        // 3. Top Illuminated Brand-Free Golf Marquee!
+        const mqX = 278;
+        const mqY = 18;
+        const mqW = 404;
+        const mqH = 62;
+        fillStrokeRR(mqX, mqY, mqW, mqH, 12, PAL.blue, 5);
+        ctx.save();
+        roundRectPath(mqX + 3, mqY + 3, mqW - 6, mqH - 6, 9);
+        ctx.clip();
+        // Fairway green lower strip on marquee
+        ctx.fillStyle = PAL.green;
+        ctx.fillRect(mqX, mqY + 38, mqW, 24);
+        // Sunburst gold rays behind center emblem
+        ctx.fillStyle = PAL.gold;
+        ctx.beginPath();
+        ctx.arc(W / 2, mqY + 40, 26, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Center Brand-Free Emblem: Golf Ball on a Gold Tee + Twin Pin Flags!
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineWidth = 3;
+        fillStrokeRR(W / 2 - 4, mqY + 36, 8, 18, 3, PAL.gold, 2.5);
+        ctx.beginPath();
+        ctx.arc(W / 2, mqY + 26, 13, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Left & Right decorative crossed red flag accents on marquee
+        for (const side of [-1, 1]) {
+          const fx = W / 2 + side * 86;
+          ctx.strokeStyle = PAL.cream;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(fx, mqY + 50);
+          ctx.lineTo(fx, mqY + 14);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(fx, mqY + 14);
+          ctx.lineTo(fx + side * 24, mqY + 22);
+          ctx.lineTo(fx, mqY + 30);
+          ctx.closePath();
+          ctx.fillStyle = PAL.red;
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+        }
+        // Re-stroke marquee outline
+        roundRectPath(mqX, mqY, mqW, mqH, 12);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // 4. Widescreen Monitor Frame
+        fillStrokeRR(236, 80, 488, 282, 18, PAL.frame, 5.5);
+        ctx.fillStyle = PAL.cream;
+        roundRectPath(254, 86, 128, 5, 2.5);
+        ctx.fill();
+        fillStrokeRR(SCR.x - 4, SCR.y - 4, SCR.w + 8, SCR.h + 8, 12, PAL.ink, 3);
+
+        // Render Live Golf Gameplay inside Screen!
+        drawGolfScreen(time);
+
+        // 5. Lower Front Pedestal Base & Drink Holders
+        fillStrokeRR(300, 444, 360, 124, 14, PAL.frameDark, 5);
+        // Blue LED underglow bar under control deck
+        fillStrokeRR(328, 456, 304, 10, 4, PAL.blueLight, 2.5);
+        // Center brand-free shield badge on pedestal front
+        fillStrokeRR(436, 480, 88, 62, 10, PAL.blue, 3.8);
+        ctx.beginPath();
+        ctx.arc(480, 506, 15, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+        ctx.lineWidth = 2.8;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+        fillStrokeRR(476, 521, 8, 12, 2, PAL.gold, 2);
+
+        // Left & Right Cup Holders on Pedestal Wings
+        fillStrokeRR(288, 474, 62, 20, 6, PAL.frame, 4);
+        fillStrokeRR(610, 474, 62, 20, 6, PAL.frame, 4);
+
+        // 6. Angled Royal Blue Trackball Control Deck!
+        ctx.beginPath();
+        ctx.moveTo(318, 378);
+        ctx.lineTo(642, 378);
+        ctx.lineTo(682, 448);
+        ctx.lineTo(278, 448);
+        ctx.closePath();
+        ctx.fillStyle = PAL.blue;
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // White front bumper bolster edge
+        fillStrokeRR(276, 442, 408, 18, 8, PAL.white, 4.5);
+
+        // Left & Right Arcade Push Buttons on Deck
+        drawDeckBtn(356, 412, PAL.cream);
+        drawDeckBtn(386, 422, PAL.gold);
+        drawDeckBtn(576, 422, PAL.red);
+        drawDeckBtn(606, 412, PAL.gold);
+
+        // Iconic Oversized Glowing White Trackball in Center of Deck!
+        const tbx = W / 2;
+        const tby = 414;
+        // Trackball socket collar
+        ctx.beginPath();
+        ctx.ellipse(tbx, tby + 4, 48, 26, 0, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.frameDark;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // 3D-looking Cel-Shaded Trackball Sphere (spins visibly with shot!)
+        ctx.beginPath();
+        ctx.arc(tbx, tby - 2, 28, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.white;
+        ctx.fill();
+        ctx.save();
+        ctx.clip();
+        // Rolling spin stripe across trackball so you see it physically roll!
+        const stripeY = ((golf.trackballSpin * 40) % 56) - 28;
+        ctx.fillStyle = "rgba(46, 107, 176, 0.28)";
+        ctx.fillRect(tbx - 30, tby - 2 + stripeY, 60, 10);
+        // Cel lower shadow
+        ctx.beginPath();
+        ctx.arc(tbx + 8, tby + 10, 26, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.14)";
+        ctx.fill();
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(tbx, tby - 2, 28, 0, Math.PI * 2);
+        ctx.lineWidth = 4.2;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Crisp upper-left highlight pill on trackball
+        ctx.beginPath();
+        ctx.ellipse(tbx - 10, tby - 14, 8, 4, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fill();
+      }
+
+      function drawDeckBtn(x, y, col) {
+        ctx.beginPath();
+        ctx.ellipse(x, y, 11, 7, 0, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+      }
+
+      // Simulation Update
+      function update(dt) {
+        golf.timer += dt;
+
+        if (golf.phase === "ready") {
+          golf.swingAngle += (0 - golf.swingAngle) * Math.min(1, dt * 8);
+          if (autoPlay && golf.timer > 1.2) {
+            startShot();
+          }
+        } else if (golf.phase === "backswing") {
+          const p = Math.min(1, golf.timer / 0.65);
+          golf.swingAngle = -p;
+          golf.trackballSpin += dt * 2.2; // roll trackball back!
+          if (p >= 1) {
+            golf.phase = "flight";
+            golf.timer = 0;
+            golf.ballT = 0;
+            playSound("hit");
+          }
+        } else if (golf.phase === "flight") {
+          golf.swingAngle += (1.0 - golf.swingAngle) * Math.min(1, dt * 16);
+          golf.trackballSpin -= dt * 9.5; // fast forward flick spin!
+          golf.ballT = Math.min(1, golf.ballT + dt * 0.72 * CLUBS[clubIdx].speed);
+
+          const pos = getBallScreenPos(SCR.x + 206, SCR.y + SCR.h - 32, SCR.x + 258, SCR.y + SCR.h * 0.54 - 2);
+          golf.tracer.push({ x: pos.x, y: pos.y });
+          if (golf.tracer.length > 48) golf.tracer.shift();
+
+          if (golf.ballT >= 1) {
+            golf.phase = "roll";
+            golf.timer = 0;
+          }
+        } else if (golf.phase === "roll") {
+          if (golf.timer >= 0.85) {
+            triggerCelebrate();
+          }
+        } else if (golf.phase === "celebrate") {
+          for (const cf of golf.confetti) {
+            cf.x += cf.vx * dt;
+            cf.y += cf.vy * dt;
+          }
+          if (autoPlay && golf.timer > 2.2) {
+            golf.hole = golf.hole >= 18 ? 1 : golf.hole + 1;
+            golf.windMph = 3 + ((golf.hole * 5) % 11);
+            golf.phase = "ready";
+            golf.timer = 0;
+            golf.tracer = [];
+            updateScoreReadout();
+          }
+        }
+      }
+
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+        lastTime = ts;
+        const time = ts / 1000;
+
+        update(dt);
+        drawArcadeCabinet(time);
+
+        animId = requestAnimationFrame(loop);
+      }
+
+      // Event Listeners
+      canvas.addEventListener("pointerdown", () => {
+        if (soundOn) initAudio();
+        startShot();
+      });
+
+      btnSwing.addEventListener("click", () => {
+        if (soundOn) initAudio();
+        startShot();
+      });
+
+      btnClub.addEventListener("click", () => {
+        clubIdx = (clubIdx + 1) % CLUBS.length;
+        btnClub.textContent = "Club: " + CLUBS[clubIdx].name;
+      });
+
+      btnSpin.addEventListener("click", () => {
+        backspin = !backspin;
+        btnSpin.textContent = backspin ? "Backspin: ON" : "Backspin: OFF";
+        btnSpin.className = backspin ? "btn-red" : "btn-slate";
+      });
+
+      btnAuto.addEventListener("click", () => {
+        autoPlay = !autoPlay;
+        btnAuto.textContent = autoPlay ? "Auto Play: ON" : "Auto Play: OFF";
+        btnAuto.className = autoPlay ? "btn-green" : "btn-slate";
+      });
+
+      btnSound.addEventListener("click", () => {
+        soundOn = !soundOn;
+        btnSound.textContent = soundOn ? "Sound: On" : "Sound: Off";
+        if (soundOn) initAudio();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault();
+          if (soundOn) initAudio();
+          startShot();
+        }
+      });
+
+      window.onload = function () {
+        updateScoreReadout();
+        if (animId) cancelAnimationFrame(animId);
+        lastTime = performance.now();
+        animId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>

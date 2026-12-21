@@ -103,3 +103,51 @@ Each manager's Trophy Room card and pop-up now shows their finished locker image
 (cropped from `docs/design-handoff/mockups/<slug>.jpg`). Under the picture the pop-up lists what is inside, with years and counts from the data.
 The built, interactive cabinet is unchanged: add `?built=1` (the editor, `?v2=1` and `?cabinet=classic` also use it).
 To change one locker, replace its webp and, if the picture's shape changes, its `[width, height]` in `LOCKER_ART` in `js/trophy-case.js`.
+
+## Live motion on the locker pictures
+
+The Gemini locker pictures are still images, so `ART_LIVE` in `GN-site/js/trophy-case.js` lays the built cabinet's animations back over them:
+
+| Locker | Motion |
+|---|---|
+| Trey | also a live coding laptop (replaces the painted laptop) |
+| Potter | live CRT TV and DVD player cycling through five DVDs, with the DVD stack beside them (replaces the TV, player and stack in the picture) |
+| Taylor | a live wind-up T-Rex (the infomercial TV was removed); the mini Bowflex machine stands on his small upper shelf |
+| Waivers | live 1998 PC playing a Doom-style shooter (replaces the iMac) |
+| T Wood | live CRT TV, Xbox 360 and a small controller playing NCAA Football (replaces the game stack, controller and surge protector), plus the lava lamp |
+| T Wood, Shain | lava lamps (colours match the painted lamps) |
+| Shain | also a live wacky inflatable tube man with a blower (replaces the basketball) |
+| Cody | live singing largemouth bass on a wall plaque (replaces the record player); a mounted buck head hangs where the HARDY #2 jersey was |
+| Galt | a live bonsai lumberjack sawmill (replaces the chainsaw) |
+| Hudson | neon hot dog glow flickers; also a live trackball arcade golf cabinet (replaces the golf driver and balls) |
+| Ian | live fish tank (replaces the grill) |
+
+Each entry is `{ anim, box: [left, top, width, height], ... }` in pixels of the picture it was measured on (`base`), so a larger render of the same picture keeps working. `squash` flattens a circle into an ellipse, `clip` is a CSS clip-path for tapered shapes, `rot` rotates the box. Animations pause when off screen, when the tab is hidden, while a pop-up covers the room, and with reduced motion.
+
+**Fish tank.** `js/trophy-live.js` wraps the approved prototype (`docs/design-handoff/live/fish-tank-source.html`). The small tank in Ian's locker is a live canvas; tapping it opens the full tank with Feed, Bubble Burst, Add Fish, Tap Glass, Night Lamp and Sound. Esc goes back to the locker first, then closes it.
+
+**Ian's grill.** It is painted out of `ian.webp` by `tools/remove_ian_grill.py` (it rebuilds the wall and floor behind it). If you install a larger render of Ian's locker with `tools/install_lockers.py`, run that script on the new `ian.webp` afterwards. The grill item is also removed from `lockers.json` and `lockers.classic.json`.
+
+**1998 PC (Waivers).** Same mechanism as the fish tank (`createDoomPc` in `js/trophy-live.js`, source in `docs/design-handoff/live/doom-pc-source.html`). The small PC in the locker plays its demo on its own; tap it for the full view with Fire, Auto Demo, Weapon, Scanlines, Power and Sound. With Auto Demo off, WASD or the arrows steer and Space fires. The iMac, keyboard and mouse are painted out of `waivers.webp` by `tools/remove_waivers_imac.py`; re-run it on a larger render of that picture.
+
+**NCAA Football TV (T Wood).** `createNcaaTv` in `js/trophy-live.js` (source in `docs/design-handoff/live/ncaa-tv-source.html`). The controller is drawn at 60% of the prototype size so the TV, Xbox 360 and controller all fit in the bay. Tap the TV (or press Space in the full view) to snap the ball; the full view has Snap / Pass, Play type, Auto Play, Scanlines, Power and Sound. The game stack, controller and surge protector are painted out of `twood.webp` by `tools/remove_twood_bay.py` (the coloring books stay); re-run it on a larger render. The surge protector item is removed from `lockers.json` and `lockers.classic.json`.
+
+**TV and DVD player (Potter).** `createDvdTv` in `js/trophy-live.js` (source in `docs/design-handoff/live/dvd-tv-source.html`; the DVD stack sprite is `img/trophy-case/live/dvd-stack.webp`). It cycles Joe Dirt, Rounders, Zoolander, Austin Powers and Get Rich or Die Tryin' on its own. Tap the TV or the stack for the next DVD; the full view has Next DVD, Pause/Play, Auto Cycle, Scanlines, Power and Sound, and Space pauses. The TV, player and DVD stack are painted out of `potter.webp` by `tools/remove_potter_bay.py`; re-run it on a larger render. The old DVD-logo bounce stays only in the built cabinet (`?built=1`).
+
+**Singing bass and buck mount (Cody).** The framed HARDY #2 jersey and the record player are painted out of `cody.webp` by `tools/paint_cody_bay.py`, which also places the mounted buck head (`img/trophy-case/decor/cody-buck-mount.png`) where the jersey hung. `createBassMount` in `js/trophy-live.js` (source in `docs/design-handoff/live/singing-bass-source.html`) hangs the singing bass on the wall where the record player stood. Tap the bass or the red button to start a song; the full view has Press Red Button, Tune, Tail Flap, Auto Sing and Sound. In `lockers.json` and `lockers.classic.json` the jersey entry (#9) became the buck mount and the record-player entry was removed, so the saved v2 layout (`data/layouts/cody.json`) still lines up. Re-run the tool on a larger render of the picture.
+
+**Tube man (Shain).** `createTubeMan` in `js/trophy-live.js` (source in `docs/design-handoff/live/tube-man-source.html`) stands in the bottom-left bay where the basketball was; the basketball is painted out of `shain.webp` by `tools/remove_shain_basketball.py` and removed from `lockers.json` and `lockers.classic.json`. Tap him for a wind gust; the full view has Big Gust, Wind (Wacky, Turbo, Breezy), Color, Blower on/off (off deflates him) and Sound.
+
+**Shain's cowboy hat.** The fedora on his small shelf is painted out of `shain.webp` and the cowboy hat (`img/trophy-case/decor/shain-cowboy-hat.png`) set there by `tools/swap_shain_hat.py`. In `lockers.json` and `lockers.classic.json` the fedora entry became "Cowboy hat". Re-run the tool on a larger render of the picture.
+
+**Pennants (Shain, Cody, T Wood).** Shain's wolf pennant is now NC State, Cody's is Atlanta Braves and T Wood's purple pirate is ECU Pirates. `tools/swap_pennants.py` (needs scipy) finds each old pennant by colour, rebuilds the wall under it and sets the new art (`docs/design-handoff/pennants/`) on top; it also writes the 720 px sprites in `img/trophy-case/decor/` used by `?built=1`. Cody's old "BRAVES" text overlay was removed because the new art has its own lettering.
+
+**Wind-up T-Rex (Taylor).** `createWindUpRex` in `js/trophy-live.js` (source in `docs/design-handoff/live/wind-up-trex-source.html`) stands in the bottom bay where Taylor's TV was. The TV is painted out of `taylor.webp` by `tools/remove_taylor_tv.py` and removed from `lockers.json` and `lockers.classic.json`; the little T-Rex figurine on his small shelf is painted out by `tools/remove_taylor_trex.py` and `tools/add_taylor_bowflex.py` then stands the mini Bowflex machine (already one of his items in the built cabinet) in that spot; run the two scripts in that order on a larger render. In the locker the toy paces a short stretch of the bay floor and roars now and then; the full view lets it patrol the whole shelf and has ROAR & Chomp!, Wind Up! (turbo), Color (Green, Red, Purple, Gold), Auto Stomp and Sound (Space also roars). The item is called "Wind-up T-Rex toy" in the data files.
+
+**Bonsai sawmill (Lee Galt).** `createBonsaiSawmill` in `js/trophy-live.js` (source in `docs/design-handoff/live/bonsai-sawmill-source.html`) sits on the bay floor where the chainsaw was. The chainsaw is painted out of `galt.webp` by `tools/remove_galt_chainsaw.py` (the bit of guitar body it hid is redrawn) and removed from `lockers.json` and `lockers.classic.json`; its old overlays are gone from `ART_LIVE`. A tiny lumberjack saws a limb off the bonsai, mills a plank and stacks it in the lumber shed; tap it to jump to the next stage. The full view has Next Stage, Speed, Bundle Stack (empties the shed and regrows the bonsai), Pause (Space too) and Sound.
+
+**Coding laptop (Trey).** `createCodeLaptop` in `js/trophy-live.js` (source in `docs/design-handoff/live/coding-laptop-source.html`) sits where the painted laptop was; the old laptop is painted out of `trey.webp` by `tools/remove_trey_laptop.py`. The code types itself in the locker; tap it for the full view with Run Build!, Code (App Build, AI Agent, ...), Speed, Pause (Space also pauses) and Sound. In the locker version only the laptop is drawn; the full view also shows the desk and the energy drink can. The built-cabinet "Laptop" item is kept in `lockers.json`.
+
+**Trackball golf arcade (Josh Hudson).** `createGolfArcade` in `js/trophy-live.js` (source in `docs/design-handoff/live/golf-arcade-source.html`) stands in the bottom-right of the bay. The golf driver and the three golf balls are painted out of `hudson.webp` by `tools/remove_hudson_golf.py` and removed from `lockers.json` and `lockers.classic.json`. The cabinet plays holes on its own (Auto Play); tap it to rip a shot. The full view has Rip Shot!, Club (Driver, 7 Iron, Wedge ...), Backspin, Auto Play and Sound, and Space rips a shot. Re-run the tool on a larger render of the picture.
+
+Adding another live widget: add a `createX` factory and an entry in `GNLive.kinds` (crop, full size, buttons, status line), then a `{ type: 'x', box: [...] }` item in `ART_LIVE`.

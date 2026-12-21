@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miniature Bonsai Lumberjack &amp; Sawmill (Trophy Room Style)</title>
+  <style>
+    :root {
+      --ink: #1B1208;
+      --frame: #4B525A;
+      --wall: #8A929A;
+      --wood: #7A5E48;
+      --wood-shade: #574131;
+      --gold: #E8B238;
+      --cream: #F7F1E3;
+      --white: #EAE6DC;
+      --blue: #2E6BB0;
+      --red: #C83E37;
+      --green: #3B7A52;
+      --purple: #6E468F;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: #1A261E;
+      color: var(--cream);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .canvas-shell {
+      width: 100%;
+      aspect-ratio: 960 / 560;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 4px solid var(--ink);
+      background: #233028;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .toolbar {
+      width: 100%;
+      background: var(--wood);
+      border: 4px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: inset 0 -5px 0 var(--wood-shade);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 3px solid var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      box-shadow: inset 0 -3px 0 rgba(27, 18, 8, 0.28);
+    }
+
+    button:active {
+      transform: translateY(2px);
+    }
+
+    .btn-gold { background: var(--gold); color: var(--ink); }
+    .btn-blue { background: var(--blue); color: var(--cream); }
+    .btn-green { background: var(--green); color: var(--cream); }
+    .btn-purple { background: var(--purple); color: var(--cream); }
+    .btn-slate { background: var(--frame); color: var(--cream); }
+
+    .status-pill {
+      background: #2B2E33;
+      color: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #58C26A;
+      border: 2px solid var(--ink);
+      display: inline-block;
+    }
+
+    .status-dot.paused {
+      background: var(--gold);
+    }
+
+    .hint-line {
+      font-size: 12px;
+      color: #B9C4BC;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      button { font-size: 12px; padding: 6px 9px; }
+      .status-pill { font-size: 11.5px; padding: 4px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <div class="canvas-shell">
+      <canvas id="sawmillCanvas" width="960" height="560" aria-label="Animated miniature lumberjack sawing, milling, and storing wood from a bonsai tree"></canvas>
+    </div>
+
+    <div class="toolbar">
+      <div class="btn-group">
+        <button id="btnStep" class="btn-gold" type="button">Next Stage &raquo;</button>
+        <button id="btnSpeed" class="btn-blue" type="button">Speed: Normal</button>
+        <button id="btnClear" class="btn-green" type="button">Bundle Stack</button>
+        <button id="btnPause" class="btn-purple" type="button">Pause</button>
+        <button id="btnSound" class="btn-slate" type="button">Sound: Off</button>
+      </div>
+      <div class="status-pill">
+        <span id="workDot" class="status-dot"></span>
+        <span id="statusReadout">SAWING BONSAI &bull; 3 PLANKS</span>
+      </div>
+    </div>
+
+    <div class="hint-line">
+      Click anywhere to jump to the next woodworking stage &bull; Watch him saw the bonsai, mill planks, and fill the lumber shed!
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("sawmillCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const btnStep = document.getElementById("btnStep");
+      const btnSpeed = document.getElementById("btnSpeed");
+      const btnClear = document.getElementById("btnClear");
+      const btnPause = document.getElementById("btnPause");
+      const btnSound = document.getElementById("btnSound");
+      const statusReadout = document.getElementById("statusReadout");
+      const workDot = document.getElementById("workDot");
+
+      // Style Bible Locked 16-Color Master Palette
+      const PAL = {
+        ink: "#1B1208",
+        frame: "#4B525A",
+        frameDark: "#353B42",
+        wall: "#8A929A",
+        wallShade: "#6B737B",
+        wood: "#7A5E48",
+        woodShade: "#574131",
+        trophyWood: "#A86434",
+        trophyWoodShade: "#78431F",
+        plankLight: "#E5C694",
+        gold: "#E8B238",
+        goldShade: "#B8821B",
+        cream: "#F7F1E3",
+        white: "#EAE6DC",
+        blue: "#2E6BB0",
+        blueShade: "#1E4B7F",
+        red: "#C83E37",
+        redShade: "#8F2722",
+        green: "#3B7A52",
+        greenShade: "#265437",
+        greenLight: "#5B9E6D"
+      };
+
+      const W = 960;
+      const H = 560;
+      const FLOOR_Y = 456;
+
+      // Key Horizontal Stations along the Walnut Bench
+      const X_BONSAI_BASE = 158;
+      const X_MILL = 508;
+      const X_SHED = 716;
+
+      function getLimbRatio() {
+        // Shrinks smoothly from 1.0 (0 planks) down to ~0.16 (12 planks) as he saws it away
+        const baseUsed = Math.min(12, worker.planksStored) / 12;
+        const activeCut = worker.stage === "sawing" ? (Math.min(2.2, worker.stageTimer) / 2.2) * (1 / 12) : 0;
+        return Math.max(0.14, 1.0 - (baseUsed + activeCut) * 0.86);
+      }
+
+      function getLimbTipX() {
+        // Branch extends from +24 to +108 relative to bonsai trunk center
+        return 24 + 84 * getLimbRatio();
+      }
+
+      function getSawStandX() {
+        // Worker steps right up to the current cut tip of the shrinking limb
+        return X_BONSAI_BASE + getLimbTipX() + 34;
+      }
+
+      const SPEEDS = [
+        { name: "Normal", mult: 1.0 },
+        { name: "Turbo", mult: 1.85 },
+        { name: "Chill", mult: 0.6 }
+      ];
+
+      let speedIdx = 0;
+      let running = true;
+      let soundOn = false;
+      let audioCtx = null;
+      let animId = null;
+      let lastTime = 0;
+      let simTime = 0;
+
+      // Miniature Lumberjack State Machine
+      // Stages: "sawing" -> "carry_log" -> "milling" -> "carry_plank" -> "storing" -> "return"
+      const worker = {
+        stage: "sawing",
+        stageTimer: 0,
+        x: 278,
+        dir: -1, // -1 facing bonsai, +1 facing mill/shed
+        walkPhase: 0,
+        carrying: "none", // "none" | "log" | "plank"
+        bladeAngle: 0,
+        millProgress: 0,
+        planksStored: 3,
+        totalMilled: 3,
+        sawSoundTimer: 0
+      };
+
+      let chips = [];
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playSound(kind) {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        if (kind === "saw") {
+          const bufSize = Math.floor(audioCtx.sampleRate * 0.11);
+          const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufSize) * Math.PI);
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          const flt = audioCtx.createBiquadFilter();
+          flt.type = "bandpass";
+          flt.frequency.setValueAtTime(1400, now);
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.08, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          src.connect(flt);
+          flt.connect(g);
+          g.connect(audioCtx.destination);
+          src.start(now);
+        } else if (kind === "mill") {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(290, now);
+          osc.frequency.linearRampToValueAtTime(360, now + 0.14);
+          g.gain.setValueAtTime(0.06, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (kind === "stack") {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.09);
+          g.gain.setValueAtTime(0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+      }
+
+      function spawnSawdust(x, y, count, includeLeaf) {
+        for (let i = 0; i < count; i++) {
+          const isLeaf = includeLeaf && i === 0 && Math.random() < 0.45;
+          chips.push({
+            x: x + (Math.random() - 0.5) * 14,
+            y: y + (Math.random() - 0.5) * 10,
+            vx: (Math.random() - 0.5) * 110,
+            vy: -55 - Math.random() * 85,
+            r: isLeaf ? 5.5 : (2.5 + Math.random() * 2.5),
+            col: isLeaf ? PAL.greenLight : (i % 2 === 0 ? PAL.gold : PAL.cream),
+            life: 0.75 + Math.random() * 0.3
+          });
+        }
+      }
+
+      function updateStatus() {
+        const labels = {
+          sawing: "SAWING BONSAI",
+          carry_log: "HAULING LOG",
+          milling: "MILLING PLANK",
+          carry_plank: "CARRYING PLANK",
+          storing: "STORING WOOD",
+          return: "HEADING BACK"
+        };
+        const st = running ? labels[worker.stage] : "PAUSED";
+        statusReadout.textContent = st + " \u2022 " + worker.planksStored + " PLANKS";
+        workDot.className = running ? "status-dot" : "status-dot paused";
+      }
+
+      function jumpNextStage() {
+        if (worker.stage === "sawing" || worker.stage === "return") {
+          worker.stage = "milling";
+          worker.x = X_MILL;
+          worker.dir = 1;
+          worker.carrying = "none";
+          worker.millProgress = 0;
+          worker.stageTimer = 0;
+        } else if (worker.stage === "carry_log" || worker.stage === "milling") {
+          worker.stage = "storing";
+          worker.x = X_SHED;
+          worker.dir = 1;
+          worker.carrying = "plank";
+          worker.stageTimer = 0;
+        } else {
+          worker.stage = "sawing";
+          worker.x = getSawStandX();
+          worker.dir = -1;
+          worker.carrying = "none";
+          worker.stageTimer = 0;
+        }
+        updateStatus();
+      }
+
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function fillStrokeRR(x, y, w, h, r, fill, lw) {
+        roundRectPath(x, y, w, h, r);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (lw > 0) {
+          ctx.lineWidth = lw;
+          ctx.strokeStyle = PAL.ink;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      }
+
+      function drawBackdropAndShelf() {
+        // Trophy Room Wall Backdrop
+        ctx.fillStyle = "#24332A";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#1D2A22";
+        ctx.fillRect(0, 0, W, 444);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, 444, W, 4);
+
+        // Walnut Trophy Room Workbench / Shelf
+        ctx.fillStyle = PAL.wood;
+        ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
+        ctx.fillStyle = PAL.woodShade;
+        ctx.fillRect(0, FLOOR_Y + 46, W, H - FLOOR_Y);
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(0, FLOOR_Y, W, 5);
+        ctx.fillRect(0, FLOOR_Y + 44, W, 4);
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(26, FLOOR_Y + 7, 144, 5);
+      }
+
+      // 1. Lush Potted Bonsai Tree (Left)
+      function drawBonsaiTree(time) {
+        const px = 158;
+        const py = FLOOR_Y;
+        const wobble = worker.stage === "sawing" ? Math.sin(time * 24) * 2.5 : Math.sin(time * 1.5) * 0.6;
+
+        // Flat shadow under bonsai pot
+        ctx.beginPath();
+        ctx.ellipse(px, py + 5, 98, 12, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.32)";
+        ctx.fill();
+
+        // Gnarled Winding Bonsai Trunk & Branches
+        ctx.save();
+        ctx.translate(px, py - 56);
+
+        // Main S-curved trunk
+        ctx.beginPath();
+        ctx.moveTo(-24, 10);
+        ctx.quadraticCurveTo(-48, -68, -6 + wobble, -124);
+        ctx.quadraticCurveTo(32 + wobble, -172, -14 + wobble, -228);
+        ctx.lineTo(14 + wobble, -226);
+        ctx.quadraticCurveTo(58 + wobble, -168, 22 + wobble, -112);
+        ctx.quadraticCurveTo(-8, -62, 24, 10);
+        ctx.closePath();
+        ctx.fillStyle = PAL.trophyWood;
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Lower Right Harvest Branch (slowly deteriorates as he saws away, resets with stack!)
+        const ratio = getLimbRatio();
+        const tipX = 24 + 84 * ratio;
+        const midX = 18 + (tipX - 18) * 0.55;
+        const tipY = -58 + (1 - ratio) * 4 + wobble;
+        ctx.beginPath();
+        ctx.moveTo(18, -62);
+        ctx.quadraticCurveTo(midX, -70 + wobble, tipX, tipY);
+        ctx.lineTo(tipX - 2, tipY + 16);
+        ctx.quadraticCurveTo(midX, -52 + wobble, 14, -40);
+        ctx.closePath();
+        ctx.fillStyle = PAL.trophyWood;
+        ctx.fill();
+        ctx.stroke();
+
+        // Fresh-cut light wood end-grain stub at the sawed tip!
+        ctx.beginPath();
+        ctx.ellipse(tipX - 1, tipY + 8, 4.5, 8, 0.08, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.plankLight;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Tiny green sprig on the tip while the limb is still mostly intact
+        if (ratio > 0.62) {
+          drawFoliageCloud(tipX + 6, tipY - 10, 18 * ratio, 10 * ratio);
+        }
+
+        // Left upper branch
+        ctx.beginPath();
+        ctx.moveTo(-16 + wobble, -138);
+        ctx.quadraticCurveTo(-68 + wobble, -158, -94 + wobble, -144);
+        ctx.lineTo(-90 + wobble, -128);
+        ctx.quadraticCurveTo(-56 + wobble, -140, -10 + wobble, -122);
+        ctx.closePath();
+        ctx.fillStyle = PAL.trophyWood;
+        ctx.fill();
+        ctx.stroke();
+
+        // Fluffy Layered Cel-Shaded Green Foliage Clouds!
+        drawFoliageCloud(-86 + wobble, -152, 54, 28);
+        drawFoliageCloud(4 + wobble, -242, 74, 36);
+        drawFoliageCloud(66 + wobble, -174, 52, 26);
+
+        ctx.restore();
+
+        // Chunky Blue Ceramic Bonsai Pot
+        ctx.beginPath();
+        ctx.moveTo(px - 88, py - 58);
+        ctx.lineTo(px + 88, py - 58);
+        ctx.lineTo(px + 72, py);
+        ctx.lineTo(px - 72, py);
+        ctx.closePath();
+        ctx.fillStyle = PAL.blue;
+        ctx.fill();
+        // Lower-right cel shadow on pot
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = PAL.blueShade;
+        ctx.fillRect(px + 34, py - 60, 60, 64);
+        ctx.fillRect(px - 90, py - 14, 180, 18);
+        ctx.restore();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Top lip rim of bonsai pot
+        fillStrokeRR(px - 96, py - 70, 192, 18, 6, PAL.blue, 4.5);
+        ctx.fillStyle = PAL.cream;
+        roundRectPath(px - 84, py - 65, 58, 5, 2.5);
+        ctx.fill();
+      }
+
+      function drawFoliageCloud(cx, cy, rx, ry) {
+        const puffs = [
+          [cx - rx * 0.46, cy + 6, rx * 0.54, ry * 0.72],
+          [cx + rx * 0.46, cy + 6, rx * 0.54, ry * 0.72],
+          [cx, cy, rx, ry]
+        ];
+        // Outer ink outline pass
+        for (const [px, py, prx, pry] of puffs) {
+          ctx.beginPath();
+          ctx.ellipse(px, py, prx + 4.5, pry + 4.5, 0, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.ink;
+          ctx.fill();
+        }
+        // Merged flat green fill pass
+        for (const [px, py, prx, pry] of puffs) {
+          ctx.beginPath();
+          ctx.ellipse(px, py, prx, pry, 0, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.green;
+          ctx.fill();
+        }
+
+        // Lower cel shadow arc
+        ctx.beginPath();
+        ctx.ellipse(cx + 8, cy + ry * 0.42, rx * 0.8, ry * 0.38, 0, 0, Math.PI);
+        ctx.fillStyle = PAL.greenShade;
+        ctx.fill();
+
+        // Upper-left light green highlight puff
+        ctx.beginPath();
+        ctx.ellipse(cx - rx * 0.3, cy - ry * 0.42, rx * 0.32, ry * 0.28, -0.2, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.greenLight;
+        ctx.fill();
+      }
+
+      // 2. Miniature Circular Sawmill Station (Center)
+      function drawMiniSawmill() {
+        const mx = X_MILL + 34;
+        const my = FLOOR_Y;
+
+        // Shadow under sawmill bench
+        ctx.beginPath();
+        ctx.ellipse(mx, my + 5, 86, 10, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.3)";
+        ctx.fill();
+
+        // Spinning Steel Circular Saw Blade (peeking above table!)
+        const bx = mx + 8;
+        const by = my - 72;
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(worker.bladeAngle);
+        ctx.beginPath();
+        const teeth = 14;
+        for (let i = 0; i < teeth * 2; i++) {
+          const ang = (i / (teeth * 2)) * Math.PI * 2;
+          const r = i % 2 === 0 ? 32 : 24;
+          const tx = Math.cos(ang) * r;
+          const ty = Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(tx, ty);
+          else ctx.lineTo(tx, ty);
+        }
+        ctx.closePath();
+        ctx.fillStyle = PAL.wall;
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Center brass arbor nut
+        ctx.beginPath();
+        ctx.arc(0, 0, 8, 0, Math.PI * 2);
+        ctx.fillStyle = PAL.gold;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Log / Plank actively feeding through the spinning blade during milling!
+        if (worker.stage === "milling") {
+          const prog = worker.millProgress;
+          const lx = mx - 54 + prog * 68;
+          // Raw log left of blade
+          if (prog < 0.85) {
+            fillStrokeRR(lx, my - 88, 52 * (1 - prog * 0.5), 18, 6, PAL.trophyWood, 3.2);
+          }
+          // Fresh milled light plank emerging right of blade!
+          if (prog > 0.25) {
+            fillStrokeRR(mx + 12, my - 84, Math.min(54, (prog - 0.2) * 76), 13, 3, PAL.plankLight, 3);
+          }
+        }
+
+        // Sawmill Workbench Legs & Frame
+        fillStrokeRR(mx - 64, my - 66, 16, 66, 4, PAL.frame, 4);
+        fillStrokeRR(mx + 48, my - 66, 16, 66, 4, PAL.frameDark, 4);
+        // Cross brace + little red motor box
+        fillStrokeRR(mx - 50, my - 36, 100, 14, 4, PAL.frameDark, 3.5);
+        fillStrokeRR(mx - 28, my - 56, 48, 28, 6, PAL.red, 3.5);
+        // Tabletop deck
+        fillStrokeRR(mx - 76, my - 74, 152, 16, 5, PAL.wall, 4.5);
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(mx - 66, my - 70, 44, 4);
+      }
+
+      // 3. Miniature Roofed Lumber Shed & Growing Plank Stack (Right)
+      function drawLumberShed() {
+        const sx = 824;
+        const sy = FLOOR_Y;
+
+        // Shadow under shed
+        ctx.beginPath();
+        ctx.ellipse(sx, sy + 5, 96, 11, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.3)";
+        ctx.fill();
+
+        // Back wall timber posts
+        fillStrokeRR(sx - 76, sy - 168, 16, 168, 4, PAL.woodShade, 4.5);
+        fillStrokeRR(sx + 60, sy - 168, 16, 168, 4, PAL.woodShade, 4.5);
+        // Raised wooden pallet floor
+        fillStrokeRR(sx - 82, sy - 18, 164, 18, 5, PAL.trophyWood, 4.5);
+
+        // Neatly Stacked Milled Planks (grows live!)
+        const count = Math.min(12, worker.planksStored);
+        for (let i = 0; i < count; i++) {
+          const row = Math.floor(i / 2);
+          const col = i % 2;
+          const px = sx - 64 + col * 66;
+          const py = sy - 34 - row * 16;
+          fillStrokeRR(px, py, 60, 14, 3, PAL.plankLight, 3);
+          // End grain cel shade
+          ctx.fillStyle = PAL.trophyWood;
+          ctx.fillRect(px + 46, py + 2, 11, 10);
+        }
+
+        // Pitched Crimson Lumber Shed Roof
+        ctx.beginPath();
+        ctx.moveTo(sx - 98, sy - 160);
+        ctx.lineTo(sx, sy - 224);
+        ctx.lineTo(sx + 98, sy - 160);
+        ctx.lineTo(sx + 84, sy - 146);
+        ctx.lineTo(sx, sy - 200);
+        ctx.lineTo(sx - 84, sy - 146);
+        ctx.closePath();
+        ctx.fillStyle = PAL.red;
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Roof upper-left highlight stripe
+        ctx.strokeStyle = PAL.cream;
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(sx - 76, sy - 168);
+        ctx.lineTo(sx - 18, sy - 206);
+        ctx.stroke();
+      }
+
+      // 4. Adorable Miniature Lumberjack Guy!
+      function drawMiniLumberjack(time) {
+        const isWalking = worker.stage === "carry_log" || worker.stage === "carry_plank" || worker.stage === "return";
+        const stride = isWalking ? Math.sin(worker.walkPhase) * 10 : 0;
+        const bob = isWalking ? Math.abs(Math.sin(worker.walkPhase)) * -5 : 0;
+
+        // Ground shadow under tiny guy
+        ctx.beginPath();
+        ctx.ellipse(worker.x, FLOOR_Y + 4, 24, 6, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(27, 18, 8, 0.32)";
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(worker.x, FLOOR_Y - 56 + bob);
+        ctx.scale(worker.dir, 1);
+
+        // Legs & Tiny Work Boots
+        fillStrokeRR(-12 + stride * 0.6, 22, 11, 24, 4, PAL.blueShade, 3.2);
+        fillStrokeRR(-14 + stride * 0.6, 42, 16, 12, 4, PAL.woodShade, 3.2);
+
+        fillStrokeRR(2 - stride * 0.6, 22, 11, 24, 4, PAL.blue, 3.2);
+        fillStrokeRR(1 - stride * 0.6, 42, 16, 12, 4, PAL.woodShade, 3.2);
+
+        // Red Plaid Flannel Torso
+        fillStrokeRR(-16, -12, 32, 38, 9, PAL.red, 3.8);
+        // Plaid grid accent lines
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-14, 4);
+        ctx.lineTo(14, 4);
+        ctx.moveTo(0, -10);
+        ctx.lineTo(0, 24);
+        ctx.stroke();
+
+        // Blue Denim Overall Straps
+        ctx.fillStyle = PAL.blue;
+        ctx.fillRect(-10, -10, 5, 34);
+        ctx.fillRect(5, -10, 5, 34);
+
+        // Head & Expressive Cartoon Face
+        ctx.beginPath();
+        ctx.arc(0, -26, 17, 0, Math.PI * 2);
+        ctx.fillStyle = "#F0C5A2";
+        ctx.fill();
+        ctx.lineWidth = 3.8;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+
+        // Friendly beard & smile
+        ctx.beginPath();
+        ctx.arc(2, -22, 12, 0.1 * Math.PI, 0.85 * Math.PI);
+        ctx.fillStyle = PAL.trophyWoodShade;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Eyes
+        ctx.fillStyle = PAL.ink;
+        ctx.beginPath();
+        ctx.arc(6, -29, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Chunky Gold Lumberjack Hard Hat!
+        ctx.beginPath();
+        ctx.arc(0, -34, 18, Math.PI, Math.PI * 2);
+        ctx.closePath();
+        ctx.fillStyle = PAL.gold;
+        ctx.fill();
+        ctx.lineWidth = 3.6;
+        ctx.strokeStyle = PAL.ink;
+        ctx.stroke();
+        fillStrokeRR(-21, -36, 44, 7, 3.5, PAL.gold, 3.2);
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(-12, -45, 10, 4);
+
+        // Animated Arms + Tool / Carried Wood!
+        if (worker.stage === "sawing") {
+          const sawStroke = Math.sin(time * 18) * 14;
+          // Arm pushing/pulling hand saw
+          fillStrokeRR(2 + sawStroke * 0.4, -4, 24, 11, 5, PAL.red, 3.2);
+          // Hand Saw Blade + Wooden Handle
+          ctx.save();
+          ctx.translate(22 + sawStroke, -2);
+          fillStrokeRR(-6, -6, 14, 14, 4, PAL.trophyWood, 3);
+          ctx.beginPath();
+          ctx.moveTo(8, -4);
+          ctx.lineTo(44, -10);
+          ctx.lineTo(44, 2);
+          ctx.lineTo(8, 4);
+          ctx.closePath();
+          ctx.fillStyle = PAL.wall;
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+          ctx.restore();
+        } else if (worker.carrying === "log") {
+          // Hoisting chunky bonsai log proudly overhead!
+          fillStrokeRR(-10, -52, 11, 44, 5, PAL.red, 3.2);
+          fillStrokeRR(6, -52, 11, 44, 5, PAL.red, 3.2);
+          fillStrokeRR(-30, -68, 64, 19, 7, PAL.trophyWood, 3.8);
+          ctx.fillStyle = PAL.plankLight;
+          ctx.beginPath();
+          ctx.ellipse(32, -58.5, 4, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (worker.carrying === "plank") {
+          // Carrying neat fresh milled plank!
+          fillStrokeRR(-2, -10, 18, 12, 5, PAL.red, 3.2);
+          fillStrokeRR(-18, -22, 64, 14, 3.5, PAL.plankLight, 3.5);
+        } else {
+          // Swinging arm during walk/milling
+          const sw = Math.sin(time * 12) * 0.35;
+          ctx.save();
+          ctx.translate(2, -2);
+          ctx.rotate(sw);
+          fillStrokeRR(-5, 0, 12, 24, 5, PAL.red, 3.2);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawSawdustChips() {
+        for (const c of chips) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, c.life / 0.8);
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+          ctx.fillStyle = c.col;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = PAL.ink;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function update(dt) {
+        const mult = SPEEDS[speedIdx].mult;
+        const sdt = dt * mult;
+        simTime += sdt;
+
+        // Update sawdust particles
+        for (let i = chips.length - 1; i >= 0; i--) {
+          const c = chips[i];
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.vy += 240 * dt;
+          c.life -= dt;
+          if (c.life <= 0 || c.y > FLOOR_Y) chips.splice(i, 1);
+        }
+
+        if (!running) return;
+
+        // Sawmill blade spins fast while milling, idles gently otherwise
+        worker.bladeAngle += sdt * (worker.stage === "milling" ? 18 : 2.5);
+        worker.stageTimer += sdt;
+
+        if (worker.stage === "sawing") {
+          worker.dir = -1;
+          worker.x = getSawStandX();
+          worker.carrying = "none";
+          worker.sawSoundTimer -= sdt;
+          if (worker.sawSoundTimer <= 0) {
+            worker.sawSoundTimer = 0.28;
+            spawnSawdust(X_BONSAI_BASE + getLimbTipX(), FLOOR_Y - 108, 3, true);
+            playSound("saw");
+          }
+          if (worker.stageTimer >= 2.2) {
+            worker.stage = "carry_log";
+            worker.stageTimer = 0;
+            worker.carrying = "log";
+            worker.dir = 1;
+            updateStatus();
+          }
+        } else if (worker.stage === "carry_log") {
+          worker.dir = 1;
+          worker.walkPhase += sdt * 11;
+          worker.x += sdt * 124;
+          if (worker.x >= X_MILL) {
+            worker.x = X_MILL;
+            worker.stage = "milling";
+            worker.stageTimer = 0;
+            worker.carrying = "none";
+            worker.millProgress = 0;
+            updateStatus();
+          }
+        } else if (worker.stage === "milling") {
+          worker.dir = 1;
+          worker.millProgress = Math.min(1, worker.stageTimer / 1.9);
+          worker.sawSoundTimer -= sdt;
+          if (worker.sawSoundTimer <= 0) {
+            worker.sawSoundTimer = 0.16;
+            spawnSawdust(X_MILL + 42, FLOOR_Y - 82, 4, false);
+            playSound("mill");
+          }
+          if (worker.stageTimer >= 1.9) {
+            worker.stage = "carry_plank";
+            worker.stageTimer = 0;
+            worker.carrying = "plank";
+            updateStatus();
+          }
+        } else if (worker.stage === "carry_plank") {
+          worker.dir = 1;
+          worker.walkPhase += sdt * 11;
+          worker.x += sdt * 130;
+          if (worker.x >= X_SHED) {
+            worker.x = X_SHED;
+            worker.stage = "storing";
+            worker.stageTimer = 0;
+            updateStatus();
+          }
+        } else if (worker.stage === "storing") {
+          if (worker.stageTimer >= 0.45 && worker.carrying === "plank") {
+            worker.carrying = "none";
+            if (worker.planksStored >= 12) {
+              worker.planksStored = 1;
+              // Fresh regrow leaf burst on the bonsai limb when stack resets!
+              spawnSawdust(X_BONSAI_BASE + 92, FLOOR_Y - 114, 10, true);
+            } else {
+              worker.planksStored += 1;
+            }
+            worker.totalMilled += 1;
+            playSound("stack");
+            updateStatus();
+          }
+          if (worker.stageTimer >= 0.95) {
+            worker.stage = "return";
+            worker.stageTimer = 0;
+            worker.dir = -1;
+            updateStatus();
+          }
+        } else if (worker.stage === "return") {
+          worker.dir = -1;
+          worker.walkPhase += sdt * 12;
+          worker.x -= sdt * 155;
+          const targetX = getSawStandX();
+          if (worker.x <= targetX) {
+            worker.x = targetX;
+            worker.stage = "sawing";
+            worker.stageTimer = 0;
+            updateStatus();
+          }
+        }
+      }
+
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+        lastTime = ts;
+
+        update(dt);
+        drawBackdropAndShelf();
+        drawBonsaiTree(simTime);
+        drawMiniSawmill();
+        drawLumberShed();
+        drawMiniLumberjack(simTime);
+        drawSawdustChips();
+
+        animId = requestAnimationFrame(loop);
+      }
+
+      // Event Listeners
+      canvas.addEventListener("pointerdown", () => {
+        if (soundOn) initAudio();
+        jumpNextStage();
+      });
+
+      btnStep.addEventListener("click", () => {
+        if (soundOn) initAudio();
+        jumpNextStage();
+      });
+
+      btnSpeed.addEventListener("click", () => {
+        speedIdx = (speedIdx + 1) % SPEEDS.length;
+        btnSpeed.textContent = "Speed: " + SPEEDS[speedIdx].name;
+      });
+
+      btnClear.addEventListener("click", () => {
+        worker.planksStored = 0;
+        spawnSawdust(X_BONSAI_BASE + 92, FLOOR_Y - 114, 10, true);
+        if (soundOn) {
+          initAudio();
+          playSound("stack");
+        }
+        updateStatus();
+      });
+
+      btnPause.addEventListener("click", () => {
+        running = !running;
+        btnPause.textContent = running ? "Pause" : "Resume";
+        updateStatus();
+      });
+
+      btnSound.addEventListener("click", () => {
+        soundOn = !soundOn;
+        btnSound.textContent = soundOn ? "Sound: On" : "Sound: Off";
+        if (soundOn) initAudio();
+      });
+
+      window.onload = function () {
+        updateStatus();
+        if (animId) cancelAnimationFrame(animId);
+        lastTime = performance.now();
+        animId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
