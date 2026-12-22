@@ -4,8 +4,10 @@
     python3 tools/add_locker_props.py            # all lockers below
     python3 tools/add_locker_props.py shain galt # only these
 
-Shain: Zoolander poster and Stretch Armstrong. Cody: banana peel. Galt: Mario Kart star. Taylor: boxing robots on a new
-shelf. Waivers: the Hamburglar on his football shelf, which is made a little longer.
+Shain: Zoolander and SpongeBob posters, Stretch Armstrong, Riddler, blue Gatorade. Cody: banana peel, Embers poster, energy
+sword, Hungry Hungry Hippos. Galt: Mario Kart star, needler. Taylor: boxing robots and Juggernaut on a new shelf, Ed, Edd n
+Eddy poster. Waivers: the Hamburglar on his football shelf, made a little longer. Trey: Captain America's shield, Captain
+Planet poster. T Wood: Catwoman. Potter: Powerpuff Girls poster, Joker mask. Hudson: Loki on his toilet shelf, made longer.
 Potter's Men in Black DVD is part of the live TV widget, see tools/build_dvd_stack.py.
 
 Always starts from the pictures at commit BASE, so it can be re-run (new prop, moved prop) without compressing a picture
@@ -78,6 +80,47 @@ def place(im, name, cx, bottom, h, wall=None, shift=(13, 5), contact=None):
     im.alpha_composite(sp, (x, y))
 
 
+def hang(im, name, x, y, w, glow=None):
+    """Hang a picture or object on the wall: top left corner (x, y), w wide, with a cast shadow. glow: colour of a soft light around it."""
+    k = im.width / W
+    sp = sprite(name)
+    sp = sp.resize((round(w * k), round(sp.height * w * k / sp.width)), Image.LANCZOS)
+    at = (round(x * k), round(y * k))
+    sil = Image.new('L', im.size, 0)
+    sil.paste(sp.getchannel('A'), (at[0] + round(7 * k), at[1] + round(8 * k)))
+    tint(im, sil, WALL_SHADOW)
+    if glow:
+        sil = Image.new('L', im.size, 0)
+        sil.paste(sp.getchannel('A'), at)
+        tint(im, sil.filter(ImageFilter.GaussianBlur(11 * k)), glow)
+    im.alpha_composite(sp, at)
+
+
+def longer_shelf(im, d, col, end, rows, old_shadow, new_shadow, sample, dark, lit):
+    """Make a shelf with a free right end d longer. col: x range of clean shelf to repeat; end: outline of its right end;
+    rows: its top and bottom; old_shadow/new_shadow: the part of its wall shadow past the end, before and after;
+    sample: x range where dark (inside the shadow) and lit (just below it) rows show how much the shadow darkens the wall."""
+    k = im.width / W
+    S = lambda v: round(v * k)
+    mask = lambda pts: np.array(poly_mask(im.size, k, pts)).astype(float)[..., None] / 255
+    a = np.array(im.convert('RGB')).astype(float)
+    med = lambda y: np.median(a[S(y[0]):S(y[1]), S(sample[0]):S(sample[1])], axis=(0, 1))
+    ratio = med(dark) / med(lit)
+    m = mask(old_shadow)
+    out = a * (1 - m) + np.median(a[S(lit[0]):S(lit[1])], axis=0)[None, :, :] * m
+    m = mask(new_shadow)
+    out = out * (1 - m + m * ratio)
+    y0, y1 = S(rows[0]), S(rows[1])
+    strip = np.median(a[y0:y1, S(col[0]):S(col[1])], axis=1)
+    x0, x1 = end[0][0] - 1, end[0][0] + 2 + d
+    m = mask([(x0, rows[0] + 1), (x1, rows[0] + 1), (x1, rows[1] - 1), (x0, rows[1] - 1)])[y0:y1]
+    out[y0:y1] = out[y0:y1] * (1 - m) + strip[:, None, :] * m
+    m = mask(end)
+    m, src = np.roll(m, S(d), axis=1), np.roll(a, S(d), axis=1)
+    out = out * (1 - m) + src * m
+    return Image.fromarray(np.clip(out, 0, 255).astype('uint8')).convert('RGBA')
+
+
 # --------------------------------------------------------------------------------------------------------------- lockers
 
 def shain(im):
@@ -106,17 +149,26 @@ def shain(im):
     pin = pin.resize((round(8 * k),) * 2, Image.LANCZOS)
     for px in (x0 + 6, x0 + w - 6):
         im.alpha_composite(pin, (round(px * k) - pin.width // 2, round((y0 + 6) * k) - pin.height // 2))
+    hang(im, 'spongebob-poster.png', 350, 1501, 131)
+    place(im, 'gatorade.png', 344, 1858, 126, contact=(30, 6, 5))
+    # the Riddler stands on top of the Newton frame
+    place(im, 'riddler.png', 440, 739, 134, wall=[(130, 600), (560, 600), (560, 734), (130, 734)], shift=(10, 5))
     return im
 
 
 def cody(im):
     place(im, 'banana-peel.png', 463, 1860, 90, contact=(44, 7, 5))
+    hang(im, 'embers-poster.png', 352, 1106, 205)
+    # the bottom bay: the singing bass (ART_LIVE in js/trophy-case.js) hangs at y 1510-1670, x 297-603
+    hang(im, 'energy-sword.png', 644, 1462, 90, glow=(90, 190, 255, 150))
+    place(im, 'hungry-hippos.png', 584, 1770, 114, contact=(48, 6, 4))
     return im
 
 
 def galt(im):
     place(im, 'star.png', 690, 1396, 122, contact=(48, 6, 8),
           wall=[(560, 1215), (771, 1215), (771, 1352), (560, 1352)])
+    hang(im, 'needler.png', 492, 782, 214)
     return im
 
 
@@ -124,7 +176,7 @@ def taylor(im):
     k = im.width / W
     # shelf: free left end, right end against the side wall; deeper than the shelves above because it is seen from higher up
     yb, yf, face = 1532, 1588, 27
-    xl, xr, back_l, back_r = 452, 833, 427, 791
+    xl, xr, back_l, back_r = 358, 833, 333, 791
     drop = 37
     sh = poly_mask(im.size, k, [(back_l + 6, yf), (xr, yf), (xr, yf + face), (back_r, yf + face + drop), (xl + 34, yf + face + drop), (xl + 6, yf + face)])
     tint(im, sh, (28, 36, 48, 58))
@@ -149,46 +201,61 @@ def taylor(im):
             d.ellipse([x - lw / 2, y - lw / 2, x + lw / 2, y + lw / 2], fill=INK + (255,))
     im.alpha_composite(lay.resize((lay.width // n, lay.height // n), Image.LANCZOS), (ox, oy))
     # the ring's shadow on the shelf top follows its base
-    sp, h = sprite('boxing-robots.png'), 236
+    sp, h = sprite('boxing-robots.png'), 224
     sil = sp.getchannel('A').resize((round(sp.width * h * k / sp.height), round(h * k)), Image.LANCZOS)
     m = Image.new('L', im.size, 0)
-    m.paste(sil, (round(622 * k - sil.width / 2 + 13 * k), round((1584 - h - 4) * k)))
+    m.paste(sil, (round(632 * k - sil.width / 2 + 13 * k), round((1584 - h - 4) * k)))
     top = poly_mask(im.size, k, [(back_l + 5, yb + 2), (back_r - 1, yb + 2), (xr - 6, yf - 2), (xl + 1, yf - 2)])
     tint(im, Image.fromarray(np.minimum(np.array(m), np.array(top))), (26, 17, 10, 90))
-    place(im, 'boxing-robots.png', 622, 1584, h,
+    place(im, 'boxing-robots.png', 632, 1584, h,
           wall=[(110, 1300), (787, 1300), (787, yb - 2), (110, yb - 2)], shift=(16, 6))
+    place(im, 'juggernaut.png', 416, 1579, 150, contact=(52, 7, 8),
+          wall=[(110, 1300), (787, 1300), (787, yb - 2), (110, yb - 2)], shift=(14, 5))
+    hang(im, 'ed-edd-eddy-poster.png', 128, 1318, 188)
     return im
 
 
 def waivers(im):
-    k = im.width / W
-    S = lambda v: round(v * k)
-    a = np.array(im.convert('RGB')).astype(float)
-    out = a.copy()
-    d = 50                                          # how much longer the football shelf gets
-    end = [(350, 1085), (394, 1085), (394, 1130), (366, 1156), (350, 1156)]          # right end of the shelf as painted
-    # its shadow on the wall moves with it: dark wall = wall / shadow ratio measured where the painted shadow ends
-    ratio = np.median(a[S(1176):S(1184), S(396):S(410)], axis=(0, 1)) / np.median(a[S(1194):S(1202), S(396):S(410)], axis=(0, 1))
-    lit = np.median(a[S(1194):S(1200)], axis=0)                                      # clean wall row just below the shadow
-    old_edge = np.array(poly_mask(im.size, k, [(388, 1090), (394, 1088), (418, 1135), (418, 1192), (388, 1192)])).astype(float)[..., None] / 255
-    out = out * (1 - old_edge) + lit[None, :, :] * old_edge
-    new_sh = np.array(poly_mask(im.size, k, [(388, 1092), (391 + d, 1090), (456.5, 1122), (456.5, 1189), (388, 1189)])).astype(float)[..., None] / 255
-    out = out * (1 - new_sh + new_sh * ratio)
-    y0, y1 = S(1084), S(1157)
-    col = np.median(a[y0:y1, S(346):S(350)], axis=1)
-    fill = np.array(poly_mask(im.size, k, [(349, 1085), (352 + d, 1085), (352 + d, 1156), (349, 1156)])).astype(float)[y0:y1, :, None] / 255
-    out[y0:y1] = out[y0:y1] * (1 - fill) + col[:, None, :] * fill
-    dx = S(d)
-    m = np.array(poly_mask(im.size, k, end)).astype(float)[..., None] / 255
-    m, src = np.roll(m, dx, axis=1), np.roll(a, dx, axis=1)
-    out = out * (1 - m) + src * m
-    im = Image.fromarray(np.clip(out, 0, 255).astype('uint8')).convert('RGBA')
+    im = longer_shelf(im, 50, col=(346, 350), rows=(1084, 1157),
+                      end=[(350, 1085), (394, 1085), (394, 1130), (366, 1156), (350, 1156)],
+                      old_shadow=[(388, 1090), (394, 1088), (418, 1135), (418, 1192), (388, 1192)],
+                      new_shadow=[(388, 1092), (441, 1090), (456.5, 1122), (456.5, 1189), (388, 1189)],
+                      sample=(396, 410), dark=(1176, 1184), lit=(1194, 1200))
     place(im, 'hamburglar.png', 383, 1108, 128, contact=(34, 5, 5),
           wall=[(330, 980), (457, 980), (457, 1086), (330, 1086)], shift=(10, 4))
     return im
 
 
-LOCKERS = {f.__name__: f for f in (shain, cody, galt, taylor, waivers)}
+def trey(im):
+    hang(im, 'captain-planet-poster.png', 400, 1502, 160)
+    hang(im, 'cap-shield.png', 500, 638, 180)
+    return im
+
+
+def twood(im):
+    place(im, 'catwoman.png', 222, 1779, 186, contact=(62, 8, 4),
+          wall=[(125, 1552), (350, 1552), (350, 1722), (125, 1722)])       # stands on the stack of books
+    return im
+
+
+def potter(im):
+    hang(im, 'powerpuff-poster.png', 452, 160, 113)
+    hang(im, 'joker-mask.png', 574, 1504, 152)
+    return im
+
+
+def hudson(im):
+    im = longer_shelf(im, 95, col=(604, 609), rows=(1348, 1446),
+                      end=[(608, 1347), (618, 1347), (649, 1401), (649, 1446), (608, 1446)],
+                      old_shadow=[(643, 1400), (650, 1405), (668, 1429), (679, 1446), (677, 1497), (643, 1497)],
+                      new_shadow=[(643, 1407), (742, 1407), (761, 1431), (770, 1447), (768, 1495), (643, 1495)],
+                      sample=(652, 662), dark=(1480, 1490), lit=(1499, 1506))
+    place(im, 'loki.png', 660, 1396, 172, contact=(48, 6, 6),
+          wall=[(560, 1150), (770, 1150), (770, 1347), (560, 1347)])
+    return im
+
+
+LOCKERS = {f.__name__: f for f in (shain, cody, galt, taylor, waivers, trey, twood, potter, hudson)}
 
 if __name__ == '__main__':
     todo = sys.argv[1:] or list(LOCKERS)
