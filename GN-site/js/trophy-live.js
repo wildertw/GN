@@ -3694,7 +3694,7 @@
   var DVDTV_CROP = { x: 40, y: 66, w: 904, h: 458 };   // TV, player and DVD stack (no wall, no stand, no remote)
   var DVDTV_FULL = { x: 0, y: 0, w: 960, h: 590 };
   var STACK_SRC = 'img/trophy-case/live/dvd-stack.webp';
-  var STACK_BOX = [594, 233.5, 344, 284.5];            // where the stack is drawn; bottom edge on the stand (tools/build_dvd_stack.py)
+  var STACK_BOX = [594, 184.6, 344, 333.4];            // where the stack is drawn; bottom edge on the stand (tools/build_dvd_stack.py)
 
   function createDvdTv(canvas, opts) {
     opts = opts || {};
@@ -4402,7 +4402,7 @@
 
         ctx.restore();
 
-        // 6. The DVD Stack (the five on the player plus Men in Black, which has no scene) Sitting Right Beside the TV & DVD Player!
+        // 6. The DVD Stack (the five on the player plus three that have no scene, see tools/build_dvd_stack.py) Sitting Right Beside the TV & DVD Player!
         if (dvdStackLoaded) {
           // Ground shadow under DVD stack
           ctx.beginPath();
