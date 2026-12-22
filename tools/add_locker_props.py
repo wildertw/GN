@@ -250,6 +250,7 @@ def waivers(im):
 def trey(im):
     hang(im, 'captain-planet-poster.png', 400, 1502, 160)
     hang(im, 'cap-shield.png', 500, 638, 180)
+    hang(im, 'dx-sticker.png', 152, 1518, 212)      # above the live laptop
     place(im, 'hank.png', 777, 1134, 122, contact=(34, 5, 3))       # beside the bobblehead
     return im
 
@@ -264,6 +265,7 @@ def twood(im):
 def potter(im):
     hang(im, 'powerpuff-poster.png', 452, 160, 113)
     hang(im, 'joker-mask.png', 585, 1499, 128)
+    place(im, 'ronald.png', 300, 1594, 148, wall=[(125, 1445), (770, 1445), (770, 1600), (125, 1600)])       # waves over the live TV, which covers his legs
     place(im, 'stu-pickles.png', 786, 1861, 142, contact=(33, 5, 3))
     return im
 
@@ -318,8 +320,10 @@ def ian(im):
     draw_shelf(im, 1050, 1080, 22, front=(70, 408), back=(128, 428), free='right', drop=30, **colours,
                keep=[(222, 1128), (258, 1128), (288, 1106), (328, 1106), (356, 1128), (392, 1128), (392, 1200), (222, 1200)])
     wall = [(128, 957), (460, 957), (460, 1048), (128, 1048)]
-    place(im, 'luke.png', 186, 1077, 118, contact=(38, 5, 4), wall=wall, shift=(10, 4))
-    place(im, 'aquaman.png', 320, 1077, 118, contact=(52, 5, 4), wall=wall, shift=(10, 4))
+    place(im, 'luke.png', 133, 1077, 118, contact=(38, 5, 4), wall=wall, shift=(10, 4))
+    place(im, 'aquaman.png', 342, 1077, 118, contact=(52, 5, 4), wall=wall, shift=(10, 4))
+    place(im, 'tater-tots.png', 228, 1077, 74, contact=(46, 5, 4), wall=wall, shift=(10, 4))
+    place(im, 'oxiclean.png', 121, 1865, 84, contact=(44, 6, 5))      # on the floor, left of the fishing rods
     draw_shelf(im, 1064, 1096, 24, front=(684, 833), back=(664, 776), free='left', **colours)
     place(im, 'count.png', 737, 1094, 134, contact=(46, 5, 4), wall=[(664, 830), (772, 830), (772, 1062), (664, 1062)], shift=(10, 4))
     return im
