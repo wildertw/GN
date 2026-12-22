@@ -17,6 +17,13 @@ MAP = {
     'makers_mark_no_text.png': 'makers-mark-bottle.png',
     'natural_light_no_text.png': 'natty-light-can.png',
     'jim_beam_no_text.png': 'bourbon-bottle.png',        # Galt's bourbon
+    'evan_williams_no_text.png': 'evan-williams-bottle.png',   # Taylor
+    'crown_royal_no_text.png': 'crown-royal-bottle.png',       # T Wood
+    'miller_lite_no_text.png': 'miller-lite-can.png',          # Waivers
+    'goose_ipa_no_text.png': 'goose-ipa-bottle.png',           # Shain
+    'fireball_no_text.png': 'fireball-bottle.png',             # Shain
+    'jose_cuervo_no_text.png': 'jose-cuervo-bottle.png',       # Ian
+    'woodford_reserve_no_text.png': 'woodford-reserve-bottle.png',   # Ian
 }
 
 if __name__ == '__main__':

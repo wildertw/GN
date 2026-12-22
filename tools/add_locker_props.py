@@ -22,7 +22,7 @@ import swap_shain_hat
 ROOT = os.path.join(HERE, '..')
 ART = 'GN-site/img/trophy-case/lockers/%s.webp'
 PROPS = os.path.join(ROOT, 'GN-site', 'img', 'trophy-case', 'props')
-BASE = '8926486'
+BASE = 'aebe7f1'
 W = 900
 SS = 3
 INK = (22, 15, 11)
@@ -256,6 +256,13 @@ def trey(im):
 
 
 def twood(im):
+    # a pale scrap of the old bottle's base under the Crown Royal bag becomes part of the outline
+    k = im.width / W
+    x0, y0, x1, y1 = (round(v * k) for v in (334, 1484, 400, 1501))
+    box = np.array(im.crop((x0, y0, x1, y1)))
+    rgb = box[..., :3].astype(int)
+    box[(rgb.min(2) > 95) & (rgb.max(2) - rgb.min(2) < 40)] = INK + (255,)
+    im.paste(Image.fromarray(box), (x0, y0))
     place(im, 'catwoman.png', 222, 1779, 186, contact=(62, 8, 4),
           wall=[(125, 1552), (350, 1552), (350, 1722), (125, 1722)])       # stands on the stack of books
     place(im, 'r2d2.png', 422, 756, 136, wall=[(125, 604), (770, 604), (770, 750), (125, 750)])         # on top of the Urlacher frame
@@ -310,7 +317,22 @@ def hudson(im):
     return im
 
 
+def patch(im, pts, src, blur=.8):
+    """Cover the polygon with src, an RGB array the size of the picture."""
+    m = poly_mask(im.size, im.width / W, pts).filter(ImageFilter.GaussianBlur(blur * im.width / W))
+    im.paste(Image.fromarray(src.astype('uint8')), (0, 0), m)
+
+
 def ian(im):
+    # scraps of the old bottles that place_bottles.py left: a sliver and shadow beside the cans, the cut edge of the front can,
+    # and an edge beside the tequila bottle
+    k = im.width / W
+    a = np.array(im.convert('RGB'))
+    wall_row = np.median(a[round(1186 * k):round(1206 * k)], axis=0)
+    patch(im, [(563, 1210), (627, 1210), (627, 1263), (622, 1270), (621, 1277), (594, 1277.5), (589, 1281), (586, 1287), (583, 1296), (582, 1301), (577, 1295), (570, 1289), (563, 1287)],
+          np.repeat(wall_row[None], im.height, axis=0))
+    patch(im, [(490.8, 1338), (497.2, 1338), (497.2, 1378), (490.8, 1378)], np.roll(a, -round(7.5 * k), axis=1), .3)
+    ImageDraw.Draw(im).line([(x * k, y * k) for x, y in ((590, 1282), (587, 1287), (584, 1293), (583.2, 1300), (583.2, 1382))], fill=INK + (255,), width=round(3 * k), joint='curve')
     # a stray dark line left on the wall by the tunic clean-up: cover it with the wall just to its right
     k = im.width / W
     strip = im.crop((round(731 * k), round(880 * k), round(757 * k), round(1075 * k)))

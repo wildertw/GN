@@ -8,7 +8,9 @@ SPEC says, per locker, which found plates are which award (by their number in fi
 plates the finder misses (pale gold or tilted ones) by hand. DROP lists false finds.
 Award names are the `auto` names used in js/trophy-case.js: champion (wooden football), regSeasonBest (crown),
 runnerUp (silver cup), pointsLeader (golden football), lastPlace (toilet).
-Bronze medals (third place) and the weekly-high medals have no plate, so they have none here.
+The round medals have no plate, so the year goes on the disc: MEDALS lists each disc (award, centre x, centre y, radius, base px;
+measured with tools/find_medals.py-style circle fits) and the text box is put inside it. Bronze = third place (one per season);
+the gold medal is the weekly-high one and shows its count of weekly highs instead of a year.
 Re-run this and check the result with `python3 tools/find_plates.py <slug> overlay.png` after repainting a picture.
 """
 import json, os, sys
@@ -35,6 +37,20 @@ SPEC = {
 }
 
 
+MEDALS = {
+    'trey': [('third', 101.7, 384.1, 14.9), ('third', 155.0, 384.2, 14.7), ('third', 207.9, 382.9, 15.9), ('third', 261.1, 384.0, 14.7), ('weeklyHigh', 416.1, 382.8, 16.0)],
+    'potter': [('third', 102.0, 336.8, 17.9), ('third', 151.6, 347.5, 17.5), ('third', 201.8, 337.1, 17.8), ('weeklyHigh', 303.2, 380.7, 19.3)],
+    'taylor': [('third', 102.4, 311.6, 13.4), ('third', 146.4, 310.5, 14.1), ('third', 190.4, 310.3, 14.2), ('third', 234.3, 311.0, 14.0), ('third', 278.5, 311.5, 13.2), ('weeklyHigh', 357.6, 314.2, 15.3)],
+    'waivers': [('third', 96.8, 398.3, 15.8), ('third', 147.1, 398.4, 15.7), ('weeklyHigh', 227.6, 399.3, 18.5)],
+    'twood': [('third', 132.9, 397.5, 15.6), ('weeklyHigh', 193.9, 397.5, 15.7)],
+    'shain': [('third', 115.5, 382.3, 18.6), ('weeklyHigh', 188.9, 383.0, 17.7)],
+    'cody': [('weeklyHigh', 259.3, 344.4, 16.1)],
+    'ian': [('weeklyHigh', 264.9, 300.3, 15.0)],
+    'galt': [('third', 127.4, 343.2, 18.4), ('weeklyHigh', 199.9, 343.3, 18.3)],
+    'hudson': [('weeklyHigh', 167.7, 417.4, 15.3)],
+}
+
+
 def main():
     out = {'_about': 'Name plates in the finished locker pictures: [{t: award, b: [left, top, width, height]}] in pixels of the 518 px wide base picture. '
                      'Built by tools/build_plates.py. The site writes each season\'s year on the plates of that award, oldest first, in reading order.'}
@@ -48,6 +64,8 @@ def main():
                 continue
             for i in idx:
                 plates.append({'t': t, 'b': found[i]['box']})
+        for t, cx, cy, r in MEDALS.get(slug, []):
+            plates.append({'t': t, 'b': [round(cx - 0.65 * r, 1), round(cy - 0.32 * r, 1), round(1.3 * r, 1), round(0.64 * r, 1)]})
         plates.sort(key=lambda p: (round((p['b'][1] + p['b'][3]) / 60), p['b'][0]))   # reading order, shelf by shelf
         out[slug] = plates
         print(slug, len(plates), 'plates from', len(found), 'found')
