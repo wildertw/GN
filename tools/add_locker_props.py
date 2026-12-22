@@ -84,6 +84,16 @@ def place(im, name, cx, bottom, h, wall=None, shift=(13, 5), contact=None, w=Non
     return x / k, y / k, sp.width / k, sp.height / k
 
 
+MOVED = []
+
+
+def move(im, what, piece, *args, **kw):
+    """place() for a trophy lifted with cut(): also notes where it came from and went, which `--boxes` prints for its plate."""
+    to = place(im, piece, *args, **kw)
+    MOVED.append((what, piece.info['at'] + (piece.width * W / im.width,), to[:3]))
+    return to
+
+
 def hang(im, name, x, y, w, glow=None):
     """Hang a picture or object on the wall: top left corner (x, y), w wide, with a cast shadow. glow: colour of a soft light around it."""
     k = im.width / W
@@ -194,8 +204,20 @@ def shain(im):
         im.alpha_composite(pin, (round(px * k) - pin.width // 2, round((y0 + 6) * k) - pin.height // 2))
     hang(im, 'spongebob-poster.png', 350, 1501, 131)
     hang(im, 'pain-heals-poster.png', 129, 1501, 118)      # left of the live tube man, so he does not hide it
-    place(im, 'flava-flav.png', 140, 1862, 118, contact=(52, 6, 5))
-    place(im, 'american-dad.png', 794, 1870, 118, contact=(32, 5, 2))
+    # Flava Flav and Stan Smith stand on the shelf; the 2012 toilet and a beer trade places with them
+    toilet = cut(im, (131, 1222, 222, 1396), level=1351)
+    beer = cut(im, (655, 1186, 717, 1396), level=1351)
+    behind = profile(im, [(128, 245, 1192, 1214), (640, 720, 1176, 1184)])
+    refill(im, (1226, 1347), (133, 236), [(233, 237)], behind)
+    refill(im, (1347, 1394), (131, 237), [(223, 236)])
+    refill(im, (1188, 1347), (657, 717), [(650, 656), (714, 718)], behind)
+    refill(im, (1347, 1394), (660, 717), [(223, 236)])
+    refill(im, (1234, 1263), (717, 736), [(718, 734)], profile(im, [(717, 736, 1208, 1226)]), hold=(1208, 1226))
+    row = [(128, 1180), (772, 1180), (772, 1347), (128, 1347)]
+    place(im, 'flava-flav.png', 176, 1390, 150, contact=(60, 6, 5), wall=row)
+    place(im, 'american-dad.png', 687, 1394, 150, contact=(32, 5, 2), wall=row)
+    move(im, 'lastPlace 2012', toilet, 122, 1862, 150, contact=(36, 6, 5))
+    place(im, beer, 796, 1866, 178, contact=(24, 5, 3))
     place(im, 'gatorade.png', 344, 1858, 126, contact=(30, 6, 5))
     # the Riddler stands on top of the Newton frame
     place(im, 'riddler.png', 440, 739, 134, wall=[(130, 600), (560, 600), (560, 734), (130, 734)], shift=(10, 5))
@@ -204,26 +226,37 @@ def shain(im):
 
 def cody(im):
     place(im, 'banana-peel.png', 463, 1860, 90, contact=(44, 7, 5))
-    hang(im, 'embers-poster.png', 352, 1106, 205)
-    # the bottom bay: the singing bass (ART_LIVE in js/trophy-case.js) hangs at y 1510-1670, x 297-603
+    # the live singing bass hangs above the shelf (ART_LIVE in js/trophy-case.js), so the Embers are in the bottom bay
+    hang(im, 'embers-poster.png', 348, 1492, 215)
     hang(im, 'energy-sword.png', 644, 1462, 90, glow=(90, 190, 255, 150))
-    place(im, 'hungry-hippos.png', 584, 1770, 114, contact=(48, 6, 4))
+    # Hungry Hungry Hippos takes the place of the sunglasses, which lie on the parcel
+    glasses = cut(im, (435, 1328, 564, 1394), level=1352)
+    behind = profile(im, [(420, 566, 1290, 1322)])
+    refill(im, (1328, 1347), (436, 565), [(424, 434)], behind)
+    refill(im, (1347, 1394), (437, 565), [(434, 440), (546, 564), (644, 651)])
+    place(im, 'hungry-hippos.png', 502, 1389, 128, contact=(56, 6, 4), wall=[(420, 1200), (566, 1200), (566, 1347), (420, 1347)])
+    place(im, glasses, 584, 1748, 46)
     return im
 
 
 def galt(im):
-    place(im, 'star.png', 690, 1396, 122, contact=(48, 6, 8),
+    # the live sawmill stands on the shelf (ART_LIVE in js/trophy-case.js) beside the star; Bob and the bottle are on the floor
+    bottle = cut(im, (522, 1228, 584, 1398), level=1358)
+    refill(im, (1230, 1354), (522, 584), [(480, 512)], profile(im, [(320, 771, 1216, 1226)]))
+    refill(im, (1354, 1398), (506, 620), [(400, 490)])
+    place(im, 'star.png', 710, 1396, 116, contact=(46, 6, 8),
           wall=[(560, 1215), (771, 1215), (771, 1352), (560, 1352)])
+    place(im, 'bob.png', 392, 1860, 156, contact=(44, 6, 7))
+    place(im, bottle, 492, 1856, 164, contact=(32, 6, 5))
     hang(im, 'needler.png', 492, 782, 214)
     hang(im, 'spider-man-sticker.png', 399, 486, 118)
-    place(im, 'bob.png', 404, 1396, 162, contact=(44, 6, 7), wall=[(330, 1215), (771, 1215), (771, 1352), (330, 1352)])
-    hang(im, 'v-mask.png', 346, 1503, 142)      # above the live sawmill
+    hang(im, 'v-mask.png', 346, 1503, 142)
     hang(im, 'caddy-suit.png', 513, 1450, 172)      # the site writes the champion's name and year on it (data/plates.json)
     return im
 
 
 def taylor(im):
-    """Lifts everything off his shelves and lays it out again, trophies spread over four shelves and the toys at the bottom."""
+    """Lifts everything off his shelves and lays it out again, trophies, toys and gym gear mixed from top to bottom."""
     k = im.width / W
     champ = cut(im, (246, 172, 392, 402), base=394.5, bottom=399.5)
     crown = cut(im, (400, 276, 500, 402), base=394.5, bottom=399.5)
@@ -267,48 +300,42 @@ def taylor(im):
 
     wall_a = [(111, 122), (788, 122), (788, 395), (111, 395)]
     hang(im, sign, 402, 150, 354)
-    boxes = {}
-    a = lambda key, sp, cx, h: boxes.setdefault(key, place(im, sp, cx, 399, h, wall=wall_a))
-    a('champion 2012', champ, 186, 222)
-    a('crown 2013', crown, 330, 118)
-    a('apple', apple, 420, 74)
-    a('protein', protein, 520, 144)
-    a('football 2013', football, 632, 130)
-    a('bowflex', bowflex, 738, 104)
+    on = lambda sp, h, f=.42: (sp.width * h / sp.height * f, 5, 5)
+    move(im, 'champion 2012', champ, 186, 399, 222, wall=wall_a)
+    move(im, 'regSeasonBest 2013', crown, 325, 399, 118, wall=wall_a)
+    place(im, 'juggernaut.png', 451, 399, 150, wall=wall_a)
+    move(im, 'pointsLeader 2013', football, 592, 399, 130, wall=wall_a)
+    place(im, bowflex, 726, 399, 104, wall=wall_a)
     wall_b = [(480, 604), (788, 604), (788, 723), (480, 723)]
-    b = lambda key, sp, cx, h: boxes.setdefault(key, place(im, sp, cx, 740, h, wall=wall_b, contact=(sp.width * h / sp.height * .42, 5, 5)))
-    b('cup 2009', cup, 540, 126)
-    b('can', cans[0], 625, 98)
-    b('can', cans[1], 678, 98)
-    b('crown 2019', crown, 752, 112)
+    move(im, 'runnerUp 2009', cup, 538, 740, 126, wall=wall_b, contact=on(cup, 126))
+    place(im, 'caterpillar.png', 665, 742, 90, wall=wall_b, contact=(62, 5, 4))         # after the apple
+    place(im, apple, 774, 741, 66, wall=wall_b, contact=on(apple, 66))
     wall_c = [(480, 772), (788, 772), (788, 940), (480, 940)]
-    c = lambda key, sp, cx, h: boxes.setdefault(key, place(im, sp, cx, 962, h, wall=wall_c, contact=(sp.width * h / sp.height * .4, 5, 5)))
-    c('bobble', bobble, 540, 170)
-    c('football 2019', football, 646, 130)
-    c('cactus', cactus, 744, 158)
+    place(im, bobble, 540, 962, 170, wall=wall_c, contact=on(bobble, 170, .4))
+    move(im, 'pointsLeader 2019', football, 646, 962, 130, wall=wall_c, contact=on(football, 130, .4))
+    place(im, cactus, 744, 962, 158, wall=wall_c, contact=on(cactus, 158, .4))
+    # main shelf: the live T-Rex (ART_LIVE in js/trophy-case.js) walks on its left part
     wall_d = [(111, 994), (788, 994), (788, 1183), (111, 1183)]
-    d = lambda key, sp, cx, h: boxes.setdefault(key, place(im, sp, cx, 1214, h, wall=wall_d, contact=(sp.width * h / sp.height * .42, 7, 6)))
-    d('tilapia', tilapia, 184, 180)
-    d('champion 2019', champ, 326, 208)
-    d('bottle', sprite('evan-williams-bottle.png'), 456, 198)
-    d('cup 2024', cup, 578, 132)
-    d('toilet 2020', toilet, 726, 160)
+    place(im, 'evan-williams-bottle.png', 520, 1214, 198, wall=wall_d, contact=(28, 7, 6))
+    move(im, 'runnerUp 2024', cup, 618, 1214, 132, wall=wall_d, contact=on(cup, 132))
+    move(im, 'lastPlace 2020', toilet, 737, 1214, 160, wall=wall_d, contact=on(toilet, 160))
 
     hang(im, 'ed-edd-eddy-poster.png', 123, 1322, 145)
     hang(im, 'space-jam-poster.png', 276, 1322, 145)
-    # one more shelf: Juggernaut, and the caterpillar crawling over the dumbbells
+    # one more shelf
     draw_shelf(im, 1497, 1540, 26, front=(462, 833), back=(442, 789), free='left', top_at=(604, 952), face_at=(660, 991), side_at=(482, 980))
     wall_f = [(445, 1258), (788, 1258), (788, 1495), (445, 1495)]
-    place(im, 'juggernaut.png', 534, 1534, 160, contact=(52, 6, 5), wall=wall_f)
-    place(im, dumbbells, 706, 1535, 116, contact=(100, 8, 5), wall=wall_f)
-    place(im, 'caterpillar.png', 706, 1449, 110, turn=22)
-    # the boxing ring stands on the floor, whose back edge its far corner reaches
-    k3 = lambda pts: poly_mask(im.size, k, pts)
-    tint(im, k3([(520, 1812), (676, 1882), (700, 1884), (838, 1852), (800, 1815)]).filter(ImageFilter.GaussianBlur(2 * k)), (26, 17, 10, 100))
-    place(im, 'boxing-robots.png', 662, 1878, 236, wall=[(111, 1570), (787, 1570), (787, 1801), (111, 1801)], shift=(16, 6))
-    if '--boxes' in sys.argv:
-        print({n: (sp.info['at'], sp.width / k) for n, sp in (('champion', champ), ('crown', crown), ('football', football), ('cup', cup), ('toilet', toilet))})
-        print({n: tuple(round(v, 1) for v in bx) for n, bx in boxes.items() if n[-1].isdigit()})
+    move(im, 'regSeasonBest 2019', crown, 508, 1533, 118, contact=on(crown, 118), wall=wall_f)
+    place(im, protein, 601, 1533, 138, contact=on(protein, 138), wall=wall_f)
+    place(im, dumbbells, 733, 1535, 100, contact=(88, 8, 5), wall=wall_f)
+    # floor: the boxing ring's far corner reaches the back edge
+    wall_g = [(111, 1570), (787, 1570), (787, 1801), (111, 1801)]
+    tint(im, poly_mask(im.size, k, [(520, 1812), (676, 1882), (700, 1884), (838, 1852), (800, 1815)]).filter(ImageFilter.GaussianBlur(2 * k)), (26, 17, 10, 100))
+    place(im, 'boxing-robots.png', 662, 1878, 236, wall=wall_g, shift=(16, 6))
+    move(im, 'champion 2019', champ, 176, 1862, 208, wall=wall_g, contact=on(champ, 208))
+    place(im, tilapia, 306, 1860, 164, wall=wall_g, contact=on(tilapia, 164))
+    place(im, cans[0], 405, 1852, 98, wall=wall_g, contact=on(cans[0], 98))
+    place(im, cans[1], 456, 1864, 98, wall=wall_g, contact=on(cans[1], 98))
     return im
 
 
@@ -323,11 +350,23 @@ def waivers(im):
     return im
 
 
+CUP_HOLES = [(538, 1013), (627, 1013)]        # inside the handles of T Wood's left cup
+
+
 def trey(im):
     hang(im, 'captain-planet-poster.png', 400, 1502, 160)
     hang(im, 'cap-shield.png', 500, 638, 180)
-    hang(im, 'dx-sticker.png', 152, 1518, 212)      # above the live laptop
+    hang(im, 'dx-sticker.png', 152, 1518, 212)
     place(im, 'hank.png', 777, 1134, 122, contact=(34, 5, 3))       # beside the bobblehead
+    # the live laptop stands on the shelf (ART_LIVE in js/trophy-case.js), the two cups on the floor; they overlap in the
+    # picture, so both are drawn with the same cup from T Wood's
+    cup = cut(original('twood'), (512, 978, 656, 1160), holes=CUP_HOLES, level=1135)
+    behind = profile(im, [(84, 410, 1160, 1192)])
+    refill(im, (1200, 1255), (86, 361), [(362, 400)], behind, hold=(1200, 1240))
+    refill(im, (1255, 1348), (86, 352), [(362, 400)], behind, hold=(1200, 1240))
+    refill(im, (1348, 1394), (119, 352), [(228, 240)])
+    for year, cx in ((2019, 165), (2021, 302)):
+        move(im, 'runnerUp %d' % year, cup, cx, 1856, 176, contact=(50, 7, 6), wall=[(125, 1640), (380, 1640), (380, 1792), (125, 1792)])
     return im
 
 
@@ -339,9 +378,13 @@ def twood(im):
     rgb = box[..., :3].astype(int)
     box[(rgb.min(2) > 95) & (rgb.max(2) - rgb.min(2) < 40)] = INK + (255,)
     im.paste(Image.fromarray(box), (x0, y0))
+    cup = cut(im, (512, 978, 656, 1160), holes=CUP_HOLES, level=1135)
+    refill(im, (978, 1131), (512, 658), [(482, 498)], profile(im, [(480, 660, 952, 972)]))
+    refill(im, (1131, 1159), (535, 645), [(646, 680)])
     behind = [(125, 1552), (350, 1552), (350, 1722), (125, 1722)]
     place(im, 'shake-weight.png', 205, 1775, 82, wall=behind)       # on the stack of books
-    place(im, 'catwoman.png', 214, 1701, 146, contact=(44, 5, 3), wall=behind)       # stands on the box
+    move(im, 'runnerUp 2010', cup, 214, 1701, 140, contact=(44, 5, 3), wall=behind)       # stands on the box
+    place(im, 'catwoman.png', 588, 1155, 166, contact=(54, 7, 4), wall=[(480, 960), (770, 960), (770, 1131), (480, 1131)])
     place(im, 'r2d2.png', 422, 756, 136, wall=[(125, 604), (770, 604), (770, 750), (125, 750)])         # on top of the Urlacher frame
     place(im, 'home-alone-globe.png', 795, 1860, 118, contact=(38, 6, 4))
     return im
@@ -350,14 +393,22 @@ def twood(im):
 def potter(im):
     hang(im, 'powerpuff-poster.png', 452, 160, 113)
     hang(im, 'joker-mask.png', 585, 1499, 128)
-    place(im, 'ronald.png', 300, 1594, 148, wall=[(125, 1445), (770, 1445), (770, 1600), (125, 1600)])       # waves over the live TV, which covers his legs
-    place(im, 'stu-pickles.png', 786, 1861, 142, contact=(33, 5, 3))
+    # Ronald stands on the small shelf and Stu Pickles on the big one; the earbuds and the toilet trade places with them
+    buds = cut(im, (305, 974, 394, 1052), level=1031)
+    refill(im, (974, 1024), (306, 398), [(402, 426)], profile(im, [(296, 428, 954, 968)]))
+    refill(im, (1024, 1051), (306, 386), [(298, 305)])
+    refill(im, (1024, 1037), (386, 392), [(298, 305)])
+    place(im, 'ronald.png', 350, 1049, 142, contact=(34, 5, 4), wall=[(300, 950), (430, 950), (430, 1024), (300, 1024)])
+    place(im, buds, 300, 1556, 70)       # on the live TV
     hang(im, 'snowman-sticker.png', 393, 556, 78)
     # a bourbon bottle where the second Four Loko can stood
-    wall = profile(im, [(455, 660, 1196, 1224)])
-    refill(im, (1230, 1352), (554, 644), [(462, 474)], wall)
-    refill(im, (1352, 1393), (554, 645), [(456, 474)])
-    place(im, 'makers-mark-bottle.png', 596, 1387, 190, contact=(34, 6, 6), wall=[(455, 1180), (650, 1180), (650, 1352), (455, 1352)])
+    toilet = cut(im, (645, 1206, 771, 1397), level=1351)
+    wall = profile(im, [(455, 773, 1194, 1206)])
+    refill(im, (1206, 1352), (554, 772), [(462, 474)], wall)
+    refill(im, (1352, 1395), (554, 774), [(456, 474)])
+    place(im, 'makers-mark-bottle.png', 596, 1387, 190, contact=(34, 6, 6), wall=[(455, 1180), (772, 1180), (772, 1352), (455, 1352)])
+    place(im, 'stu-pickles.png', 712, 1389, 172, contact=(40, 6, 4), wall=[(455, 1180), (772, 1180), (772, 1352), (455, 1352)])
+    move(im, 'lastPlace 2022', toilet, 786, 1862, 146, contact=(44, 6, 4))
     return im
 
 
@@ -396,9 +447,8 @@ def hudson(im):
     refill(im, (1232, 1349), (312, 604), [(406, 414)], behind)
     refill(im, (1349, 1394), (312, 602), [(604, 630)])
     row = [(262, 1200), (770, 1200), (770, 1347), (262, 1347)]
-    seats = [place(im, toilet, cx, toilet.info['at'][1] + toilet.height / k, toilet.height / k, wall=row, contact=(38, 5, 4)) for cx in (306, 389, 472)]
-    if '--boxes' in sys.argv:
-        print('toilet', toilet.info['at'], toilet.width / k, seats)
+    for year, cx in ((2018, 306), (2019, 389), (2021, 472)):
+        move(im, 'lastPlace %d' % year, toilet, cx, toilet.info['at'][1] + toilet.height / k, toilet.height / k, wall=row, contact=(38, 5, 4))
     place(im, 'captain-hook.png', 558, 1397, 150, contact=(36, 5, 4), wall=row)
     # the same bottles, closer together, and the shopping cart with a Gatorade in it
     for name, cx, h in (('rumple-minze-bottle', 119, 233), ('titos-bottle', 184, 222), ('bud-light-bottle', 246, 202), ('bud-light-bottle', 305, 202)):
@@ -406,7 +456,13 @@ def hudson(im):
     place(im, 'grape-gatorade.png', 424, 1770, 150)
     place(im, 'shopping-cart.png', 423, 1858, 166, contact=(66, 7, 3))
     up = [(560, 1150), (770, 1150), (770, 1347), (560, 1347)]
-    place(im, 'loki.png', 654, 1396, 172, contact=(48, 6, 6), wall=up)
+    # Loki stands beside the books, the picture frame takes his place on the shelf below
+    frame = cut(im, (490, 944, 630, 1103), level=1074)
+    refill(im, (946, 1068), (490, 634), [(462, 486)], profile(im, [(455, 640, 924, 943)]))
+    refill(im, (1068, 1101), (493, 634), [(626, 633)])
+    refill(im, (1070, 1089), (485, 494), [(626, 633)])
+    place(im, 'loki.png', 560, 1104, 160, contact=(48, 6, 6), wall=[(455, 930), (634, 930), (634, 1068), (455, 1068)])
+    place(im, frame, 662, 1395, 150, contact=(52, 6, 6), wall=up)
     place(im, 'dennis.png', 757, 1397, 152, contact=(33, 5, 5), wall=up)
     place(im, 'green-notebook.png', 723, 1003, 42, w=134)       # lies on the stack of books
     return im
@@ -444,6 +500,15 @@ def ian(im):
     draw_shelf(im, 1064, 1096, 24, front=(684, 833), back=(664, 776), free='left', **colours)
     place(im, 'count.png', 737, 1094, 134, contact=(46, 5, 4), wall=[(664, 830), (772, 830), (772, 1062), (664, 1062)], shift=(10, 4))
     hang(im, 'grim-reaper.png', 618, 1456, 146)      # flies above the plants
+    # the live fish tank stands on the top shelf (ART_LIVE in js/trophy-case.js), two trophies on the floor instead
+    champ = cut(im, (237, 162, 350, 366), base=359.5, bottom=364.5)
+    crown = cut(im, (355, 232, 446, 366), base=359.5, bottom=364.5)
+    wall = profile(im, [(228, 545, 148, 162)])
+    refill(im, (164, 234), (236, 456), [(455, 540)], wall)
+    refill(im, (234, 360), (236, 456), [(455, 540)], wall, hold=(222, 234))
+    floor = [(125, 1640), (770, 1640), (770, 1790), (125, 1790)]
+    move(im, 'champion 2020', champ, 372, 1838, 194, contact=(54, 7, 6), wall=floor)
+    move(im, 'regSeasonBest 2017', crown, 506, 1838, 124, contact=(38, 6, 5), wall=floor)
     return im
 
 
@@ -454,6 +519,10 @@ if __name__ == '__main__':
     if any(s not in LOCKERS for s in todo):
         sys.exit(__doc__)
     for slug in todo:
+        MOVED.clear()
         im = LOCKERS[slug](original(slug)).convert('RGB')
         im.save(os.path.join(ROOT, ART % slug), quality=92, method=6)
         print(slug, im.size)
+        if '--boxes' in sys.argv:         # trophy, where it stood (x, y, width) and where it stands now
+            for what, was, now in MOVED:
+                print(' ', what, [round(v, 1) for v in was], [round(v, 1) for v in now])

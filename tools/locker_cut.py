@@ -76,9 +76,10 @@ def profile(im, pieces):
     return out
 
 
-def refill(im, rows, span, clean, prof=None):
+def refill(im, rows, span, clean, prof=None, hold=None):
     """Repaint span = (x0, x1) of these rows as bare surface. Each row takes its shade from the clean columns (x ranges) of the
-    same row; prof (a profile) adds the wall slats, without it the row is one colour (a shelf top or the floor)."""
+    same row; prof (a profile) adds the wall slats, without it the row is one colour (a shelf top or the floor).
+    hold = (y0, y1): take one shade from these rows for all of them, where no column is clean all the way down."""
     k = im.width / W
     a = np.array(im.convert('RGB')).astype(float)
     y0, y1 = (round(v * k) for v in rows)
@@ -86,5 +87,7 @@ def refill(im, rows, span, clean, prof=None):
     cols = np.concatenate([np.arange(round(l * k), round(r * k)) for l, r in clean])
     base = np.ones((im.width, 3)) if prof is None else np.maximum(prof, 1)
     ratio = np.median(a[y0:y1, cols] / base[cols], axis=1)
+    if hold:
+        ratio[:] = np.median(a[round(hold[0] * k):round(hold[1] * k), cols] / base[cols], axis=(0, 1))
     a[y0:y1, x0:x1] = base[None, x0:x1] * ratio[:, None]
     im.paste(Image.fromarray(np.clip(a, 0, 255).astype('uint8')))

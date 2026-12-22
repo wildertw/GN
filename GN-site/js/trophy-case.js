@@ -1965,16 +1965,16 @@
   // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv', 'bass', 'tubeman', 'laptop', 'trex', 'sawmill', 'golf', 'train') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
   // `hit` is the part of the box that can be tapped, if not all of it.
   var ART_LIVE = {
-    trey:    { base: [517, 1118], items: [{ type: 'laptop', label: 'Laptop', box: [66, 948, 160, 122] }] },
+    trey:    { base: [517, 1118], items: [{ type: 'laptop', label: 'Laptop', box: [60, 692, 144, 110] }] },
     potter:  { base: [518, 1118], items: [{ type: 'dvdtv', label: 'Live TV cycling through five DVDs', box: [78, 891, 366, 185] }] },
-    taylor:  { base: [672, 1451], items: [{ type: 'trex', label: 'Wind-up T-Rex toy', box: [75, 1265, 310, 134] }] },
+    taylor:  { base: [672, 1451], items: [{ type: 'trex', label: 'Wind-up T-Rex toy', box: [63, 788, 310, 134] }] },
     waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }] },
     twood:   { base: [518, 1118], items: [{ type: 'ncaatv', label: 'Live NCAA Football on an Xbox 360', box: [203, 916, 238, 155] }, { anim: 'lava-lamp', box: [401, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
     shain:   { base: [518, 1118], items: [{ type: 'tubeman', label: 'Live inflatable tube man', box: [32, 860, 240, 202] }, { anim: 'lava-lamp', box: [394, 160, 49, 80], clip: 'polygon(27% 0,70% 0,100% 90%,94% 100%,6% 100%,0 90%)', params: { colors: ['#e0453a', '#ffb02e'] } }] },
-    cody:    { base: [518, 1118], items: [{ type: 'bass', label: 'Live singing bass mount', box: [171, 868, 176, 92] }] },
-    galt:    { base: [518, 1118], items: [{ type: 'sawmill', label: 'Bonsai lumberjack sawmill', box: [146, 975, 229, 90] }] },
+    cody:    { base: [518, 1118], items: [{ type: 'bass', label: 'Live singing bass mount', box: [200, 641, 140, 73] }] },
+    galt:    { base: [518, 1118], items: [{ type: 'sawmill', label: 'Bonsai lumberjack sawmill', box: [193, 733, 178, 70] }] },
     hudson:  { base: [518, 1118], items: [{ anim: 'neon-art', box: [267, 435, 170, 66], rot: -21 }, { type: 'golf', label: 'Trackball arcade golf cabinet', box: [291, 867, 178, 202] }] },
-    ian:     { base: [518, 1118], items: [{ type: 'fishtank', label: 'Live fish tank', box: [176, 971, 160, 95] }, { type: 'train', label: 'Toy train', box: [40, 900, 439, 182], hit: [345, 992, 92, 78] }] }
+    ian:     { base: [518, 1118], items: [{ type: 'fishtank', label: 'Live fish tank', box: [136, 135, 122, 72.5] }, { type: 'train', label: 'Toy train', box: [40, 900, 439, 182], hit: [345, 992, 92, 78] }] }
   };
   var LIVE_TEXT = {
     fishtank: { open: 'Open the fish tank: feed the fish, make bubbles, tap the glass', hint: 'Tap the fish tank to feed the fish.' },
