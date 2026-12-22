@@ -68,7 +68,7 @@ def erase_box(a, k, box, ref_y, xcols=None, thr=22, keep_brown=True, hard=()):
     cx0 = max(0, int((min(p[0] for p in pts) - 70) * k)); cx1 = min(a.shape[1], int((max(p[0] for p in pts) + 40) * k))
     cy0 = max(0, int((min(p[1] for p in pts) - 60) * k)); cy1 = min(a.shape[0], int((max(p[1] for p in pts) + 70) * k))
     sh = lambda poly: [(p[0] - cx0 / k, p[1] - cy0 / k) for p in poly]
-    sub, ksub = _erase_box(a[cy0:cy1, cx0:cx1], k, [sh(p) for p in polys], ref_y - cy0 / k, thr, keep_brown, [])
+    sub, ksub = _erase_box(a[cy0:cy1, cx0:cx1], k, [sh(p) for p in polys], None if ref_y is None else ref_y - cy0 / k, thr, keep_brown, [])
     out = a.copy(); out[cy0:cy1, cx0:cx1] = sub
     keep = np.zeros(a.shape[:2], bool); keep[cy0:cy1, cx0:cx1] = ksub
     return out, keep
@@ -82,10 +82,13 @@ def _erase_box(a, k, box, ref_y, thr=22, keep_brown=True, hard=()):
     pts = [p for poly in polys for p in poly]
     x0 = int(min(p[0] for p in pts) * k); y0 = int(min(p[1] for p in pts) * k)
     x1 = int(max(p[0] for p in pts) * k); y1 = int(max(p[1] for p in pts) * k)
-    ry = int(round(ref_y * k))
-    row = a[ry - 1:ry + 2].mean(axis=0)
     from scipy.ndimage import gaussian_filter1d
-    seam = row / np.maximum(gaussian_filter1d(row, 8 * k / 3, axis=0), 1)          # slat seams as a ratio, per column
+    if ref_y is None:                                                              # no clean wall row to copy the seams from
+        seam = np.ones((a.shape[1], 3))
+    else:
+        ry = int(round(ref_y * k))
+        row = a[ry - 1:ry + 2].mean(axis=0)
+        seam = row / np.maximum(gaussian_filter1d(row, 8 * k / 3, axis=0), 1)      # slat seams as a ratio, per column
     from PIL import ImageDraw
     rim = Image.new('L', (a.shape[1], a.shape[0]), 0)
     for poly in polys:

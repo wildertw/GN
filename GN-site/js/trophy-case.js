@@ -1855,11 +1855,13 @@
   // the 518 px wide picture) and which award it belongs to; the seasons come from the same data as the built
   // cabinet. Each award's seasons, oldest first, go on its plates in reading order. A plate with no season stays blank.
   var PLATE_BASE_W = 518;
-  var PLATE_HIT_UP = { champion: 124, regSeasonBest: 70, runnerUp: 70, pointsLeader: 62, lastPlace: 64 };   // trophy height above its plate, base px
+  var PLATE_HIT_UP = { champion: 124, regSeasonBest: 70, runnerUp: 70, pointsLeader: 62, lastPlace: 64, third: 38, weeklyHigh: 38 };   // trophy (or ribbon) height above its plate, base px
+  // What is written on a plate or medal: the season, or for the gold weekly-high medal the number of weekly highs.
+  function plateVal(it) { return it.year || (it.auto === 'weeklyHigh' ? it.count : null) || null; }
   function plateSeasons(model) {
     var by = {};
     model.items.forEach(function (it) {
-      if (it.auto && it.year && PLATE_HIT_UP[it.auto]) (by[it.auto] = by[it.auto] || []).push(it);
+      if (it.auto && plateVal(it) && PLATE_HIT_UP[it.auto]) (by[it.auto] = by[it.auto] || []).push(it);
     });
     Object.keys(by).forEach(function (k) { by[k].sort(function (a, b) { return a.year - b.year; }); });
     return by;
@@ -1881,10 +1883,10 @@
     var years = '', hits = '';
     plates.forEach(function (p, i) {
       if (!p.item) return;
-      var b = p.b, label = p.item.year + ' ' + (p.item.name || AUTO_LABEL[p.t]);
-      var fs = Math.min(b[3] * 0.8, b[2] / 2.6) / W * 100;
+      var b = p.b, val = plateVal(p.item), label = val + ' ' + (p.item.name || AUTO_LABEL[p.t]);
+      var fs = Math.min(b[3] * 0.8, b[2] / (0.65 * Math.max(String(val).length, 2))) / W * 100;
       years += '<span class="gntc-yr" aria-hidden="true" style="left:' + pct(b[0], W) + ';top:' + pct(b[1], H) + ';width:' + pct(b[2], W) + ';height:' + pct(b[3], H) +
-        ';font-size:' + fs.toFixed(3) + 'cqw">' + p.item.year + '</span>';
+        ';font-size:' + fs.toFixed(3) + 'cqw">' + val + '</span>';
       var pad = Math.max(5, b[2] * 0.3), up = PLATE_HIT_UP[p.t];
       hits += '<button type="button" class="gntc-hit" data-plate="' + i + '" aria-label="' + esc(label) + '" style="left:' + pct(b[0] - pad, W) + ';top:' + pct(b[1] - up, H) +
         ';width:' + pct(b[2] + pad * 2, W) + ';height:' + pct(up + b[3] + 10, H) + '"></button>';
@@ -1906,7 +1908,7 @@
       var p = plates[parseInt(btn.getAttribute('data-plate'), 10)];
       if (!p || !p.item) return;
       current = btn;
-      tip.innerHTML = '<b>' + esc(String(p.item.year)) + '</b> ' + esc(p.item.name || AUTO_LABEL[p.t]) + (p.item.story ? '<span>' + esc(p.item.story) + '</span>' : '');
+      tip.innerHTML = '<b>' + esc(String(plateVal(p.item))) + '</b> ' + esc(p.item.name || AUTO_LABEL[p.t]) + (p.item.story ? '<span>' + esc(p.item.story) + '</span>' : '');
       tip.classList.add('on');
       var sr = stage.getBoundingClientRect(), br = btn.getBoundingClientRect();
       var w = tip.offsetWidth, h = tip.offsetHeight;
