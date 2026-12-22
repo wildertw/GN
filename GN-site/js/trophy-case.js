@@ -1962,12 +1962,12 @@
   // each box is [left, top, width, height] in those pixels, so they stay put if a larger render of the same
   // picture is installed. `anim` names a drawing from animInner(); `squash` flattens a circle into the
   // ellipse a round object makes in the picture; `clip` is a CSS clip-path for tapered shapes.
-  // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv', 'bass', 'tubeman', 'laptop', 'trex', 'sawmill', 'golf', 'train') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
+  // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv', 'bass', 'tubeman', 'laptop', 'trex', 'sawmill', 'golf', 'train', 'robots') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
   // `hit` is the part of the box that can be tapped, if not all of it.
   var ART_LIVE = {
     trey:    { base: [517, 1118], items: [{ type: 'laptop', label: 'Laptop', box: [60, 692, 144, 110] }] },
     potter:  { base: [518, 1118], items: [{ type: 'dvdtv', label: 'Live TV cycling through five DVDs', box: [78, 891, 366, 185] }] },
-    taylor:  { base: [672, 1451], items: [{ type: 'trex', label: 'Wind-up T-Rex toy', box: [63, 788, 310, 134] }] },
+    taylor:  { base: [672, 1451], items: [{ type: 'trex', label: 'Wind-up T-Rex toy', box: [63, 788, 310, 134] }, { type: 'robots', label: 'Boxing robots', box: [359.6, 1253.7, 265.1, 145.5] }] },
     waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }] },
     twood:   { base: [518, 1118], items: [{ type: 'ncaatv', label: 'Live NCAA Football on an Xbox 360', box: [203, 916, 238, 155] }, { anim: 'lava-lamp', box: [401, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
     shain:   { base: [518, 1118], items: [{ type: 'tubeman', label: 'Live inflatable tube man', box: [32, 860, 240, 202] }, { anim: 'lava-lamp', box: [394, 160, 49, 80], clip: 'polygon(27% 0,70% 0,100% 90%,94% 100%,6% 100%,0 90%)', params: { colors: ['#e0453a', '#ffb02e'] } }] },
@@ -1985,6 +1985,7 @@
     sawmill: { open: 'Open the bonsai sawmill: watch the lumberjack saw, mill and stack planks', hint: 'Tap the sawmill to jump to the next stage.' },
     tubeman: { open: 'Open the tube man: blast him with a gust, change his color', hint: 'Tap the tube man to blast him with a gust.' },
     bass: { open: 'Open the singing bass: pick a tune, flap the tail', hint: 'Tap the bass to start a song.' },
+    robots: { open: 'Open the boxing robots: throw a jab, land the knockout', hint: 'Tap the robots to box.' },
     train: { open: 'Open the toy train: send it off, blow the whistle', hint: 'Tap the train to drive it.' },
     dvdtv: { open: 'Open the TV: switch between the five DVDs on the player', hint: 'Tap the TV or the DVD stack to switch movies.' },
     ncaatv: { open: 'Open the TV: watch NCAA Football on the Xbox 360', hint: 'Tap the TV to snap the ball.' }
