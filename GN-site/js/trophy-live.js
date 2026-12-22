@@ -3694,6 +3694,7 @@
   var DVDTV_CROP = { x: 40, y: 66, w: 904, h: 458 };   // TV, player and DVD stack (no wall, no stand, no remote)
   var DVDTV_FULL = { x: 0, y: 0, w: 960, h: 590 };
   var STACK_SRC = 'img/trophy-case/live/dvd-stack.webp';
+  var STACK_BOX = [594, 184.6, 344, 333.4];            // where the stack is drawn; bottom edge on the stand (tools/build_dvd_stack.py)
 
   function createDvdTv(canvas, opts) {
     opts = opts || {};
@@ -4401,14 +4402,14 @@
 
         ctx.restore();
 
-        // 6. Our Exact Style-Bible 5-DVD Stack Sitting Right Beside the TV & DVD Player!
+        // 6. The DVD Stack (the five on the player plus three that have no scene, see tools/build_dvd_stack.py) Sitting Right Beside the TV & DVD Player!
         if (dvdStackLoaded) {
           // Ground shadow under DVD stack
           ctx.beginPath();
           ctx.ellipse(768, 474, 140, 18, 0, 0, Math.PI * 2);
           ctx.fillStyle = "rgba(27, 18, 8, 0.34)";
           ctx.fill();
-          ctx.drawImage(dvdStackImg, 594, 260, 344, 258);
+          ctx.drawImage(dvdStackImg, STACK_BOX[0], STACK_BOX[1], STACK_BOX[2], STACK_BOX[3]);
         }
 
         // 7. Chunky Cel-Shaded DVD Remote Control on the walnut stand in front

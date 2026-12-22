@@ -16,7 +16,7 @@ BASE_W = 518
 HAT = os.path.join(os.path.dirname(__file__), "..", "GN-site", "img", "trophy-case", "decor", "shain-cowboy-hat.png")
 WALL_X, WALL_Y, WALL_SRC = (327, 445), (566, 619), 563     # wall behind the hat; clean row above it
 SHELF_X, SHELF_Y, SHELF_SRC = (328, 445), (619, 643), (323, 327)   # shelf top and its edge lines; clean strip beside the hat
-HAT_AT = (385, 636, 108)      # centre x, bottom (brim sits on the shelf top) and width
+HAT_AT = (401, 636, 100)      # centre x, bottom (brim sits on the shelf top) and width; Stretch Armstrong stands to its left
 SHADOW = (4, 3)
 
 
