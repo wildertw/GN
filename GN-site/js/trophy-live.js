@@ -8696,6 +8696,157 @@
   }
 
   // ===========================================================================
+  // Boxing robots (Rex's locker)
+  // Five drawings from docs/design-handoff/live/boxing-robots-source.gif (tools/build_boxing_robots.py), played with the
+  // timing of the GIF: three rounds of jabs, then the knockout. In the full view either robot can be made to punch.
+  // ===========================================================================
+  var ROBOTS_CROP = { x: 0, y: 0, w: 512, h: 281 };    // the size of the GIF
+  var ROBOTS_FULL = { x: 0, y: 0, w: 960, h: 560 };
+  var ROBOTS_SRC = 'img/trophy-case/live/boxing-robots.webp';
+
+  function createBoxingRobots(canvas, opts) {
+    opts = opts || {};
+    var ctx, crop, TRANSPARENT = !!opts.transparent, onChange = opts.onChange || null;
+    var raf = 0, lastTs = 0, loopOn = false, keysOn = false;
+    var GUARD = 0, RED = 1, BLUE = 2, KO = 3, WIN = 4;
+    var W = 512, H = 281;
+    // [drawing, seconds, shift x, shift y]
+    var KNOCKOUT = [[KO, 0.07, 2, -1], [KO, 0.07, -1, 1], [KO, 0.11], [WIN, 1.1]];
+    var FIGHT = [[GUARD, 0.42], [RED, 0.15], [GUARD, 0.12], [BLUE, 0.15], [GUARD, 0.12], [RED, 0.12], [GUARD, 0.09], [BLUE, 0.12],
+      [GUARD, 0.09], [RED, 0.1], [GUARD, 0.08]].concat(KNOCKOUT);
+    var script = FIGHT, step = 0, pose = GUARD, left = FIGHT[0][1], playing = true, auto = true, knockouts = 0, soundOn = false, audioCtx = null;
+    var img = new Image(), ready = false;
+    img.onload = function () { ready = true; if (!loopOn) render(); };
+    img.src = ROBOTS_SRC;
+
+    function attach(cv, cr, scale, transparent) {
+      canvas = cv;
+      crop = cr || ROBOTS_CROP;
+      TRANSPARENT = !!transparent;
+      var s = scale || 1;
+      canvas.width = Math.max(40, Math.round(crop.w * s));
+      canvas.height = Math.max(24, Math.round(crop.h * s));
+      ctx = canvas.getContext('2d');
+    }
+
+    // ---- sound ----
+    function initAudio() {
+      if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function tone(from, to, at, len, vol, type) {
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(from, at);
+      o.frequency.exponentialRampToValueAtTime(to, at + len);
+      g.gain.setValueAtTime(vol, at);
+      g.gain.exponentialRampToValueAtTime(0.001, at + len);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(at); o.stop(at + len + 0.02);
+    }
+    function hit(p) {
+      if (!soundOn || !audioCtx) return;
+      var now = audioCtx.currentTime;
+      if (p === RED || p === BLUE) { tone(320, 120, now, 0.06, 0.07, 'square'); return; }
+      tone(180, 50, now, 0.16, 0.14, 'square');                                             // the knockout, the spring, the bell
+      tone(260, 1100, now + 0.1, 0.28, 0.05, 'sawtooth');
+      [0.45, 0.68, 0.91].forEach(function (t) { tone(1180, 1170, now + t, 0.4, 0.06, 'triangle'); });
+    }
+
+    // ---- the fight ----
+    function changed() { if (onChange) onChange(counts()); }
+    function show(i) {
+      var was = pose;
+      step = i;
+      pose = script[i][0];
+      left = script[i][1];
+      if (pose === was) return;
+      if (pose === RED || pose === BLUE || pose === KO) hit(pose);
+      if (pose === KO) knockouts++;
+      changed();
+    }
+    function play(list) { script = list; playing = true; show(0); }
+    function jab(p) { play([[p, 0.16], [GUARD, 0.7]]); }
+    function update(dt) {
+      if (!playing) return;
+      left -= dt;
+      if (left > 0) return;
+      if (step + 1 < script.length) show(step + 1);
+      else if (auto) play(FIGHT);
+      else { playing = false; if (pose !== GUARD) { script = [[GUARD, 0]]; show(0); } }
+    }
+
+    // ---- drawing ----
+    function drawRoom() {
+      var floor = 400, i;
+      ctx.fillStyle = '#7F8990'; ctx.fillRect(0, 0, 960, floor);
+      ctx.strokeStyle = '#4B525A'; ctx.lineWidth = 3;
+      for (i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(80 + i * 135, 0); ctx.lineTo(80 + i * 135, floor); ctx.stroke(); }
+      ctx.fillStyle = '#5B626B'; ctx.fillRect(0, floor, 960, 560 - floor);
+      ctx.fillStyle = '#1B1208'; ctx.fillRect(0, floor - 4, 960, 8);
+    }
+    function render() {
+      var s = script[step], k = TRANSPARENT ? 1 : 1.78;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(canvas.width / crop.w, 0, 0, canvas.height / crop.h, -crop.x * canvas.width / crop.w, -crop.y * canvas.height / crop.h);
+      if (!TRANSPARENT) { drawRoom(); ctx.translate((960 - W * k) / 2, 34); ctx.scale(k, k); }
+      ctx.fillStyle = 'rgba(27,18,8,.32)';
+      ctx.beginPath(); ctx.ellipse(258, 269, 250, 9, 0, 0, 7); ctx.fill();
+      if (ready) ctx.drawImage(img, 0, s[0] * H * 2, W * 2, H * 2, s[2] || 0, s[3] || 0, W, H);
+    }
+    function frame(ts) {
+      if (!loopOn) return;
+      var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+      lastTs = ts;
+      update(dt);
+      render();
+      raf = requestAnimationFrame(frame);
+    }
+
+    function counts() { return { pose: ['guard', 'red', 'blue', 'ko', 'win'][pose], knockouts: knockouts }; }
+    function act(name) {
+      if (soundOn) initAudio();
+      if (name === 'red') { jab(RED); return {}; }
+      if (name === 'blue') { jab(BLUE); return {}; }
+      if (name === 'ko') { play(KNOCKOUT.concat([[GUARD, 0.7]])); return {}; }
+      if (name === 'auto') { auto = !auto; if (auto && !playing) play(FIGHT); return { label: 'Auto Fight: ' + (auto ? 'ON' : 'OFF'), pressed: auto }; }
+      if (name === 'sound') { soundOn = !soundOn; if (soundOn) initAudio(); return { label: 'Sound: ' + (soundOn ? 'On' : 'Off'), pressed: soundOn }; }
+      return {};
+    }
+    function onKeyDown(e) {
+      if (!keysOn) return;
+      var name = { Space: 'ko', ArrowLeft: 'red', ArrowRight: 'blue' }[e.code];
+      if (!name) return;
+      e.preventDefault();
+      act(name);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    attach(canvas, opts.crop, opts.scale, opts.transparent);
+
+    return {
+      start: function () { if (loopOn) return; loopOn = true; lastTs = performance.now(); raf = requestAnimationFrame(frame); },
+      stop: function () { loopOn = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+      renderOnce: render, attach: attach,
+      isRunning: function () { return loopOn; },
+      enableKeys: function (on) { keysOn = !!on; },
+      act: act,
+      dropAt: function (clientX) {                      // a click on a robot makes that one punch
+        var r = canvas.getBoundingClientRect();
+        act(clientX < r.left + r.width / 2 ? 'red' : 'blue');
+      },
+      counts: counts,
+      setOnChange: function (fn) { onChange = fn; },
+      destroy: function () {
+        this.stop();
+        window.removeEventListener('keydown', onKeyDown);
+        if (audioCtx && audioCtx.close) { try { audioCtx.close(); } catch (e) { /* already closed */ } }
+        audioCtx = null; soundOn = false;
+      }
+    };
+  }
+
+  // ===========================================================================
   // Toy train (Ian's locker). The engine is a sprite (tools/build_train.py); its wheels, connecting rod and steam are drawn
   // moving on top. In the locker it waits by the plants, then runs along the front of the floor, leaves on the left and
   // comes back from the right. The full view is the same train, larger, on a track.
@@ -9024,6 +9175,13 @@
       canvasLabel: 'A smiling blue toy steam train with turning wheels and puffs of steam. Click to send it off.',
       buttons: [['go', 'All Aboard!', ''], ['whistle', 'Whistle', 'r'], ['speed', 'Speed: Normal', 'b'], ['auto', 'Auto Run: ON', 'g'], ['sound', 'Sound: Off', 's']],
       status: function (c) { return (c.moving ? 'ROLLING' : 'AT THE STATION') + ' \u00b7 ' + c.trips + (c.trips === 1 ? ' TRIP' : ' TRIPS'); }
+    },
+    robots: {
+      create: createBoxingRobots, crop: ROBOTS_CROP, full: ROBOTS_FULL, title: 'Boxing robots',
+      hint: 'Click a robot to make it punch, or use the left and right arrow keys. Space lands the knockout. Esc goes back to the locker.',
+      canvasLabel: 'A red and a blue toy robot boxing in a yellow ring. Click a robot to make it punch.',
+      buttons: [['ko', 'Knockout!', ''], ['red', 'Red Jab', 'r'], ['blue', 'Blue Jab', 'b'], ['auto', 'Auto Fight: ON', 'g'], ['sound', 'Sound: Off', 's']],
+      status: function (c) { return { guard: 'GUARD UP', red: 'RED JABS', blue: 'BLUE JABS', ko: 'KNOCKOUT!', win: 'RED WINS' }[c.pose] + ' \u00b7 ' + c.knockouts + (c.knockouts === 1 ? ' KNOCKOUT' : ' KNOCKOUTS'); }
     }
   };
 })();

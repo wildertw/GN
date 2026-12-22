@@ -328,10 +328,8 @@ def taylor(im):
     move(im, 'regSeasonBest 2019', crown, 508, 1533, 118, contact=on(crown, 118), wall=wall_f)
     place(im, protein, 601, 1533, 138, contact=on(protein, 138), wall=wall_f)
     place(im, dumbbells, 733, 1535, 100, contact=(88, 8, 5), wall=wall_f)
-    # floor: the boxing ring's far corner reaches the back edge
+    # floor: the live boxing robots (ART_LIVE in js/trophy-case.js) stand on the right half
     wall_g = [(111, 1570), (787, 1570), (787, 1801), (111, 1801)]
-    tint(im, poly_mask(im.size, k, [(520, 1812), (676, 1882), (700, 1884), (838, 1852), (800, 1815)]).filter(ImageFilter.GaussianBlur(2 * k)), (26, 17, 10, 100))
-    place(im, 'boxing-robots.png', 662, 1878, 236, wall=wall_g, shift=(16, 6))
     move(im, 'champion 2019', champ, 176, 1862, 208, wall=wall_g, contact=on(champ, 208))
     place(im, tilapia, 306, 1860, 164, wall=wall_g, contact=on(tilapia, 164))
     place(im, cans[0], 405, 1852, 98, wall=wall_g, contact=on(cans[0], 98))
