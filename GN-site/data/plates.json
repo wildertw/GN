@@ -1,5 +1,5 @@
 {
- "_about": "Name plates in the finished locker pictures: [{t: award, b: [left, top, width, height]}] in pixels of the 518 px wide base picture. Built by tools/build_plates.py. The site writes each season's year on the plates of that award, oldest first, in reading order.",
+ "_about": "Name plates in the finished locker pictures: [{t: award, b: [left, top, width, height]}] in pixels of the 518 px wide base picture. Built by tools/build_plates.py. The site writes each season's year on the plates of that award, oldest first, in reading order. A caddy suit is {t: 'caddy', year, b: name box, y: year box, h: tap area}: the site writes that season's champion on it.",
  "trey": [
   {
    "t": "champion",
@@ -694,6 +694,28 @@
     29.2,
     8.6
    ]
+  },
+  {
+   "t": "caddy",
+   "year": 2024,
+   "b": [
+    355.2,
+    445.7,
+    56.5,
+    21.4
+   ],
+   "y": [
+    355.2,
+    473,
+    56.5,
+    14
+   ],
+   "h": [
+    321,
+    351,
+    122.6,
+    206
+   ]
   }
  ],
  "cody": [
@@ -785,6 +807,28 @@
     782.3,
     24.9,
     8.6
+   ]
+  },
+  {
+   "t": "caddy",
+   "year": 2023,
+   "b": [
+    346.6,
+    478.5,
+    74.4,
+    27
+   ],
+   "y": [
+    346.6,
+    511,
+    74.4,
+    17
+   ],
+   "h": [
+    308,
+    360,
+    152,
+    278
    ]
   }
  ],
@@ -933,6 +977,28 @@
     624,
     23,
     11
+   ]
+  },
+  {
+   "t": "caddy",
+   "year": 2025,
+   "b": [
+    322.7,
+    910.7,
+    45.7,
+    17.4
+   ],
+   "y": [
+    322.7,
+    933,
+    45.7,
+    11.5
+   ],
+   "h": [
+    295.3,
+    834.6,
+    99,
+    166.3
    ]
   }
  ],

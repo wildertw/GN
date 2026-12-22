@@ -50,10 +50,18 @@ MEDALS = {
     'hudson': [('weeklyHigh', 167.7, 417.4, 15.3)],
 }
 
+# Caddy suits: last place caddies for that season's champion (first done after 2023). season, name box, year box, tap area.
+CADDY = {
+    'cody': (2023, [346.6, 478.5, 74.4, 27], [346.6, 511, 74.4, 17], [308, 360, 152, 278]),
+    'shain': (2024, [355.2, 445.7, 56.5, 21.4], [355.2, 473, 56.5, 14], [321, 351, 122.6, 206]),
+    'galt': (2025, [322.7, 910.7, 45.7, 17.4], [322.7, 933, 45.7, 11.5], [295.3, 834.6, 99, 166.3]),
+}
+
 
 def main():
     out = {'_about': 'Name plates in the finished locker pictures: [{t: award, b: [left, top, width, height]}] in pixels of the 518 px wide base picture. '
-                     'Built by tools/build_plates.py. The site writes each season\'s year on the plates of that award, oldest first, in reading order.'}
+                     'Built by tools/build_plates.py. The site writes each season\'s year on the plates of that award, oldest first, in reading order.'
+                     " A caddy suit is {t: 'caddy', year, b: name box, y: year box, h: tap area}: the site writes that season's champion on it."}
     for slug, spec in SPEC.items():
         _, _, found = candidates(slug)
         plates = []
@@ -67,6 +75,9 @@ def main():
         for t, cx, cy, r in MEDALS.get(slug, []):
             plates.append({'t': t, 'b': [round(cx - 0.65 * r, 1), round(cy - 0.32 * r, 1), round(1.3 * r, 1), round(0.64 * r, 1)]})
         plates.sort(key=lambda p: (round((p['b'][1] + p['b'][3]) / 60), p['b'][0]))   # reading order, shelf by shelf
+        if slug in CADDY:
+            yr, b, y, h = CADDY[slug]
+            plates.append({'t': 'caddy', 'year': yr, 'b': b, 'y': y, 'h': h})
         out[slug] = plates
         print(slug, len(plates), 'plates from', len(found), 'found')
     with open(OUT, 'w') as f:

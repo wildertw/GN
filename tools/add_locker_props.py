@@ -56,11 +56,14 @@ def tint(im, mask, rgba):
     im.alpha_composite(lay)
 
 
-def place(im, name, cx, bottom, h, wall=None, shift=(13, 5), contact=None, w=None):
+def place(im, name, cx, bottom, h, wall=None, shift=(13, 5), contact=None, w=None, turn=0):
     """Stand a prop at (cx, bottom), h tall. wall: polygon of bare wall that catches its cast shadow.
-    contact: (half width, half height, dx) of the flat shadow on the surface it stands on. w: width, if not in proportion."""
+    contact: (half width, half height, dx) of the flat shadow on the surface it stands on. w: width, if not in proportion. turn: degrees counterclockwise."""
     k = im.width / W
     sp = sprite(name)
+    if turn:
+        sp = sp.rotate(turn, Image.BICUBIC, expand=True)
+        sp = sp.crop(sp.getbbox())
     H = round(h * k)
     sp = sp.resize((round(w * k) if w else round(sp.width * H / sp.height), H), Image.LANCZOS)
     x, y = round(cx * k - sp.width / 2), round(bottom * k) - H
@@ -208,9 +211,10 @@ def galt(im):
     place(im, 'star.png', 690, 1396, 122, contact=(48, 6, 8),
           wall=[(560, 1215), (771, 1215), (771, 1352), (560, 1352)])
     hang(im, 'needler.png', 492, 782, 214)
-    hang(im, 'spider-man-sticker.png', 405, 478, 108)
+    hang(im, 'spider-man-sticker.png', 399, 486, 118)
     place(im, 'bob.png', 404, 1396, 162, contact=(44, 6, 7), wall=[(330, 1215), (771, 1215), (771, 1352), (330, 1352)])
-    hang(im, 'v-mask.png', 432, 1503, 142)      # above the live sawmill
+    hang(im, 'v-mask.png', 346, 1503, 142)      # above the live sawmill
+    hang(im, 'caddy-suit.png', 513, 1450, 172)      # the site writes the champion's name and year on it (data/plates.json)
     return im
 
 
@@ -233,6 +237,7 @@ def taylor(im):
           wall=[(110, 1660), (787, 1660), (787, 1806), (110, 1806)], shift=(14, 5))
     hang(im, 'ed-edd-eddy-poster.png', 123, 1322, 145)
     hang(im, 'space-jam-poster.png', 276, 1322, 145)
+    place(im, 'caterpillar.png', 646, 1764, 122, turn=22)      # crawling over the dumbbells
     return im
 
 
@@ -266,6 +271,7 @@ def twood(im):
     place(im, 'catwoman.png', 222, 1779, 186, contact=(62, 8, 4),
           wall=[(125, 1552), (350, 1552), (350, 1722), (125, 1722)])       # stands on the stack of books
     place(im, 'r2d2.png', 422, 756, 136, wall=[(125, 604), (770, 604), (770, 750), (125, 750)])         # on top of the Urlacher frame
+    place(im, 'home-alone-globe.png', 795, 1860, 118, contact=(38, 6, 4))
     return im
 
 
@@ -274,6 +280,7 @@ def potter(im):
     hang(im, 'joker-mask.png', 585, 1499, 128)
     place(im, 'ronald.png', 300, 1594, 148, wall=[(125, 1445), (770, 1445), (770, 1600), (125, 1600)])       # waves over the live TV, which covers his legs
     place(im, 'stu-pickles.png', 786, 1861, 142, contact=(33, 5, 3))
+    hang(im, 'snowman-sticker.png', 393, 556, 78)
     return im
 
 
@@ -348,6 +355,7 @@ def ian(im):
     place(im, 'oxiclean.png', 121, 1865, 84, contact=(44, 6, 5))      # on the floor, left of the fishing rods
     draw_shelf(im, 1064, 1096, 24, front=(684, 833), back=(664, 776), free='left', **colours)
     place(im, 'count.png', 737, 1094, 134, contact=(46, 5, 4), wall=[(664, 830), (772, 830), (772, 1062), (664, 1062)], shift=(10, 4))
+    hang(im, 'grim-reaper.png', 618, 1456, 146)      # flies above the plants
     return im
 
 

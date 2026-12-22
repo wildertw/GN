@@ -8695,6 +8695,248 @@
     };
   }
 
+  // ===========================================================================
+  // Toy train (Ian's locker). The engine is a sprite (tools/build_train.py); its wheels, connecting rod and steam are drawn
+  // moving on top. In the locker it waits by the plants, then runs along the front of the floor, leaves on the left and
+  // comes back from the right. The full view is the same train, larger, on a track.
+  // Engine coordinates below are the pixels of docs/design-handoff/live/toy-train-source.webp.
+  // ===========================================================================
+  var TRAIN_CROP = { x: 0, y: 0, w: 960, h: 398 };     // the locker floor, wall to wall (ART_LIVE.ian)
+  var TRAIN_FULL = { x: 0, y: 0, w: 960, h: 560 };
+  var TRAIN_SRC = 'img/trophy-case/live/toy-train.webp';
+  var TRAIN_TOP = 150;                                 // the sprite starts at this row of the source
+  // zoom, where it waits (engine middle, wheel line), how far the floor line drops per pixel to the left, top speed, acceleration
+  var TRAIN_IN_LOCKER = { zoom: 0.44, x: 768, y: 359, slope: 0.045, top: 250, acc: 110 };
+  var TRAIN_IN_FULL = { zoom: 1.02, x: 520, y: 470, slope: 0.285, top: 420, acc: 170 };
+
+  function createToyTrain(canvas, opts) {
+    opts = opts || {};
+    var ctx, crop, TRANSPARENT = !!opts.transparent, onChange = opts.onChange || null;
+    var raf = 0, lastTs = 0, loopOn = false, keysOn = false;
+    var INK = '#1B1208', GOLD = '#F6C244', BLUE = '#2E9BCB', DARK = '#3B3B3B';
+    var MID = 210, HALF = 210, WHEEL_LINE = 478;       // engine middle and half width; the wheels' height at the middle
+    var SPEEDS = [{ name: 'Normal', k: 1 }, { name: 'Express', k: 1.7 }, { name: 'Easy', k: 0.6 }];
+    var L = TRAIN_IN_LOCKER;
+    var gone = 0, v = 0, moving = false, wait = 2.5;   // distance since the station, speed, seconds left at the station
+    var turned = 0, toot = 0, sinceChug = 0, trips = 0, speedIdx = 0, auto = true, soundOn = false, audioCtx = null;
+    var puffs = [], nextPuff = 0;
+    var img = new Image(), ready = false;
+    img.onload = function () { ready = true; if (!loopOn) render(); };
+    img.src = TRAIN_SRC;
+
+    function lap() { return crop.w + 2 * HALF * L.zoom + 40; }
+    function attach(cv, cr, scale, transparent) {
+      var old = crop ? lap() : 0;
+      canvas = cv;
+      crop = cr || TRAIN_CROP;
+      TRANSPARENT = !!transparent;
+      L = TRANSPARENT ? TRAIN_IN_LOCKER : TRAIN_IN_FULL;
+      if (old) { gone *= lap() / old; v *= lap() / old; }
+      var s = scale || 0.5;
+      canvas.width = Math.max(40, Math.round(crop.w * s));
+      canvas.height = Math.max(24, Math.round(crop.h * s));
+      ctx = canvas.getContext('2d');
+      puffs = [];
+      for (var i = 0; i < 3; i++) addPuff(0.35 + i * 0.5);   // some steam even when nothing moves (reduced motion)
+    }
+
+    // ---- where it is ----
+    function trainX() {
+      var x = L.x - gone, edge = -HALF * L.zoom - 20;
+      return x < edge ? x + lap() : x;
+    }
+    function lineY(x) { return L.y + (L.x - x) * L.slope; }
+    function toScene(px, py) { var x = trainX(); return { x: x + (px - MID) * L.zoom, y: lineY(x) + (py - WHEEL_LINE) * L.zoom }; }
+
+    function addPuff(age) {
+      var p = toScene(117 + (Math.random() - 0.5) * 14, 172);
+      var a = age || 0;
+      puffs.push({ x: p.x + a * 16 * L.zoom, y: p.y - a * 62 * L.zoom, vx: 10 + Math.random() * 18, vy: -62 - Math.random() * 14, age: a, life: 1.7 + Math.random() * 0.5, r: 21 + Math.random() * 7 });
+    }
+
+    // ---- sound ----
+    function initAudio() {
+      if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function tone(freq, at, len, vol, type) {
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(freq, at);
+      g.gain.setValueAtTime(0.001, at);
+      g.gain.linearRampToValueAtTime(vol, at + Math.min(0.05, len / 4));
+      g.gain.exponentialRampToValueAtTime(0.001, at + len);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(at); o.stop(at + len + 0.02);
+    }
+    function whistle() {
+      toot = 0.95;
+      for (var i = 0; i < 3; i++) addPuff(i * 0.12);
+      if (!soundOn || !audioCtx) return;
+      var now = audioCtx.currentTime;
+      [[0, 0.22], [0.3, 0.65]].forEach(function (t) { [622, 740, 932].forEach(function (f) { tone(f, now + t[0], t[1], 0.045); }); });
+    }
+    function chug() { if (soundOn && audioCtx) tone(95, audioCtx.currentTime, 0.07, 0.09, 'square'); }
+
+    // ---- motion ----
+    function depart() {
+      whistle();
+      if (!moving) { moving = true; wait = 0; }
+      changed();
+    }
+    function changed() { if (onChange) onChange(counts()); }
+    function update(dt) {
+      var k = SPEEDS[speedIdx].k, before = gone;
+      toot = Math.max(0, toot - dt);
+      if (!moving) {
+        if (auto) { wait -= dt; if (wait <= 0) depart(); }
+      } else {
+        var left = lap() - gone, brake = v * v / (2 * L.acc * k);
+        v = left <= brake + 2 ? Math.max(14, v - L.acc * k * dt) : Math.min(L.top * k, v + L.acc * k * dt);
+        gone += v * dt;
+        if (gone >= lap()) { gone = 0; before = 0; v = 0; moving = false; wait = 6; trips++; changed(); }
+      }
+      var step = (gone - before) / L.zoom;
+      turned -= Math.max(0, step) / 62;                 // the big wheel is 62 across its radius
+      sinceChug += step;
+      if (sinceChug > 98) { sinceChug = 0; if (moving) { chug(); addPuff(0); } }
+      nextPuff -= dt;
+      if (nextPuff <= 0) { if (v < 60) addPuff(0); nextPuff = toot > 0 ? 0.1 : 0.62; }
+      for (var i = puffs.length - 1; i >= 0; i--) {
+        var p = puffs[i];
+        p.age += dt; p.x += p.vx * L.zoom * dt; p.y += p.vy * L.zoom * dt; p.vy *= 1 - 0.35 * dt;
+        if (p.age >= p.life) puffs.splice(i, 1);
+      }
+    }
+
+    // ---- drawing ----
+    function wheel(cx, cy, rx, ry, angle, big) {
+      var n = big ? 8 : 6, i, a;
+      ctx.save();
+      ctx.translate(cx, cy); ctx.rotate(0.15); ctx.scale(rx / ry, 1); ctx.rotate(angle);
+      ctx.lineWidth = big ? 2.2 : 1.6; ctx.strokeStyle = INK;
+      for (i = 0; i < n; i++) {
+        a = i * Math.PI * 2 / n;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, ry, a, a + Math.PI * 2 / n); ctx.closePath();
+        ctx.fillStyle = i % 2 ? BLUE : DARK; ctx.fill(); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(0, 0, ry, 0, 7); ctx.lineWidth = big ? 3 : 2.4; ctx.stroke();
+      ctx.restore();
+    }
+    function hub(cx, cy, r) {
+      ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.86, r, 0.15, 0, 7);
+      ctx.fillStyle = BLUE; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke();
+    }
+    function bar(x1, y1, x2, y2, w) {
+      ctx.lineCap = 'round';
+      [[w + 5, INK], [w, GOLD]].forEach(function (s) { ctx.lineWidth = s[0]; ctx.strokeStyle = s[1]; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); });
+    }
+    function drawTrain() {
+      if (!ready) return;
+      var x = trainX(), y = lineY(x);
+      ctx.save();
+      ctx.translate(x, y); ctx.scale(L.zoom, L.zoom); ctx.translate(-MID, -WHEEL_LINE);
+      // flat shadow along the wheels
+      ctx.fillStyle = 'rgba(27,18,8,.3)';
+      ctx.beginPath(); ctx.moveTo(4, 492); ctx.lineTo(112, 504); ctx.lineTo(160, 503); ctx.lineTo(425, 432); ctx.lineTo(418, 408); ctx.lineTo(60, 440); ctx.closePath(); ctx.fill();
+      var shake = moving ? Math.sin(turned * 4) * Math.min(1, v / 120) * 1.3 : 0;
+      ctx.translate(0, shake);
+      ctx.drawImage(img, 0, TRAIN_TOP, 423, 362);
+      var small = turned * 62 / 24;
+      [[142, 474, 15, 18], [192, 461, 15, 18], [324.5, 421, 15.5, 18.5], [383, 401.5, 17, 20]].forEach(function (w) { wheel(w[0], w[1], w[2], w[3], small + w[0], false); hub(w[0], w[1], 6); });
+      wheel(260.5, 403, 38.5, 52.5, turned, true);
+      // crank pin on the big wheel, and the rod that joins it to the cylinder
+      var a = turned + Math.PI, c = Math.cos(0.15), s = Math.sin(0.15), lx = 30 * Math.cos(a) * 0.73, ly = 30 * Math.sin(a);
+      var px = 260.5 + lx * c - ly * s, py = 403 + lx * s + ly * c;
+      bar(260.5, 403, px, py, 7);
+      bar(192, 414, px, py, 6);
+      hub(260.5, 403, 9.5);
+      ctx.beginPath(); ctx.arc(px, py, 6, 0, 7); ctx.fillStyle = GOLD; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.restore();
+    }
+    function drawPuffs() {
+      puffs.forEach(function (p) {
+        var t = p.age / p.life, left = t < 0.55 ? 1 : Math.max(0, 1 - (t - 0.55) / 0.45);     // puffs shrink away
+        var r = p.r * L.zoom * (0.55 + t * 0.85) * left, o = L.zoom * 2.6 * Math.min(1, left * 2);
+        var blobs = [[-0.62, 0.12, 0.66], [0.62, 0.12, 0.66], [0, -0.42, 0.74], [0, 0.3, 0.72]];
+        ctx.fillStyle = INK; blobs.forEach(function (b) { ctx.beginPath(); ctx.arc(p.x + b[0] * r, p.y + b[1] * r, b[2] * r + o, 0, 7); ctx.fill(); });
+        ctx.fillStyle = '#D5F1F8'; blobs.forEach(function (b) { ctx.beginPath(); ctx.arc(p.x + b[0] * r, p.y + b[1] * r, b[2] * r, 0, 7); ctx.fill(); });
+        ctx.fillStyle = '#FBF3D0'; ctx.beginPath(); ctx.ellipse(p.x - 0.1 * r, p.y - 0.62 * r, 0.32 * r, 0.17 * r, -0.2, 0, 7); ctx.fill();
+      });
+    }
+    function drawRoom() {
+      var i, floor = 205;
+      ctx.fillStyle = '#7F8990'; ctx.fillRect(0, 0, 960, floor);
+      ctx.strokeStyle = '#4B525A'; ctx.lineWidth = 3;
+      for (i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(80 + i * 135, 0); ctx.lineTo(80 + i * 135, floor); ctx.stroke(); }
+      ctx.fillStyle = '#5B626B'; ctx.fillRect(0, floor, 960, 560 - floor);
+      ctx.fillStyle = INK; ctx.fillRect(0, floor - 4, 960, 8);
+      // the track: near rail under the wheels, far rail 66 engine pixels higher
+      var z = L.zoom, near = function (x) { return lineY(x) + 5 * z; }, up = 66 * z;
+      for (i = -2; i < 22; i++) {
+        var x = i * 52, y = near(x);
+        ctx.beginPath(); ctx.moveTo(x + 14, y + 12); ctx.lineTo(x - 128 * z, y - 48 * z - 14); ctx.lineTo(x - 128 * z + 24, y - 48 * z - 21); ctx.lineTo(x + 40, y + 5); ctx.closePath();
+        ctx.fillStyle = '#7A5E48'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+      }
+      [0, -up].forEach(function (dy) {
+        [[13, INK], [7, '#B9C1C7']].forEach(function (st) {
+          ctx.lineWidth = st[0]; ctx.strokeStyle = st[1]; ctx.beginPath(); ctx.moveTo(-20, near(-20) + dy); ctx.lineTo(980, near(980) + dy); ctx.stroke();
+        });
+      });
+    }
+    function render() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(canvas.width / crop.w, 0, 0, canvas.height / crop.h, -crop.x * canvas.width / crop.w, -crop.y * canvas.height / crop.h);
+      if (!TRANSPARENT) drawRoom();
+      drawTrain();
+      if (ready) drawPuffs();
+    }
+    function frame(ts) {
+      if (!loopOn) return;
+      var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+      lastTs = ts;
+      update(dt);
+      render();
+      raf = requestAnimationFrame(frame);
+    }
+
+    function counts() { return { moving: moving, trips: trips, speed: SPEEDS[speedIdx].name }; }
+    function go() { if (soundOn) initAudio(); depart(); }
+    function onKeyDown(e) {
+      if (!keysOn || e.code !== 'Space') return;
+      e.preventDefault();
+      go();
+    }
+    window.addEventListener('keydown', onKeyDown);
+    attach(canvas, opts.crop, opts.scale, opts.transparent);
+
+    return {
+      start: function () { if (loopOn) return; loopOn = true; lastTs = performance.now(); raf = requestAnimationFrame(frame); },
+      stop: function () { loopOn = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+      renderOnce: render, attach: attach,
+      isRunning: function () { return loopOn; },
+      enableKeys: function (on) { keysOn = !!on; },
+      act: function (name) {
+        if (name === 'go') { go(); return {}; }
+        if (name === 'whistle') { if (soundOn) initAudio(); whistle(); return {}; }
+        if (name === 'speed') { speedIdx = (speedIdx + 1) % SPEEDS.length; changed(); return { label: 'Speed: ' + SPEEDS[speedIdx].name }; }
+        if (name === 'auto') { auto = !auto; if (auto && !moving) wait = 1.5; return { label: 'Auto Run: ' + (auto ? 'ON' : 'OFF'), pressed: auto }; }
+        if (name === 'sound') { soundOn = !soundOn; if (soundOn) initAudio(); return { label: 'Sound: ' + (soundOn ? 'On' : 'Off'), pressed: soundOn }; }
+        return {};
+      },
+      dropAt: go,                                       // a click on the train sends it off
+      counts: counts,
+      setOnChange: function (fn) { onChange = fn; },
+      destroy: function () {
+        this.stop();
+        window.removeEventListener('keydown', onKeyDown);
+        if (audioCtx && audioCtx.close) { try { audioCtx.close(); } catch (e) { /* already closed */ } }
+        audioCtx = null; soundOn = false;
+      }
+    };
+  }
+
   window.GNLive = window.GNLive || {};
   window.GNLive.createFishTank = createFishTank;
   window.GNLive.CABINET_CROP = CABINET_CROP;
@@ -8775,6 +9017,13 @@
       canvasLabel: 'A standing trackball arcade golf cabinet playing a par 3. Click to rip a shot.',
       buttons: [['swing', 'Rip Shot!', ''], ['club', 'Club: 7 Iron', 'b'], ['spin', 'Backspin: ON', 'r'], ['auto', 'Auto Play: ON', 'g'], ['sound', 'Sound: Off', 's']],
       status: function (c) { return 'HOLE ' + c.hole + ' \u00b7 ' + (c.under < 0 ? Math.abs(c.under) + ' UNDER' : 'EVEN'); }
+    },
+    train: {
+      create: createToyTrain, crop: TRAIN_CROP, full: TRAIN_FULL, title: 'Toy train',
+      hint: 'Click the train or press Space to send it off. Turn Sound on for the whistle. Esc goes back to the locker.',
+      canvasLabel: 'A smiling blue toy steam train with turning wheels and puffs of steam. Click to send it off.',
+      buttons: [['go', 'All Aboard!', ''], ['whistle', 'Whistle', 'r'], ['speed', 'Speed: Normal', 'b'], ['auto', 'Auto Run: ON', 'g'], ['sound', 'Sound: Off', 's']],
+      status: function (c) { return (c.moving ? 'ROLLING' : 'AT THE STATION') + ' \u00b7 ' + c.trips + (c.trips === 1 ? ' TRIP' : ' TRIPS'); }
     }
   };
 })();

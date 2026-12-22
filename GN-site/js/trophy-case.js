@@ -1456,6 +1456,7 @@
     '.gntc-contents li{border:1px solid var(--border);border-radius:999px;padding:.2rem .65rem;font-size:.75rem;color:var(--text-muted);background:rgba(255,255,255,.03)}',
     '.gntc-platelayer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}',
     '.gntc-yr{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.02em;color:#3a2407;line-height:1;white-space:nowrap;text-shadow:0 .04em 0 rgba(255,244,205,.55);pointer-events:none;overflow:hidden}',
+    '.gntc-caddy{color:#1f4a33;text-shadow:none}',
     '.gntc-hit{position:absolute;pointer-events:auto;background:transparent;border:0;padding:0;margin:0;cursor:pointer;border-radius:8px}',
     '.gntc-hit:hover,.gntc-hit:focus-visible{background:rgba(255,226,140,.13);outline:2px solid rgba(255,214,102,.75);outline-offset:-2px}',
     '.gntc-tip{position:absolute;z-index:6;max-width:min(260px,86%);padding:.5rem .65rem;border-radius:8px;background:rgba(14,22,18,.95);border:1px solid rgba(255,214,102,.55);color:#f4ecd8;font-size:.78rem;line-height:1.3;pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;box-shadow:0 6px 18px rgba(0,0,0,.45)}',
@@ -1866,10 +1867,19 @@
     Object.keys(by).forEach(function (k) { by[k].sort(function (a, b) { return a.year - b.year; }); });
     return by;
   }
+  // Caddy suits: last place caddies for that season's champion. The champion is looked up from the league data; the
+  // suit stays blank if the season has no champion yet or the data does not have this manager in last place.
+  function caddyItem(slug, year) {
+    var D = siteData(), c = ((D && D.champs) || []).filter(function (x) { return parseInt(x.year, 10) === year; })[0];
+    if (!c || !c.first || slugForName(c.last) !== slug) return null;
+    var champ = String(c.first).trim();
+    return { year: year, name: 'Caddy for ' + champ, print: champ.split(/\s+/).pop(), story: 'Finished last in ' + year + ' and caddied for the champion, ' + champ + '.' };
+  }
   function plateList(model) {
     var data = (model.files && model.files.platesData && model.files.platesData[model.slug]) || [];
     var by = plateSeasons(model), used = {};
     return data.map(function (pl) {
+      if (pl.t === 'caddy') return { t: pl.t, b: pl.b, y: pl.y, h: pl.h, item: caddyItem(model.slug, pl.year) };
       var n = used[pl.t] = (used[pl.t] || 0);
       used[pl.t]++;
       return { t: pl.t, b: pl.b, item: (by[pl.t] || [])[n] || null };
@@ -1883,6 +1893,18 @@
     var years = '', hits = '';
     plates.forEach(function (p, i) {
       if (!p.item) return;
+      if (p.t === 'caddy') {
+        var print = function (box, text) {
+          var size = Math.min(box[3] * 0.86, box[2] / (0.53 * Math.max(text.length, 4))) / W * 100;
+          years += '<span class="gntc-yr gntc-caddy" aria-hidden="true" style="left:' + pct(box[0], W) + ';top:' + pct(box[1], H) + ';width:' + pct(box[2], W) + ';height:' + pct(box[3], H) +
+            ';font-size:' + size.toFixed(3) + 'cqw">' + esc(text) + '</span>';
+        };
+        print(p.b, p.item.print.toUpperCase());
+        print(p.y, String(p.item.year));
+        hits += '<button type="button" class="gntc-hit" data-plate="' + i + '" aria-label="' + esc(p.item.year + ' ' + p.item.name) + '" style="left:' + pct(p.h[0], W) + ';top:' + pct(p.h[1], H) +
+          ';width:' + pct(p.h[2], W) + ';height:' + pct(p.h[3], H) + '"></button>';
+        return;
+      }
       var b = p.b, val = plateVal(p.item), label = val + ' ' + (p.item.name || AUTO_LABEL[p.t]);
       var fs = Math.min(b[3] * 0.8, b[2] / (0.65 * Math.max(String(val).length, 2))) / W * 100;
       years += '<span class="gntc-yr" aria-hidden="true" style="left:' + pct(b[0], W) + ';top:' + pct(b[1], H) + ';width:' + pct(b[2], W) + ';height:' + pct(b[3], H) +
@@ -1940,7 +1962,8 @@
   // each box is [left, top, width, height] in those pixels, so they stay put if a larger render of the same
   // picture is installed. `anim` names a drawing from animInner(); `squash` flattens a circle into the
   // ellipse a round object makes in the picture; `clip` is a CSS clip-path for tapered shapes.
-  // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv', 'bass', 'tubeman', 'laptop', 'trex', 'sawmill', 'golf') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
+  // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv', 'bass', 'tubeman', 'laptop', 'trex', 'sawmill', 'golf', 'train') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
+  // `hit` is the part of the box that can be tapped, if not all of it.
   var ART_LIVE = {
     trey:    { base: [517, 1118], items: [{ type: 'laptop', label: 'Laptop', box: [66, 948, 160, 122] }] },
     potter:  { base: [518, 1118], items: [{ type: 'dvdtv', label: 'Live TV cycling through five DVDs', box: [78, 891, 366, 185] }] },
@@ -1951,7 +1974,7 @@
     cody:    { base: [518, 1118], items: [{ type: 'bass', label: 'Live singing bass mount', box: [171, 868, 176, 92] }] },
     galt:    { base: [518, 1118], items: [{ type: 'sawmill', label: 'Bonsai lumberjack sawmill', box: [146, 975, 229, 90] }] },
     hudson:  { base: [518, 1118], items: [{ anim: 'neon-art', box: [267, 435, 170, 66], rot: -21 }, { type: 'golf', label: 'Trackball arcade golf cabinet', box: [291, 867, 178, 202] }] },
-    ian:     { base: [518, 1118], items: [{ type: 'fishtank', label: 'Live fish tank', box: [176, 971, 160, 95] }] }
+    ian:     { base: [518, 1118], items: [{ type: 'fishtank', label: 'Live fish tank', box: [176, 971, 160, 95] }, { type: 'train', label: 'Toy train', box: [40, 900, 439, 182], hit: [345, 992, 92, 78] }] }
   };
   var LIVE_TEXT = {
     fishtank: { open: 'Open the fish tank: feed the fish, make bubbles, tap the glass', hint: 'Tap the fish tank to feed the fish.' },
@@ -1962,6 +1985,7 @@
     sawmill: { open: 'Open the bonsai sawmill: watch the lumberjack saw, mill and stack planks', hint: 'Tap the sawmill to jump to the next stage.' },
     tubeman: { open: 'Open the tube man: blast him with a gust, change his color', hint: 'Tap the tube man to blast him with a gust.' },
     bass: { open: 'Open the singing bass: pick a tune, flap the tail', hint: 'Tap the bass to start a song.' },
+    train: { open: 'Open the toy train: send it off, blow the whistle', hint: 'Tap the train to drive it.' },
     dvdtv: { open: 'Open the TV: switch between the five DVDs on the player', hint: 'Tap the TV or the DVD stack to switch movies.' },
     ncaatv: { open: 'Open the TV: watch NCAA Football on the Xbox 360', hint: 'Tap the TV to snap the ball.' }
   };
@@ -1977,8 +2001,9 @@
     L.items.forEach(function (it) {
       var b = it.box, pos = 'left:' + pct(b[0], bw) + ';top:' + pct(b[1], bh) + ';width:' + pct(b[2], bw) + ';height:' + pct(b[3], bh);
       if (it.type) {
+        var t = it.hit, hit = t ? ' style="inset:auto;left:' + pct(t[0] - b[0], b[2]) + ';top:' + pct(t[1] - b[1], b[3]) + ';width:' + pct(t[2], b[2]) + ';height:' + pct(t[3], b[3]) + '"' : '';
         inner += '<div class="gntc-live-tank" data-live="' + it.type + '" style="' + pos + '"><canvas aria-hidden="true"></canvas>' +
-          (mini ? '' : '<button type="button" class="gntc-tank-hit" aria-label="' + esc(LIVE_TEXT[it.type].open) + '"></button>') + '</div>';
+          (mini ? '' : '<button type="button" class="gntc-tank-hit"' + hit + ' aria-label="' + esc(LIVE_TEXT[it.type].open) + '"></button>') + '</div>';
         return;
       }
       out.anim = true;
