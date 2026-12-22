@@ -23,8 +23,9 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'GN-site', 
 SPEC = {
     'trey':    {'champion': [0, 1], 'regSeasonBest': [2, 3, 4, 5], 'runnerUp': [6, 7], 'pointsLeader': [8, 9], 'lastPlace': [10]},
     'potter':  {'champion': [0, 1, 2, 8, 9], 'regSeasonBest': [4], 'pointsLeader': [5, 6], 'runnerUp': [7], 'lastPlace': [10]},
-    'taylor':  {'champion': [0, 1], 'regSeasonBest': [2, 3], 'pointsLeader': [4, 5], 'runnerUp': [6, 7],
-                'extra': [('lastPlace', [396, 681, 22, 12])]},
+    'taylor':  {'extra': [('champion', [88.0, 192.6, 37.5, 23.2]), ('champion', [169.8, 663.9, 35.2, 21.8]), ('regSeasonBest', [179.0, 215.6, 21.0, 6.8]),
+                          ('regSeasonBest', [422.6, 412.5, 19.8, 6.4]), ('pointsLeader', [352.4, 215.6, 21.9, 7.1]), ('pointsLeader', [360.3, 539.3, 21.9, 7.1]),
+                          ('runnerUp', [301.7, 410.8, 18.8, 7.0]), ('runnerUp', [322.8, 682.7, 19.7, 7.3]), ('lastPlace', [398.5, 674.9, 21.7, 11.8])]},      # laid out by add_locker_props.py; `--boxes` prints where things stand
     'waivers': {'regSeasonBest': [0, 1, 2], 'champion': [3], 'pointsLeader': [4, 5], 'runnerUp': [6, 7, 8]},
     'twood':   {'regSeasonBest': [0], 'runnerUp': [1, 2],
                 'extra': [('champion', [84, 261, 48, 28]), ('pointsLeader', [263, 294, 23, 9]), ('pointsLeader', [309.5, 294, 23, 9]),
@@ -33,7 +34,7 @@ SPEC = {
     'cody':    {'champion': [0, 1], 'regSeasonBest': [2, 3], 'pointsLeader': [4, 5, 6], 'lastPlace': [8, 9]},
     'ian':     {'champion': [0, 1, 4, 5], 'regSeasonBest': [2, 3], 'lastPlace': [7]},
     'galt':    {'runnerUp': [0, 1, 2], 'regSeasonBest': [3], 'pointsLeader': [4], 'extra': [('lastPlace', [413, 624, 23, 11])]},
-    'hudson':  {'runnerUp': [0, 1], 'pointsLeader': [2], 'lastPlace': [3, 4, 5]},
+    'hudson':  {'runnerUp': [0, 1], 'pointsLeader': [2], 'extra': [('lastPlace', [164.1, 783.6, 24.9, 7.6]), ('lastPlace', [211.9, 783.6, 24.9, 7.6]), ('lastPlace', [259.7, 783.6, 24.9, 7.6])]},
 }
 
 

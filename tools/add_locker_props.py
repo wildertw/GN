@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import swap_shain_hat
+from locker_cut import cut, profile, refill
 
 ROOT = os.path.join(HERE, '..')
 ART = 'GN-site/img/trophy-case/lockers/%s.webp'
@@ -35,6 +36,8 @@ def original(slug):
 
 
 def sprite(name):
+    if not isinstance(name, str):         # already a picture, e.g. from cut()
+        return name
     im = Image.open(os.path.join(PROPS, name)).convert('RGBA')
     return im.crop(im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox())
 
@@ -78,6 +81,7 @@ def place(im, name, cx, bottom, h, wall=None, shift=(13, 5), contact=None, w=Non
         ImageDraw.Draw(m).ellipse([(cx + dx - a) * k, (bottom - b * 1.4) * k, (cx + dx + a) * k, (bottom + b * .6) * k], fill=255)
         tint(im, m.filter(ImageFilter.GaussianBlur(k)), (26, 17, 10, 95))
     im.alpha_composite(sp, (x, y))
+    return x / k, y / k, sp.width / k, sp.height / k
 
 
 def hang(im, name, x, y, w, glow=None):
@@ -219,25 +223,92 @@ def galt(im):
 
 
 def taylor(im):
+    """Lifts everything off his shelves and lays it out again, trophies spread over four shelves and the toys at the bottom."""
     k = im.width / W
-    # shelf: free left end, right end against the side wall; deeper than the shelves above because it is seen from higher up
-    yb, yf = 1532, 1588
-    xl, xr, back_l, back_r = 452, 833, 427, 791
-    draw_shelf(im, yb, yf, 27, front=(xl, xr), back=(back_l, back_r), free='left', top_at=(604, 967), face_at=(660, 991), side_at=(482, 980))
-    # the ring's shadow on the shelf top follows its base
-    sp, h = sprite('boxing-robots.png'), 236
-    sil = sp.getchannel('A').resize((round(sp.width * h * k / sp.height), round(h * k)), Image.LANCZOS)
-    m = Image.new('L', im.size, 0)
-    m.paste(sil, (round(622 * k - sil.width / 2 + 13 * k), round((1584 - h - 4) * k)))
-    top = poly_mask(im.size, k, [(back_l + 5, yb + 2), (back_r - 1, yb + 2), (xr - 6, yf - 2), (xl + 1, yf - 2)])
-    tint(im, Image.fromarray(np.minimum(np.array(m), np.array(top))), (26, 17, 10, 90))
-    place(im, 'boxing-robots.png', 622, 1584, h,
-          wall=[(110, 1300), (787, 1300), (787, yb - 2), (110, yb - 2)], shift=(16, 6))
-    place(im, 'juggernaut.png', 441, 1862, 164, contact=(56, 7, 6),
-          wall=[(110, 1660), (787, 1660), (787, 1806), (110, 1806)], shift=(14, 5))
+    champ = cut(im, (246, 172, 392, 402), base=394.5, bottom=399.5)
+    crown = cut(im, (400, 276, 500, 402), base=394.5, bottom=399.5)
+    football = cut(im, (610, 262, 700, 402), base=394.5, bottom=399.5)
+    cup = cut(im, (488, 608, 590, 742), holes=[(500, 640), (572, 634), (574, 640), (570, 645)], level=728)
+    bowflex = cut(im, (692, 628, 784, 742), dark=80, level=728)
+    bobble = cut(im, (506, 792, 590, 970), level=946)
+    cactus = cut(im, (606, 798, 702, 970), level=946)
+    apple = cut(im, (708, 884, 782, 970), level=946)
+    protein = cut(im, (126, 1038, 250, 1222), level=1188)
+    tilapia = cut(im, (258, 1034, 404, 1224), level=1188)
+    cans = [cut(im, (526, 1108, 586, 1220), level=1188), cut(im, (587, 1108, 646, 1220), level=1188)]
+    toilet = cut(im, (664, 1058, 784, 1226), level=1188)
+    dumbbells = cut(im, (500, 1720, 782, 1884), level=1807)
+    sign = cut(im, (398, 146, 766, 248))
+
+    # bare wall, shelf tops and floor
+    dark = profile(im, [(111, 789, 126, 144)])
+    light = profile(im, [(111, 440, 576, 602), (440, 590, 578, 602), (590, 700, 584, 602), (700, 789, 1660, 1700)])
+    seam = np.median(np.array(im.convert('RGB')).astype(float)[round(584 * k):round(602 * k), round(752 * k):round(784 * k)], axis=(0, 1))
+    x0, x1 = round(700 * k), round(789 * k)
+    light[x0:x1] *= seam / np.median(light[x0:x1], axis=0)
+    refill(im, (122, 188), (111, 788), [(386, 397)], dark)
+    refill(im, (188, 270), (111, 788), [(386, 397)], light)
+    refill(im, (270, 395.5), (111, 788), [(601, 609)], light)
+    ImageDraw.Draw(im).rectangle([70 * k, 395.5 * k, 831 * k, 401 * k], fill=INK + (255,))        # back edge of the top shelf
+    refill(im, (609, 727), (484, 788), [(464, 484)], light)
+    refill(im, (727, 745), (498, 787), [(681, 690)])
+    refill(im, (780, 814), (529, 788), [(597, 605)], light)
+    refill(im, (814, 946), (506, 788), [(597, 605)], light)
+    refill(im, (946, 971.5), (506, 787), [(596, 610)])
+    shade = im.copy()
+    refill(shade, (1003, 1045), (484, 545), [(545, 575)], light)              # the shadow under the shelf above, with its slanted end
+    refill(im, (1003, 1045), (111, 545), [(412, 424)], light)
+    im.paste(shade, (0, 0), poly_mask(im.size, k, [(488, 1003), (545, 1003), (545, 1041), (526, 1041)]))
+    refill(im, (1045, 1187.5), (111, 512), [(412, 424)], light)
+    refill(im, (1045, 1187.5), (512, 788), [(654, 663)], light)
+    refill(im, (1187.5, 1228), (126, 787), [(406, 424), (506, 524), (648, 662)])
+    refill(im, (1640, 1801), (500, 788), [(470, 495)], light)
+    refill(im, (1801, 1882), (500, 789), [(440, 490)])
+
+    wall_a = [(111, 122), (788, 122), (788, 395), (111, 395)]
+    hang(im, sign, 402, 150, 354)
+    boxes = {}
+    a = lambda key, sp, cx, h: boxes.setdefault(key, place(im, sp, cx, 399, h, wall=wall_a))
+    a('champion 2012', champ, 186, 222)
+    a('crown 2013', crown, 330, 118)
+    a('apple', apple, 420, 74)
+    a('protein', protein, 520, 144)
+    a('football 2013', football, 632, 130)
+    a('bowflex', bowflex, 738, 104)
+    wall_b = [(480, 604), (788, 604), (788, 723), (480, 723)]
+    b = lambda key, sp, cx, h: boxes.setdefault(key, place(im, sp, cx, 740, h, wall=wall_b, contact=(sp.width * h / sp.height * .42, 5, 5)))
+    b('cup 2009', cup, 540, 126)
+    b('can', cans[0], 625, 98)
+    b('can', cans[1], 678, 98)
+    b('crown 2019', crown, 752, 112)
+    wall_c = [(480, 772), (788, 772), (788, 940), (480, 940)]
+    c = lambda key, sp, cx, h: boxes.setdefault(key, place(im, sp, cx, 962, h, wall=wall_c, contact=(sp.width * h / sp.height * .4, 5, 5)))
+    c('bobble', bobble, 540, 170)
+    c('football 2019', football, 646, 130)
+    c('cactus', cactus, 744, 158)
+    wall_d = [(111, 994), (788, 994), (788, 1183), (111, 1183)]
+    d = lambda key, sp, cx, h: boxes.setdefault(key, place(im, sp, cx, 1214, h, wall=wall_d, contact=(sp.width * h / sp.height * .42, 7, 6)))
+    d('tilapia', tilapia, 184, 180)
+    d('champion 2019', champ, 326, 208)
+    d('bottle', sprite('evan-williams-bottle.png'), 456, 198)
+    d('cup 2024', cup, 578, 132)
+    d('toilet 2020', toilet, 726, 160)
+
     hang(im, 'ed-edd-eddy-poster.png', 123, 1322, 145)
     hang(im, 'space-jam-poster.png', 276, 1322, 145)
-    place(im, 'caterpillar.png', 646, 1764, 122, turn=22)      # crawling over the dumbbells
+    # one more shelf: Juggernaut, and the caterpillar crawling over the dumbbells
+    draw_shelf(im, 1497, 1540, 26, front=(462, 833), back=(442, 789), free='left', top_at=(604, 952), face_at=(660, 991), side_at=(482, 980))
+    wall_f = [(445, 1258), (788, 1258), (788, 1495), (445, 1495)]
+    place(im, 'juggernaut.png', 534, 1534, 160, contact=(52, 6, 5), wall=wall_f)
+    place(im, dumbbells, 706, 1535, 116, contact=(100, 8, 5), wall=wall_f)
+    place(im, 'caterpillar.png', 706, 1449, 110, turn=22)
+    # the boxing ring stands on the floor, whose back edge its far corner reaches
+    k3 = lambda pts: poly_mask(im.size, k, pts)
+    tint(im, k3([(520, 1812), (676, 1882), (700, 1884), (838, 1852), (800, 1815)]).filter(ImageFilter.GaussianBlur(2 * k)), (26, 17, 10, 100))
+    place(im, 'boxing-robots.png', 662, 1878, 236, wall=[(111, 1570), (787, 1570), (787, 1801), (111, 1801)], shift=(16, 6))
+    if '--boxes' in sys.argv:
+        print({n: (sp.info['at'], sp.width / k) for n, sp in (('champion', champ), ('crown', crown), ('football', football), ('cup', cup), ('toilet', toilet))})
+        print({n: tuple(round(v, 1) for v in bx) for n, bx in boxes.items() if n[-1].isdigit()})
     return im
 
 
@@ -268,8 +339,9 @@ def twood(im):
     rgb = box[..., :3].astype(int)
     box[(rgb.min(2) > 95) & (rgb.max(2) - rgb.min(2) < 40)] = INK + (255,)
     im.paste(Image.fromarray(box), (x0, y0))
-    place(im, 'catwoman.png', 222, 1779, 186, contact=(62, 8, 4),
-          wall=[(125, 1552), (350, 1552), (350, 1722), (125, 1722)])       # stands on the stack of books
+    behind = [(125, 1552), (350, 1552), (350, 1722), (125, 1722)]
+    place(im, 'shake-weight.png', 205, 1775, 82, wall=behind)       # on the stack of books
+    place(im, 'catwoman.png', 214, 1701, 146, contact=(44, 5, 3), wall=behind)       # stands on the box
     place(im, 'r2d2.png', 422, 756, 136, wall=[(125, 604), (770, 604), (770, 750), (125, 750)])         # on top of the Urlacher frame
     place(im, 'home-alone-globe.png', 795, 1860, 118, contact=(38, 6, 4))
     return im
@@ -281,11 +353,18 @@ def potter(im):
     place(im, 'ronald.png', 300, 1594, 148, wall=[(125, 1445), (770, 1445), (770, 1600), (125, 1600)])       # waves over the live TV, which covers his legs
     place(im, 'stu-pickles.png', 786, 1861, 142, contact=(33, 5, 3))
     hang(im, 'snowman-sticker.png', 393, 556, 78)
+    # a bourbon bottle where the second Four Loko can stood
+    wall = profile(im, [(455, 660, 1196, 1224)])
+    refill(im, (1230, 1352), (554, 644), [(462, 474)], wall)
+    refill(im, (1352, 1393), (554, 645), [(456, 474)])
+    place(im, 'makers-mark-bottle.png', 596, 1387, 190, contact=(34, 6, 6), wall=[(455, 1180), (650, 1180), (650, 1352), (455, 1352)])
     return im
 
 
 def hudson(im):
     k = im.width / W
+    toilet = cut(im, (310, 1232, 403, 1394), level=1349)
+    behind = profile(im, [(262, 640, 1210, 1230)])
     S = lambda v: round(v * k)
     mask = lambda pts: np.array(poly_mask(im.size, k, pts)).astype(float)[..., None] / 255
     a = np.array(im.convert('RGB')).astype(float)
@@ -313,9 +392,18 @@ def hudson(im):
     im = Image.fromarray(np.clip(out, 0, 255).astype('uint8')).convert('RGBA')
     d = ImageDraw.Draw(im)
     d.line([(776 * k, 1351 * k), (834 * k, 1401 * k)], fill=INK + (255,), width=round(7 * k))
-    # the same bottles, closer together, and the shopping cart
+    # the three toilets closer together, with Captain Hook beside them
+    refill(im, (1232, 1349), (312, 604), [(406, 414)], behind)
+    refill(im, (1349, 1394), (312, 602), [(604, 630)])
+    row = [(262, 1200), (770, 1200), (770, 1347), (262, 1347)]
+    seats = [place(im, toilet, cx, toilet.info['at'][1] + toilet.height / k, toilet.height / k, wall=row, contact=(38, 5, 4)) for cx in (306, 389, 472)]
+    if '--boxes' in sys.argv:
+        print('toilet', toilet.info['at'], toilet.width / k, seats)
+    place(im, 'captain-hook.png', 558, 1397, 150, contact=(36, 5, 4), wall=row)
+    # the same bottles, closer together, and the shopping cart with a Gatorade in it
     for name, cx, h in (('rumple-minze-bottle', 119, 233), ('titos-bottle', 184, 222), ('bud-light-bottle', 246, 202), ('bud-light-bottle', 305, 202)):
         place(im, name + '.png', cx, 1849, h, contact=(38, 7, 7))
+    place(im, 'grape-gatorade.png', 424, 1770, 150)
     place(im, 'shopping-cart.png', 423, 1858, 166, contact=(66, 7, 3))
     up = [(560, 1150), (770, 1150), (770, 1347), (560, 1347)]
     place(im, 'loki.png', 654, 1396, 172, contact=(48, 6, 6), wall=up)
@@ -362,7 +450,7 @@ def ian(im):
 LOCKERS = {f.__name__: f for f in (shain, cody, galt, taylor, waivers, trey, twood, potter, hudson, ian)}
 
 if __name__ == '__main__':
-    todo = sys.argv[1:] or list(LOCKERS)
+    todo = [s for s in sys.argv[1:] if s != '--boxes'] or list(LOCKERS)
     if any(s not in LOCKERS for s in todo):
         sys.exit(__doc__)
     for slug in todo:
