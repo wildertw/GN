@@ -136,14 +136,7 @@
       '<path d="M62 60 L58 72 M74 64 L70 76 M86 68 L82 80 M98 72 L94 84" stroke="#fff6d8" stroke-width="4"/>' +
       '<rect x="72" y="108" width="16" height="32" fill="#C8932B" ' + OL + '/>' +
       '<rect x="52" y="138" width="56" height="13" rx="3" fill="#F2C14E" ' + OL + '/>' + BASE + '</svg>',
-    'toilet-bowl':
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200">' +
-      '<rect x="88" y="14" width="46" height="62" rx="6" fill="#e9edf1" ' + OL + '/>' +
-      '<rect x="96" y="22" width="12" height="6" rx="2" fill="#9aa3ad"/>' +
-      '<path d="M22 76 H138 C138 108 116 124 98 126 L104 150 H56 L62 126 C44 124 22 108 22 76 Z" fill="#e9edf1" ' + OL + '/>' +
-      '<ellipse cx="80" cy="78" rx="52" ry="9" fill="#9fd3e8" stroke="#1b1208" stroke-width="4"/>' +
-      '<path d="M96 96 C112 100 124 92 130 82 L130 92 C124 108 110 116 96 118 Z" fill="#b9c2cb"/>' +
-      BASE + '</svg>',
+    'red-dragon': cupSvg('#C8202C', '#7E1019'),
     'weekly-high':
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200">' +
       [[44, 112, '#C9CED6'], [116, 112, '#D99257'], [80, 128, '#F2C14E']].map(function (m) {
@@ -1856,7 +1849,7 @@
   // the 518 px wide picture) and which award it belongs to; the seasons come from the same data as the built
   // cabinet. Each award's seasons, oldest first, go on its plates in reading order. A plate with no season stays blank.
   var PLATE_BASE_W = 518;
-  var PLATE_HIT_UP = { champion: 124, regSeasonBest: 70, runnerUp: 70, pointsLeader: 62, lastPlace: 64, third: 38, weeklyHigh: 38 };   // trophy (or ribbon) height above its plate, base px
+  var PLATE_HIT_UP = { champion: 124, regSeasonBest: 70, runnerUp: 70, pointsLeader: 62, lastPlace: 72, third: 38, weeklyHigh: 38 };   // trophy (or ribbon) height above its plate, base px
   // What is written on a plate or medal: the season, or for the gold weekly-high medal the number of weekly highs.
   function plateVal(it) { return it.year || (it.auto === 'weeklyHigh' ? it.count : null) || null; }
   function plateSeasons(model) {
@@ -1882,7 +1875,7 @@
       if (pl.t === 'caddy') return { t: pl.t, b: pl.b, y: pl.y, h: pl.h, item: caddyItem(model.slug, pl.year) };
       var n = used[pl.t] = (used[pl.t] || 0);
       used[pl.t]++;
-      return { t: pl.t, b: pl.b, item: (by[pl.t] || [])[n] || null };
+      return { t: pl.t, b: pl.b, r: pl.r, item: (by[pl.t] || [])[n] || null };
     });
   }
   function plateLayerHtml(model, art) {
@@ -1908,7 +1901,7 @@
       var b = p.b, val = plateVal(p.item), label = val + ' ' + (p.item.name || AUTO_LABEL[p.t]);
       var fs = Math.min(b[3] * 0.8, b[2] / (0.65 * Math.max(String(val).length, 2))) / W * 100;
       years += '<span class="gntc-yr" aria-hidden="true" style="left:' + pct(b[0], W) + ';top:' + pct(b[1], H) + ';width:' + pct(b[2], W) + ';height:' + pct(b[3], H) +
-        ';font-size:' + fs.toFixed(3) + 'cqw">' + val + '</span>';
+        ';font-size:' + fs.toFixed(3) + 'cqw' + (p.r ? ';transform:rotate(' + p.r + 'deg)' : '') + '">' + val + '</span>';
       var pad = Math.max(5, b[2] * 0.3), up = PLATE_HIT_UP[p.t];
       hits += '<button type="button" class="gntc-hit" data-plate="' + i + '" aria-label="' + esc(label) + '" style="left:' + pct(b[0] - pad, W) + ';top:' + pct(b[1] - up, H) +
         ';width:' + pct(b[2] + pad * 2, W) + ';height:' + pct(up + b[3] + 10, H) + '"></button>';

@@ -1,5 +1,5 @@
 {
- "_about": "Name plates in the finished locker pictures: [{t: award, b: [left, top, width, height]}] in pixels of the 518 px wide base picture. Built by tools/build_plates.py. The site writes each season's year on the plates of that award, oldest first, in reading order. A caddy suit is {t: 'caddy', year, b: name box, y: year box, h: tap area}: the site writes that season's champion on it.",
+ "_about": "Name plates in the finished locker pictures: [{t: award, b: [left, top, width, height]}] in pixels of the 518 px wide base picture. Built by tools/build_plates.py. The site writes each season's year on the plates of that award, oldest first, in reading order. r: degrees the plate is turned. A caddy suit is {t: 'caddy', year, b: name box, y: year box, h: tap area}: the site writes that season's champion on it.",
  "trey": [
   {
    "t": "champion",
@@ -121,11 +121,12 @@
   {
    "t": "lastPlace",
    "b": [
-    415.1,
-    780.7,
-    20.9,
-    12.3
-   ]
+    427.7,
+    781.5,
+    29.6,
+    14.5
+   ],
+   "r": -5
   },
   {
    "t": "runnerUp",
@@ -267,11 +268,12 @@
   {
    "t": "lastPlace",
    "b": [
-    432.7,
-    1050.7,
-    20.8,
-    11.0
-   ]
+    445.9,
+    1052.5,
+    26.3,
+    12.9
+   ],
+   "r": -5
   }
  ],
  "taylor": [
@@ -377,11 +379,12 @@
   {
    "t": "lastPlace",
    "b": [
-    404.7,
-    674.9,
-    21.6,
-    11.8
-   ]
+    416.5,
+    677.3,
+    29.3,
+    14.3
+   ],
+   "r": -5
   },
   {
    "t": "runnerUp",
@@ -597,11 +600,12 @@
   {
    "t": "lastPlace",
    "b": [
-    388,
-    834,
-    31,
-    17
-   ]
+    407.4,
+    839.8,
+    36.7,
+    18.0
+   ],
+   "r": -5
   },
   {
    "t": "runnerUp",
@@ -671,29 +675,32 @@
   {
    "t": "lastPlace",
    "b": [
-    147.1,
-    782.0,
-    29.6,
-    8.6
-   ]
+    160.8,
+    780.5,
+    27.4,
+    13.4
+   ],
+   "r": -5
   },
   {
    "t": "lastPlace",
    "b": [
-    208.2,
-    782.0,
-    29.2,
-    8.6
-   ]
+    215.6,
+    780.5,
+    27.4,
+    13.4
+   ],
+   "r": -5
   },
   {
    "t": "lastPlace",
    "b": [
-    55.3,
-    1053.8,
-    29.9,
-    9.1
-   ]
+    66.5,
+    1051.5,
+    27.4,
+    13.4
+   ],
+   "r": -5
   },
   {
    "t": "caddy",
@@ -794,20 +801,22 @@
   {
    "t": "lastPlace",
    "b": [
-    335.4,
+    345.4,
     782.3,
-    25.2,
-    8.6
-   ]
+    25.9,
+    12.7
+   ],
+   "r": -5
   },
   {
    "t": "lastPlace",
    "b": [
-    385.2,
+    394.9,
     782.3,
-    24.9,
-    8.6
-   ]
+    25.9,
+    12.7
+   ],
+   "r": -5
   },
   {
    "t": "caddy",
@@ -881,11 +890,12 @@
   {
    "t": "lastPlace",
    "b": [
-    405.4,
-    775.3,
-    26.6,
-    13.9
-   ]
+    422.0,
+    777.5,
+    31.8,
+    15.6
+   ],
+   "r": -5
   },
   {
    "t": "champion",
@@ -973,11 +983,12 @@
   {
    "t": "lastPlace",
    "b": [
-    413,
-    624,
-    23,
-    11
-   ]
+    432.0,
+    624.7,
+    30.0,
+    14.7
+   ],
+   "r": -5
   },
   {
    "t": "caddy",
@@ -1042,29 +1053,32 @@
   {
    "t": "lastPlace",
    "b": [
-    164.1,
-    783.6,
-    24.9,
-    7.6
-   ]
+    161.1,
+    782.3,
+    25.9,
+    12.7
+   ],
+   "r": -5
   },
   {
    "t": "lastPlace",
    "b": [
-    211.9,
-    783.6,
-    24.9,
-    7.6
-   ]
+    211.2,
+    782.3,
+    25.9,
+    12.7
+   ],
+   "r": -5
   },
   {
    "t": "lastPlace",
    "b": [
-    259.7,
-    783.6,
-    24.9,
-    7.6
-   ]
+    261.4,
+    782.3,
+    25.9,
+    12.7
+   ],
+   "r": -5
   }
  ]
 }
