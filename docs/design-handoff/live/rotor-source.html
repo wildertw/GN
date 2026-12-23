@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fairground Rotor Toy — Web Animation</title>
+<style>
+  :root {
+    --ink: #1B1208;
+    --cream: #F7F1E3;
+    --parchment: #EAE6DC;
+    --gold: #E8B238;
+    --gold-dk: #B8821B;
+    --red: #C83E37;
+    --blue: #2E6BB0;
+    --green: #3B7A52;
+    --steel: #6B737B;
+    --steel-dk: #4B525A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #221A14;
+    color: var(--cream);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  canvas#scene {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hud-badge {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(27, 18, 8, 0.86);
+    border: 2.5px solid var(--ink);
+    box-shadow: 0 3px 0 rgba(27, 18, 8, 0.55);
+    border-radius: 12px;
+    padding: 7px 13px;
+    pointer-events: none;
+  }
+
+  .hud-title {
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .hud-sep {
+    width: 1.5px;
+    height: 16px;
+    background: rgba(247, 241, 227, 0.25);
+  }
+
+  .hud-stat {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cream);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-stat span {
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  .floor-pill {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: rgba(27, 18, 8, 0.86);
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--cream);
+    pointer-events: none;
+  }
+
+  .floor-pill.dropped {
+    background: var(--red);
+    color: var(--cream);
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 10px 14px;
+    background: #2C2119;
+    border-top: 3px solid var(--ink);
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    appearance: none;
+    border: 2.5px solid var(--ink);
+    background: var(--cream);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--ink);
+    transition: transform 0.08s ease, background 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #FFFDF7; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ink); }
+  .btn-primary { background: var(--gold); color: var(--ink); }
+  .btn-primary:hover { background: #F4C34C; }
+  .btn-danger { background: var(--red); color: var(--cream); }
+  .btn-danger:hover { background: #DB4A42; }
+  .btn-active { background: var(--blue); color: var(--cream); }
+  .btn-active:hover { background: #3A7BC6; }
+
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(27, 18, 8, 0.45);
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+    padding: 5px 9px;
+  }
+
+  .slider-wrap label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--parchment);
+  }
+
+  input[type="range"] {
+    width: 96px;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+
+  .speed-val {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold);
+    min-width: 34px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 660px) {
+    .hud-title, .hud-sep { display: none; }
+    .controls-bar { padding: 8px 10px; }
+    .btn { padding: 5px 8px; font-size: 11px; }
+    input[type="range"] { width: 72px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="stage-wrap" id="stageWrap" title="Click or press Space to toggle Floor Drop">
+    <canvas id="scene"></canvas>
+    <div class="hud-badge">
+      <div class="hud-title">Rotor Toy</div>
+      <div class="hud-sep"></div>
+      <div class="hud-stat"><span id="rpmReadout">32</span> RPM</div>
+      <div class="hud-sep"></div>
+      <div class="hud-stat"><span id="gReadout">2.7</span> G</div>
+    </div>
+    <div class="floor-pill" id="floorPill">Floor: Up</div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="ctrl-group">
+      <button class="btn btn-primary" id="playPauseBtn" type="button">Pause</button>
+      <button class="btn btn-active" id="autoBtn" type="button">Auto Cycle</button>
+      <button class="btn btn-danger" id="floorBtn" type="button">Drop Floor</button>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="slider-wrap">
+        <label for="speedSlider">Spin</label>
+        <input id="speedSlider" type="range" min="0" max="2.2" step="0.05" value="1.2">
+        <span class="speed-val" id="speedVal">1.2x</span>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <button class="btn btn-active" id="bgShelfBtn" type="button">Trophy Shelf</button>
+      <button class="btn" id="bgFairBtn" type="button">Fairground</button>
+      <button class="btn" id="bgClearBtn" type="button">Transparent</button>
+      <button class="btn" id="soundBtn" type="button">Sound: Off</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const autoBtn = document.getElementById('autoBtn');
+  const floorBtn = document.getElementById('floorBtn');
+  const speedSlider = document.getElementById('speedSlider');
+  const speedVal = document.getElementById('speedVal');
+  const bgShelfBtn = document.getElementById('bgShelfBtn');
+  const bgFairBtn = document.getElementById('bgFairBtn');
+  const bgClearBtn = document.getElementById('bgClearBtn');
+  const soundBtn = document.getElementById('soundBtn');
+  const rpmReadout = document.getElementById('rpmReadout');
+  const gReadout = document.getElementById('gReadout');
+  const floorPill = document.getElementById('floorPill');
+
+  // Trophy Room Style Bible Palette
+  const C = {
+    ink: '#1B1208',
+    cream: '#F7F1E3',
+    parchment: '#EAE6DC',
+    steelLt: '#8A929A',
+    steel: '#6B737B',
+    steelDk: '#4B525A',
+    gold: '#E8B238',
+    goldDk: '#B8821B',
+    red: '#C83E37',
+    redDk: '#912520',
+    blue: '#2E6BB0',
+    blueDk: '#1E4A7D',
+    green: '#3B7A52',
+    greenDk: '#265336',
+    purple: '#6E468F',
+    woodLt: '#7A5E48',
+    woodDk: '#574131',
+    orange: '#A86434',
+    skin: '#F0BD92',
+    skin2: '#D89A6C',
+    skin3: '#A96D46'
+  };
+
+  // 4 charming miniature toy riders inside the Rotor barrel
+  const riders = [
+    { offset: 0.0,            shirt: C.blue,   pants: '#2B3A4D', hair: '#4A2B16', hat: C.gold,  skin: C.skin,  wigglePhase: 0.2 },
+    { offset: Math.PI * 0.5,  shirt: C.green,  pants: '#3A322C', hair: '#1B1208', hat: C.red,   skin: C.skin2, wigglePhase: 1.7 },
+    { offset: Math.PI,        shirt: C.gold,   pants: C.blueDk,  hair: '#8C3B2B', hat: null,    skin: C.skin,  wigglePhase: 3.1 },
+    { offset: Math.PI * 1.5,  shirt: C.purple, pants: '#2F3640', hair: '#1B1208', hat: C.cream, skin: C.skin3, wigglePhase: 4.5 }
+  ];
+
+  const state = {
+    playing: true,
+    autoCycle: true,
+    cycleTime: 1.6, // start spinning up right away so it feels alive immediately!
+    manualSpeed: 1.2,
+    manualFloorTarget: 0, // 0 = up, 1 = dropped
+    spinSpeed: 0.9,       // current effective speed multiplier (0..2.2)
+    drumAngle: 0,
+    floorDrop: 0,         // 0 = up, 1 = fully dropped
+    riderSlide: 0,        // 0 = pinned high on wall, 1 = standing on floor
+    bulbPhase: 0,
+    bgMode: 'shelf',      // 'shelf' | 'fair' | 'clear'
+    soundOn: false,
+    lastTime: 0,
+    wasDropped: false,
+    rafId: null
+  };
+
+  // Optional Web Audio mechanical clunk when floor drops/raises
+  let audioCtx = null;
+  function playClunk(isDrop) {
+    if (!state.soundOn) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(isDrop ? 130 : 95, now);
+      osc.frequency.exponentialRampToValueAtTime(isDrop ? 42 : 165, now + 0.14);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    } catch (_) {}
+  }
+
+  let W = 900, H = 520, DPR = 1;
+  function resize() {
+    const rect = stageWrap.getBoundingClientRect();
+    W = Math.max(300, rect.width);
+    H = Math.max(240, rect.height);
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  function roundRect(x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function drawBackground(shelfY) {
+    if (state.bgMode === 'clear') {
+      const tile = 22;
+      for (let y = 0; y < H; y += tile) {
+        for (let x = 0; x < W; x += tile) {
+          ctx.fillStyle = ((x / tile + y / tile) % 2 === 0) ? '#3A3530' : '#2E2A26';
+          ctx.fillRect(x, y, tile, tile);
+        }
+      }
+      return;
+    }
+
+    if (state.bgMode === 'shelf') {
+      // Cozy Trophy Room wood paneled wall + shelf lip
+      ctx.fillStyle = '#4B3729';
+      ctx.fillRect(0, 0, W, H);
+      const plankW = 110;
+      for (let x = 0; x < W; x += plankW) {
+        ctx.fillStyle = (Math.floor(x / plankW) % 2 === 0) ? '#553F30' : '#4E392B';
+        ctx.fillRect(x, 0, plankW, shelfY);
+        ctx.fillStyle = '#38281D';
+        ctx.fillRect(x + plankW - 3, 0, 3, shelfY);
+      }
+      // Subtle warm wall vignette highlight behind toy
+      ctx.fillStyle = 'rgba(232, 178, 56, 0.08)';
+      ctx.beginPath();
+      ctx.arc(W * 0.5, shelfY - 140, 210, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Trophy shelf surface
+      ctx.fillStyle = C.woodLt;
+      ctx.fillRect(0, shelfY, W, 24);
+      ctx.fillStyle = C.woodDk;
+      ctx.fillRect(0, shelfY + 24, W, H - shelfY);
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, shelfY); ctx.lineTo(W, shelfY);
+      ctx.moveTo(0, shelfY + 24); ctx.lineTo(W, shelfY + 24);
+      ctx.stroke();
+      return;
+    }
+
+    // Fairground twilight sky + carnival bunting + tabletop
+    ctx.fillStyle = '#2B4C73';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#3B6491';
+    ctx.fillRect(0, H * 0.28, W, H * 0.32);
+    ctx.fillStyle = '#5882AD';
+    ctx.fillRect(0, H * 0.54, W, H * 0.46);
+
+    // Subtle twinkling fairground stars
+    ctx.fillStyle = C.cream;
+    const stars = [[0.12, 0.14], [0.24, 0.08], [0.76, 0.11], [0.88, 0.19], [0.64, 0.06], [0.35, 0.17]];
+    stars.forEach(([sx, sy], idx) => {
+      const r = 2 + Math.sin(state.bulbPhase * 2 + idx) * 0.8;
+      ctx.beginPath();
+      ctx.arc(W * sx, H * sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Overhead fairground bunting flags
+    const flagColors = [C.red, C.gold, C.cream, C.blue];
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 22);
+    ctx.quadraticCurveTo(W * 0.5, 58, W, 22);
+    ctx.stroke();
+    const numFlags = 14;
+    for (let i = 0; i < numFlags; i++) {
+      const t1 = i / numFlags;
+      const t2 = (i + 0.85) / numFlags;
+      const x1 = W * t1, x2 = W * t2;
+      const y1 = 22 + 4 * t1 * (1 - t1) * 36;
+      const y2 = 22 + 4 * t2 * (1 - t2) * 36;
+      const xm = (x1 + x2) * 0.5;
+      const ym = (y1 + y2) * 0.5 + 22;
+      ctx.fillStyle = flagColors[i % flagColors.length];
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(xm, ym);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Fairground booth counter
+    ctx.fillStyle = '#6E4B35';
+    ctx.fillRect(0, shelfY, W, H - shelfY);
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, shelfY); ctx.lineTo(W, shelfY);
+    ctx.stroke();
+  }
+
+  // Draw one tiny cartoon rider plastered on the inside wall of the Rotor
+  function drawRider(rx, ry, facingScaleX, rider, pinnedAmt, spinSpeed) {
+    ctx.save();
+    ctx.translate(rx, ry);
+    // Slight foreshortening as they wrap around cylinder curve
+    const sx = Math.max(0.32, Math.abs(facingScaleX));
+    ctx.scale(sx, 1);
+
+    const gWiggle = Math.sin(state.bulbPhase * 9 + rider.wigglePhase) * 2.5 * pinnedAmt;
+    const armSpread = 0.25 + pinnedAmt * 0.95; // arms fly out against wall when floor drops!
+    const legSpread = 0.12 + pinnedAmt * 0.38;
+
+    // Legs
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 8.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-4, 8); ctx.lineTo(-4 - legSpread * 14, 28 + gWiggle * 0.4);
+    ctx.moveTo(4, 8);  ctx.lineTo(4 + legSpread * 14, 28 - gWiggle * 0.4);
+    ctx.stroke();
+
+    ctx.strokeStyle = rider.pants;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, 8); ctx.lineTo(-4 - legSpread * 14, 28 + gWiggle * 0.4);
+    ctx.moveTo(4, 8);  ctx.lineTo(4 + legSpread * 14, 28 - gWiggle * 0.4);
+    ctx.stroke();
+
+    // Little shoes
+    ctx.fillStyle = C.ink;
+    ctx.beginPath();
+    ctx.arc(-4 - legSpread * 14, 29 + gWiggle * 0.4, 3.8, 0, Math.PI * 2);
+    ctx.arc(4 + legSpread * 14, 29 - gWiggle * 0.4, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Arms splayed against wall!
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 7.5;
+    ctx.beginPath();
+    ctx.moveTo(-7, -8); ctx.lineTo(-10 - armSpread * 13, -10 - pinnedAmt * 10 + gWiggle);
+    ctx.moveTo(7, -8);  ctx.lineTo(10 + armSpread * 13, -10 - pinnedAmt * 10 - gWiggle);
+    ctx.stroke();
+    ctx.strokeStyle = rider.shirt;
+    ctx.lineWidth = 3.8;
+    ctx.stroke();
+
+    // Torso
+    ctx.fillStyle = rider.shirt;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 2.8;
+    roundRect(-9, -12, 18, 22, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Head
+    ctx.fillStyle = rider.skin;
+    ctx.beginPath();
+    ctx.arc(0, -21, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Hair / Hat
+    if (rider.hat) {
+      ctx.fillStyle = rider.hat;
+      ctx.beginPath();
+      ctx.arc(0, -23, 9.8, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = rider.hair;
+      ctx.beginPath();
+      ctx.arc(0, -23, 9.5, Math.PI * 0.95, Math.PI * 2.05);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Wide thrilled cartoon eyes & open "WHOA!" grin when pinned!
+    ctx.fillStyle = C.cream;
+    ctx.beginPath();
+    ctx.arc(-3.2, -21, pinnedAmt > 0.3 ? 2.5 : 1.9, 0, Math.PI * 2);
+    ctx.arc(3.2, -21, pinnedAmt > 0.3 ? 2.5 : 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = C.ink;
+    ctx.beginPath();
+    ctx.arc(-3.2, -21, 1.2, 0, Math.PI * 2);
+    ctx.arc(3.2, -21, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (pinnedAmt > 0.3 || spinSpeed > 0.8) {
+      // Thrilled open mouth!
+      ctx.fillStyle = C.ink;
+      ctx.beginPath();
+      ctx.ellipse(0, -15.5, 3.2, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, -17, 3, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  // Draw the complete Tabletop Toy Rotor
+  function drawRotorToy(cx, baseY, scale) {
+    ctx.save();
+    ctx.translate(cx, baseY);
+    ctx.scale(scale, scale);
+
+    // Dimensions in toy local coordinates (base sits at y = 0)
+    const drumR = 112;
+    const drumBotY = -62;
+    const drumTopY = -234;
+    const drumH = drumBotY - drumTopY; // 172px tall
+    const ellipseRY = 24;
+
+    // =========================================================
+    // 1. CHUNKY CARNIVAL TOY PEDESTAL BASE (sits flat on shelf)
+    // =========================================================
+    // Bottom rubberized dark rim
+    ctx.fillStyle = C.steelDk;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 4;
+    roundRect(-146, -16, 292, 16, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Main enamel toy base housing
+    ctx.fillStyle = C.red;
+    roundRect(-136, -64, 272, 50, 10);
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    // Carnival gold stripe along base
+    ctx.fillStyle = C.gold;
+    ctx.fillRect(-140, -34, 280, 12);
+    ctx.fillStyle = C.ink;
+    ctx.fillRect(-140, -35, 280, 2.5);
+    ctx.fillRect(-140, -22, 280, 2.5);
+    // Right cel shadow
+    ctx.fillStyle = 'rgba(27, 18, 8, 0.22)';
+    ctx.fillRect(62, -68, 85, 60);
+    // Cream highlight pill
+    ctx.fillStyle = C.cream;
+    roundRect(-124, -56, 36, 5, 2.5);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 4;
+    roundRect(-136, -64, 272, 50, 10);
+    ctx.stroke();
+
+
+
+    // =========================================================
+    // 2. SPINNING BARREL INTERIOR (CUTAWAY BACK WALL)
+    // =========================================================
+    // Clip to cylindrical interior
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-drumR, drumTopY);
+    ctx.lineTo(-drumR, drumBotY);
+    ctx.ellipse(0, drumBotY, drumR, ellipseRY, 0, Math.PI, 0, true);
+    ctx.lineTo(drumR, drumTopY);
+    ctx.ellipse(0, drumTopY, drumR, ellipseRY, 0, 0, Math.PI, true);
+    ctx.closePath();
+    ctx.clip();
+
+    // Interior padded drum wall (12 vertical padded panels rotating smoothly in 3D!)
+    const numPanels = 12;
+    for (let i = 0; i < numPanels; i++) {
+      const a0 = state.drumAngle + (i * Math.PI * 2) / numPanels;
+      const a1 = state.drumAngle + ((i + 1) * Math.PI * 2) / numPanels;
+      // Back wall spans angles where sin(a) <= 0 (facing viewer from inside)
+      const midA = (a0 + a1) * 0.5;
+      if (Math.sin(midA) > 0.15) continue;
+      const x0 = Math.cos(a0) * drumR;
+      const x1 = Math.cos(a1) * drumR;
+      const leftX = Math.min(x0, x1);
+      const rightX = Math.max(x0, x1);
+      const isAlt = i % 2 === 0;
+      // Cylindrical cel shading (darker near left/right edges)
+      const edgeShade = Math.abs(Math.cos(midA));
+      if (edgeShade > 0.72) {
+        ctx.fillStyle = isAlt ? '#2B4E7A' : '#C5BFA8';
+      } else {
+        ctx.fillStyle = isAlt ? '#3B6DA6' : C.parchment;
+      }
+      ctx.fillRect(leftX - 0.5, drumTopY - ellipseRY, (rightX - leftX) + 1.2, drumH + ellipseRY * 2);
+      // Vertical seam line
+      ctx.strokeStyle = 'rgba(27, 18, 8, 0.38)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x0, drumTopY - ellipseRY);
+      ctx.lineTo(x0, drumBotY + ellipseRY);
+      ctx.stroke();
+    }
+
+    // Horizontal padded handrail band around inside wall
+    ctx.fillStyle = 'rgba(27, 18, 8, 0.22)';
+    ctx.fillRect(-drumR, drumTopY + 54, drumR * 2, 10);
+    ctx.fillStyle = C.gold;
+    ctx.fillRect(-drumR, drumTopY + 52, drumR * 2, 7);
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-drumR, drumTopY + 52); ctx.lineTo(drumR, drumTopY + 52);
+    ctx.moveTo(-drumR, drumTopY + 59); ctx.lineTo(drumR, drumTopY + 59);
+    ctx.stroke();
+
+    // =========================================================
+    // 3. HYDRAULIC DROPPING FLOOR PLATFORM + PISTON
+    // =========================================================
+    const floorUpY = drumBotY - 46;
+    const floorDownY = drumBotY + 2;
+    const floorY = floorUpY + state.floorDrop * (floorDownY - floorUpY);
+
+    // Dark recessed pit beneath floor
+    ctx.fillStyle = '#251D17';
+    ctx.fillRect(-drumR, floorY, drumR * 2, drumBotY - floorY + ellipseRY + 10);
+
+    // Central hydraulic piston shaft under floor
+    ctx.fillStyle = C.steelLt;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3;
+    ctx.fillRect(-12, floorY + 8, 24, 65);
+    ctx.strokeRect(-12, floorY + 8, 24, 65);
+
+    // Circular steel-and-wood floor disc
+    ctx.fillStyle = C.woodLt;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.ellipse(0, floorY, drumR - 4, ellipseRY * 0.88, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rotating radial floor spokes so you see the floor spinning too!
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, floorY, drumR - 6, ellipseRY * 0.82, 0, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.strokeStyle = C.woodDk;
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < 6; i++) {
+      const a = state.drumAngle + (i * Math.PI) / 3;
+      ctx.beginPath();
+      ctx.moveTo(0, floorY);
+      ctx.lineTo(Math.cos(a) * drumR, floorY + Math.sin(a) * ellipseRY * 0.9);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Yellow hazard rim on floor edge
+    ctx.strokeStyle = C.gold;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(0, floorY, drumR - 6, ellipseRY * 0.82, 0, 0, Math.PI);
+    ctx.stroke();
+
+    // =========================================================
+    // 4. TINY RIDERS STUCK TO THE SPINNING BACK WALL!
+    // =========================================================
+    // Compute each rider's 3D cylindrical position (only draw those on the visible back half!)
+    const riderRadius = drumR - 14;
+    const pinnedHeightY = floorUpY - 30; // height where they stay stuck when floor drops!
+    const standingHeightY = floorY - 30;
+    // When spinSpeed is high (> 0.65), riders stay pinned at pinnedHeightY even when floor drops!
+    const gFactor = Math.min(1, Math.max(0, (state.spinSpeed - 0.45) / 0.5));
+    const riderY = pinnedHeightY * gFactor + standingHeightY * (1 - gFactor);
+    const pinnedAmt = gFactor * state.floorDrop;
+
+    const visibleRiders = riders
+      .map((r) => {
+        const a = state.drumAngle + r.offset;
+        const depth = Math.sin(a); // -1 = dead center back wall, +1 = front cutaway
+        return { rider: r, a, depth, x: Math.cos(a) * riderRadius };
+      })
+      .filter((item) => item.depth < 0.25) // visible inside cutaway opening
+      .sort((a, b) => a.depth - b.depth);
+
+    visibleRiders.forEach(({ rider, a, depth, x }) => {
+      // Slight elliptical curve offset along back wall
+      const curveY = depth * (ellipseRY * 0.55);
+      // Horizontal foreshortening based on angle around cylinder
+      const facing = -Math.sin(a);
+      drawRider(x, riderY + curveY, facing, rider, pinnedAmt, state.spinSpeed);
+    });
+
+    ctx.restore(); // end interior barrel clip
+
+    // =========================================================
+    // 5. EXTERIOR BARREL RIM & STRIPED SIDE WALLS (CUTAWAY FRAME)
+    // =========================================================
+    // Left & right narrow exterior carnival striped lips framing the cutaway
+    const lipW = 22;
+    [-1, 1].forEach((side) => {
+      const lx = side === -1 ? -drumR : drumR - lipW;
+      ctx.fillStyle = C.red;
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.rect(lx, drumTopY, lipW, drumH);
+      ctx.fill();
+      // Cream vertical carnival stripe
+      ctx.fillStyle = C.cream;
+      ctx.fillRect(lx + (side === -1 ? 6 : 7), drumTopY + 2, 8, drumH - 4);
+      ctx.strokeRect(lx, drumTopY, lipW, drumH);
+    });
+
+    // Bottom curved exterior barrel collar
+    ctx.fillStyle = C.gold;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(0, drumBotY, drumR + 3, ellipseRY + 2, 0, 0, Math.PI);
+    ctx.lineTo(-drumR - 3, drumBotY - 10);
+    ctx.ellipse(0, drumBotY - 10, drumR + 3, ellipseRY + 2, 0, Math.PI, 0, true);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Front vintage toy control panel (drawn on top of base collar so gear & lever are 100% visible!)
+    ctx.fillStyle = C.steel;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3.2;
+    roundRect(-42, -39, 84, 30, 6);
+    ctx.fill();
+    ctx.stroke();
+    // Little spinning drive gear window inside base
+    ctx.save();
+    ctx.translate(-16, -24);
+    ctx.rotate(state.drumAngle * 1.6);
+    ctx.fillStyle = C.gold;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI * 2) / 16;
+      const rad = i % 2 === 0 ? 9 : 6.2;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = C.steelDk;
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Mechanical lever (tilts right when floor is dropped!)
+    const leverAngle = -0.45 + state.floorDrop * 0.9;
+    ctx.save();
+    ctx.translate(18, -18);
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.sin(leverAngle) * 16, -Math.cos(leverAngle) * 16);
+    ctx.stroke();
+    ctx.fillStyle = state.floorDrop > 0.5 ? C.red : C.green;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(Math.sin(leverAngle) * 16, -Math.cos(leverAngle) * 16, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Top exterior barrel crown ring
+    ctx.fillStyle = C.red;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(0, drumTopY, drumR + 4, ellipseRY, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner dark top opening ellipse
+    ctx.fillStyle = '#2A221C';
+    ctx.beginPath();
+    ctx.ellipse(0, drumTopY, drumR - 12, ellipseRY * 0.72, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Spinning top crown cap bolts so top rim visibly rotates!
+    for (let i = 0; i < 8; i++) {
+      const a = state.drumAngle + (i * Math.PI * 2) / 8;
+      if (Math.sin(a) < -0.1) continue;
+      const bx = Math.cos(a) * (drumR - 4);
+      const by = drumTopY + Math.sin(a) * (ellipseRY - 2);
+      ctx.fillStyle = C.gold;
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(bx, by, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // =========================================================
+    // 6. VINTAGE CARNIVAL "ROTOR" MARQUEE SIGN WITH CHASING BULBS
+    // =========================================================
+    // Two brass support posts holding marquee
+    ctx.fillStyle = C.goldDk;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3.5;
+    roundRect(-78, drumTopY - 56, 12, 48, 3);
+    ctx.fill(); ctx.stroke();
+    roundRect(66, drumTopY - 56, 12, 48, 3);
+    ctx.fill(); ctx.stroke();
+
+    // Marquee board
+    const signY = drumTopY - 94;
+    ctx.fillStyle = C.red;
+    roundRect(-94, signY, 188, 48, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner cream marquee border
+    ctx.fillStyle = C.cream;
+    roundRect(-84, signY + 8, 168, 32, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Bold "ROTOR" carnival lettering
+    ctx.fillStyle = C.red;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 4;
+    ctx.font = '900 24px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeText('ROTOR', 0, signY + 25);
+    ctx.fillText('ROTOR', 0, signY + 25);
+
+    // Chasing warm carnival marquee bulbs around sign perimeter
+    const bulbPositions = [
+      [-86, signY + 4], [-58, signY + 4], [-29, signY + 4], [0, signY + 4], [29, signY + 4], [58, signY + 4], [86, signY + 4],
+      [86, signY + 24], [86, signY + 44],
+      [58, signY + 44], [29, signY + 44], [0, signY + 44], [-29, signY + 44], [-58, signY + 44], [-86, signY + 44],
+      [-86, signY + 24]
+    ];
+    const litIdx = Math.floor(state.bulbPhase * 8) % 2;
+    bulbPositions.forEach(([bx, by], idx) => {
+      const isLit = (idx % 2) === litIdx;
+      ctx.fillStyle = isLit ? C.gold : '#6B5230';
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(bx, by, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (isLit) {
+        ctx.fillStyle = C.cream;
+        ctx.beginPath();
+        ctx.arc(bx - 1, by - 1, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    // Subtle speed motion swooshes around exterior when spinning fast!
+    if (state.spinSpeed > 1.05) {
+      const alpha = Math.min(0.75, (state.spinSpeed - 1.0) * 0.8);
+      ctx.save();
+      ctx.strokeStyle = C.cream;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      const wob = Math.sin(state.bulbPhase * 12) * 8;
+      ctx.beginPath();
+      ctx.arc(0, drumTopY + 86 + wob, drumR + 18, -0.35, 0.25);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, drumTopY + 106 - wob, drumR + 22, Math.PI - 0.25, Math.PI + 0.35);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function tick(ts) {
+    if (!state.lastTime) state.lastTime = ts;
+    const dt = Math.min((ts - state.lastTime) / 1000, 0.05);
+    state.lastTime = ts;
+
+    if (state.playing) {
+      state.bulbPhase += dt;
+
+      let targetSpeed = state.manualSpeed;
+      let targetFloor = state.manualFloorTarget;
+
+      if (state.autoCycle) {
+        // 11-second full fairground Rotor ride cycle!
+        state.cycleTime = (state.cycleTime + dt) % 11.0;
+        const t = state.cycleTime;
+        if (t < 2.4) {
+          // Spin up with floor UP
+          targetSpeed = 0.25 + (t / 2.4) * 1.35;
+          targetFloor = 0;
+        } else if (t < 7.6) {
+          // Peak spin — FLOOR DROPS! Riders stuck to wall!
+          targetSpeed = 1.65;
+          targetFloor = 1;
+        } else if (t < 9.5) {
+          // Floor rises back up while slowing down
+          targetSpeed = 1.65 - ((t - 7.6) / 1.9) * 1.4;
+          targetFloor = 0;
+        } else {
+          // Gentle coast/boarding pause before next cycle
+          targetSpeed = 0.22;
+          targetFloor = 0;
+        }
+      }
+
+      // Smooth acceleration & hydraulic floor motion
+      state.spinSpeed += (targetSpeed - state.spinSpeed) * Math.min(1, dt * 3.2);
+      state.floorDrop += (targetFloor - state.floorDrop) * Math.min(1, dt * 5.5);
+
+      // Trigger mechanical clunk sound when crossing mid-drop
+      const isNowDropped = targetFloor > 0.5;
+      if (isNowDropped !== state.wasDropped) {
+        state.wasDropped = isNowDropped;
+        playClunk(isNowDropped);
+      }
+
+      state.drumAngle += state.spinSpeed * 5.2 * dt;
+
+      // Update HUD
+      const rpm = Math.round(state.spinSpeed * 22);
+      const gForce = (state.spinSpeed * state.spinSpeed * 1.15).toFixed(1);
+      rpmReadout.textContent = rpm;
+      gReadout.textContent = gForce;
+
+      const droppedVisual = state.floorDrop > 0.45;
+      floorPill.textContent = droppedVisual ? 'Floor: Dropped!' : 'Floor: Up';
+      floorPill.classList.toggle('dropped', droppedVisual);
+      floorBtn.textContent = droppedVisual ? 'Raise Floor' : 'Drop Floor';
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    const shelfY = Math.round(H * 0.86);
+    const toyScale = Math.min(1.48, Math.max(0.68, Math.min(W / 380, (shelfY - 18) / 345)));
+
+    drawBackground(shelfY);
+    drawRotorToy(W * 0.5, shelfY + 2, toyScale);
+
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  function toggleFloorManual() {
+    state.autoCycle = false;
+    autoBtn.classList.remove('btn-active');
+    state.manualFloorTarget = state.floorDrop > 0.5 ? 0 : 1;
+    if (state.manualFloorTarget === 1 && state.manualSpeed < 1.1) {
+      state.manualSpeed = 1.5;
+      speedSlider.value = '1.5';
+      speedVal.textContent = '1.5x';
+    }
+    if (!state.playing) {
+      state.playing = true;
+      playPauseBtn.textContent = 'Pause';
+    }
+  }
+
+  playPauseBtn.addEventListener('click', () => {
+    state.playing = !state.playing;
+    playPauseBtn.textContent = state.playing ? 'Pause' : 'Play';
+    if (state.playing) state.lastTime = 0;
+  });
+
+  autoBtn.addEventListener('click', () => {
+    state.autoCycle = !state.autoCycle;
+    autoBtn.classList.toggle('btn-active', state.autoCycle);
+  });
+
+  floorBtn.addEventListener('click', toggleFloorManual);
+  stageWrap.addEventListener('click', toggleFloorManual);
+
+  speedSlider.addEventListener('input', () => {
+    state.autoCycle = false;
+    autoBtn.classList.remove('btn-active');
+    state.manualSpeed = parseFloat(speedSlider.value);
+    speedVal.textContent = state.manualSpeed.toFixed(1) + 'x';
+  });
+
+  function setBgMode(mode) {
+    state.bgMode = mode;
+    bgShelfBtn.classList.toggle('btn-active', mode === 'shelf');
+    bgFairBtn.classList.toggle('btn-active', mode === 'fair');
+    bgClearBtn.classList.toggle('btn-active', mode === 'clear');
+  }
+
+  bgShelfBtn.addEventListener('click', () => setBgMode('shelf'));
+  bgFairBtn.addEventListener('click', () => setBgMode('fair'));
+  bgClearBtn.addEventListener('click', () => setBgMode('clear'));
+
+  soundBtn.addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    soundBtn.textContent = state.soundOn ? 'Sound: On' : 'Sound: Off';
+    soundBtn.classList.toggle('btn-active', state.soundOn);
+    if (state.soundOn) playClunk(true);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      toggleFloorManual();
+    }
+  });
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('load', () => {
+    resize();
+    if (state.rafId) cancelAnimationFrame(state.rafId);
+    state.rafId = requestAnimationFrame(tick);
+  });
+
+  resize();
+  state.rafId = requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

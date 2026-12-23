@@ -4,7 +4,7 @@
   { "id": "third", "name": "Third Place", "img": "img/trophy-case/awards/third.png", "defaultWidth": 10, "auto": "third", "plate": true },
   { "id": "crown", "name": "Best Regular Season", "img": "img/trophy-case/awards/crown.png", "defaultWidth": 10, "auto": "regSeasonBest", "plate": true },
   { "id": "golden-football", "name": "Points Leader", "img": "img/trophy-case/awards/golden-football.png", "defaultWidth": 10, "auto": "pointsLeader", "plate": true },
-  { "id": "toilet-bowl", "name": "Toilet Bowl (Last Place)", "img": "img/trophy-case/awards/toilet-bowl.png", "defaultWidth": 10, "auto": "lastPlace", "plate": true },
+  { "id": "red-dragon", "name": "Red Dragon (Last Place)", "img": "img/trophy-case/awards/red-dragon.png", "defaultWidth": 10, "auto": "lastPlace", "plate": true },
   { "id": "weekly-high", "name": "Weekly High Scores", "img": "img/trophy-case/awards/weekly-high.png", "defaultWidth": 12, "auto": "weeklyHigh", "plate": false },
   { "id": "draft-steal", "name": "Draft Steal", "img": "img/trophy-case/awards/draft-steal.png", "defaultWidth": 8, "auto": null, "plate": false, "place": "hang" },
   { "id": "rivalry", "name": "Rivalry Trophy", "img": "img/trophy-case/awards/rivalry.png", "defaultWidth": 14, "auto": null, "plate": false },
