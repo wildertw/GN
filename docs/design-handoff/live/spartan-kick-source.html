@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spartan Ledge Kick — Web Animation</title>
+<style>
+  :root {
+    --ink: #1B1208;
+    --cream: #F7F1E3;
+    --parchment: #EAE6DC;
+    --gold: #E8B238;
+    --gold-dk: #B8821B;
+    --red: #C83E37;
+    --red-dk: #8F2621;
+    --blue: #2E6BB0;
+    --green: #3B7A52;
+    --purple: #6E468F;
+    --steel: #6B737B;
+    --steel-dk: #4B525A;
+    --wood: #574131;
+    --wood-lt: #7A5E48;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #221A14;
+    color: var(--cream);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  canvas#scene {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hud-badge {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(27, 18, 8, 0.86);
+    border: 2.5px solid var(--ink);
+    box-shadow: 0 3px 0 rgba(27, 18, 8, 0.55);
+    border-radius: 12px;
+    padding: 7px 13px;
+    pointer-events: none;
+  }
+
+  .hud-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .hud-sep {
+    width: 1.5px;
+    height: 16px;
+    background: rgba(247, 241, 227, 0.25);
+  }
+
+  .hud-stat {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cream);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-stat span {
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  .tap-hint {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: rgba(27, 18, 8, 0.8);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--parchment);
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #2C2119;
+    border-top: 3px solid var(--ink);
+    z-index: 10;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .ctrl-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(247, 241, 227, 0.65);
+    margin-right: 2px;
+  }
+
+  .btn {
+    appearance: none;
+    border: 2.5px solid var(--ink);
+    border-radius: 9px;
+    background: #3E3026;
+    color: var(--cream);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    padding: 6px 12px;
+    cursor: pointer;
+    box-shadow: 0 2.5px 0 var(--ink);
+    transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.08s ease;
+  }
+
+  .btn:hover {
+    background: #4E3D30;
+  }
+
+  .btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0.5px 0 var(--ink);
+  }
+
+  .btn-primary {
+    background: var(--red);
+    color: var(--cream);
+  }
+
+  .btn-primary:hover {
+    background: #D94840;
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  .btn-gold:hover {
+    background: #F2BE46;
+  }
+
+  .btn-active {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  .btn-active:hover {
+    background: #F2BE46;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    background: #1F1610;
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: rgba(247, 241, 227, 0.72);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .seg-btn:hover {
+    color: var(--cream);
+  }
+
+  .seg-btn.active {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  @media (max-width: 680px) {
+    .hud-badge {
+      top: 10px;
+      left: 10px;
+      padding: 5px 10px;
+      gap: 7px;
+    }
+    .hud-title { font-size: 11px; }
+    .hud-stat { font-size: 11px; }
+    .tap-hint { display: none; }
+    .controls-bar {
+      padding: 8px 10px;
+      gap: 8px;
+    }
+    .ctrl-label { display: none; }
+    .btn {
+      padding: 6px 9px;
+      font-size: 11px;
+    }
+    .seg-btn {
+      padding: 4px 7px;
+      font-size: 10.5px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="scene"></canvas>
+
+    <div class="hud-badge">
+      <div class="hud-title">Spartan Ledge Kick</div>
+      <div class="hud-sep"></div>
+      <div class="hud-stat">KICKS: <span id="kickCount">0</span></div>
+      <div class="hud-sep"></div>
+      <div class="hud-stat"><span id="phaseLabel">STANDOFF</span></div>
+    </div>
+
+    <div class="tap-hint" id="tapHint">Click scene or press K to kick</div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="ctrl-group">
+      <button class="btn btn-primary" id="btnKick" type="button">Kick Now!</button>
+      <button class="btn" id="btnPlayPause" type="button">Pause</button>
+      <button class="btn" id="btnSound" type="button">SFX: Off</button>
+    </div>
+
+    <div class="ctrl-group">
+      <span class="ctrl-label">Speed</span>
+      <div class="seg-group" id="speedGroup">
+        <button class="seg-btn" data-speed="0.35" type="button">Slow-Mo</button>
+        <button class="seg-btn active" data-speed="1" type="button">1x</button>
+        <button class="seg-btn" data-speed="1.65" type="button">Fast</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <span class="ctrl-label">Backdrop</span>
+      <div class="seg-group" id="bgGroup">
+        <button class="seg-btn active" data-bg="cliff" type="button">Sunset Cliff</button>
+        <button class="seg-btn" data-bg="trophy" type="button">Trophy Wall</button>
+        <button class="seg-btn" data-bg="transparent" type="button">Transparent</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // --- Greenville Natives Trophy Room Palette ---
+  const P = {
+    ink: '#1B1208',
+    cream: '#F7F1E3',
+    parchment: '#EAE6DC',
+    gold: '#E8B238',
+    goldDk: '#B8821B',
+    red: '#C83E37',
+    redDk: '#8F2621',
+    blue: '#2E6BB0',
+    green: '#3B7A52',
+    purple: '#6E468F',
+    purpleDk: '#4B2E66',
+    steelLt: '#8A929A',
+    steel: '#6B737B',
+    steelDk: '#4B525A',
+    woodLt: '#7A5E48',
+    wood: '#574131',
+    leather: '#A86434',
+    leatherDk: '#78431F',
+    skin: '#DFA57A',
+    skinDk: '#B5774D',
+    envoySkin: '#C98E62',
+    envoySkinDk: '#9C653D'
+  };
+
+  // --- DOM Elements ---
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+  const kickCountEl = document.getElementById('kickCount');
+  const phaseLabelEl = document.getElementById('phaseLabel');
+  const tapHintEl = document.getElementById('tapHint');
+  const btnKick = document.getElementById('btnKick');
+  const btnPlayPause = document.getElementById('btnPlayPause');
+  const btnSound = document.getElementById('btnSound');
+  const speedGroup = document.getElementById('speedGroup');
+  const bgGroup = document.getElementById('bgGroup');
+
+  // --- Animation State ---
+  const CYCLE_DURATION = 5.1; // seconds per full loop
+  const T_STANDOFF_END = 0.95;
+  const T_WINDUP_END = 1.62;
+  const T_IMPACT = 1.72;
+  const T_HITSTOP_END = 1.90;
+  const T_FALL_END = 3.85;
+  const T_VICTORY_END = 4.55;
+
+  const state = {
+    playing: true,
+    speed: 1.0,
+    backdrop: 'cliff',
+    soundOn: false,
+    cycleTime: 0.2,
+    worldTime: 0,
+    kicks: 0,
+    impactTriggeredThisCycle: false,
+    splashTriggeredThisCycle: false,
+    shakeTime: 0,
+    shakeIntensity: 0,
+    particles: [],
+    scrollProp: null,
+    sandalProp: null,
+    echoRings: [],
+    rafId: null,
+    lastTs: 0,
+    dpr: 1,
+    width: 800,
+    height: 500
+  };
+
+  // --- Web Audio Synthesizer (zero external files) ---
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+    }
+  }
+
+  function playKickSFX() {
+    if (!state.soundOn) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    // 1. Heavy impact bass thud
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(165, now);
+    osc.frequency.exponentialRampToValueAtTime(34, now + 0.24);
+    gain.gain.setValueAtTime(0.45, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.28);
+
+    // 2. Crisp slap noise burst
+    const bufLen = Math.floor(audioCtx.sampleRate * 0.12);
+    const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 2.2);
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buf;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1100;
+    const nGain = audioCtx.createGain();
+    nGain.gain.setValueAtTime(0.28, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(audioCtx.destination);
+    noise.start(now);
+
+    // 3. Comic falling slide whistle
+    const wOsc = audioCtx.createOscillator();
+    const wGain = audioCtx.createGain();
+    wOsc.type = 'sine';
+    wOsc.frequency.setValueAtTime(760, now + 0.16);
+    wOsc.frequency.exponentialRampToValueAtTime(185, now + 1.35);
+    wGain.gain.setValueAtTime(0.001, now + 0.15);
+    wGain.gain.linearRampToValueAtTime(0.11, now + 0.24);
+    wGain.gain.exponentialRampToValueAtTime(0.001, now + 1.40);
+    wOsc.connect(wGain);
+    wGain.connect(audioCtx.destination);
+    wOsc.start(now + 0.15);
+    wOsc.stop(now + 1.42);
+  }
+
+  function playDistantPoofSFX() {
+    if (!state.soundOn) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(110, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.22);
+  }
+
+  // --- Helpers ---
+  function clamp(v, min, max) {
+    return v < min ? min : (v > max ? max : v);
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function easeOutCubic(t) {
+    t = clamp(t, 0, 1);
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function easeInOutQuad(t) {
+    t = clamp(t, 0, 1);
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  function easeOutBack(t) {
+    t = clamp(t, 0, 1);
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+
+  // --- Particles & Flying Props ---
+  function spawnImpactBurst(x, y) {
+    // Dust puffs and stone pebbles
+    for (let i = 0; i < 16; i++) {
+      const ang = -Math.PI * 0.45 + (Math.random() - 0.5) * 1.4;
+      const spd = 90 + Math.random() * 240;
+      const isPebble = i < 7;
+      state.particles.push({
+        x: x + (Math.random() - 0.5) * 18,
+        y: y + (Math.random() - 0.5) * 24,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - (isPebble ? 40 : 15),
+        r: isPebble ? (3 + Math.random() * 4.5) : (8 + Math.random() * 11),
+        life: 0,
+        maxLife: isPebble ? (0.7 + Math.random() * 0.5) : (0.45 + Math.random() * 0.35),
+        kind: isPebble ? 'pebble' : 'dust',
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 10
+      });
+    }
+
+    // Flying parchment scroll
+    state.scrollProp = {
+      x: x + 20,
+      y: y - 34,
+      vx: 115,
+      vy: -175,
+      rot: -0.3,
+      vrot: 6.5,
+      life: 0,
+      maxLife: 2.3
+    };
+
+    // Flying sandal
+    state.sandalProp = {
+      x: x + 10,
+      y: y + 48,
+      vx: 165,
+      vy: -225,
+      rot: 0.2,
+      vrot: -9.5,
+      life: 0,
+      maxLife: 2.3
+    };
+  }
+
+  function spawnFootDust(x, y) {
+    for (let i = 0; i < 6; i++) {
+      state.particles.push({
+        x: x + (Math.random() - 0.5) * 16,
+        y: y,
+        vx: -25 - Math.random() * 55,
+        vy: -15 - Math.random() * 35,
+        r: 6 + Math.random() * 7,
+        life: 0,
+        maxLife: 0.4 + Math.random() * 0.2,
+        kind: 'dust',
+        rot: 0,
+        vrot: 0
+      });
+    }
+  }
+
+  function spawnAbyssPoof(x, y) {
+    state.echoRings.push({ x: x, y: y, life: 0, maxLife: 0.85 });
+    for (let i = 0; i < 9; i++) {
+      const ang = (Math.PI * 2 * i) / 9 + Math.random() * 0.3;
+      const spd = 25 + Math.random() * 45;
+      state.particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 20,
+        r: 7 + Math.random() * 8,
+        life: 0,
+        maxLife: 0.65 + Math.random() * 0.25,
+        kind: 'poof',
+        rot: 0,
+        vrot: 0
+      });
+    }
+  }
+
+  function updateParticles(dt) {
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.life += dt;
+      if (pt.life >= pt.maxLife) {
+        state.particles.splice(i, 1);
+        continue;
+      }
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      if (pt.kind === 'pebble') {
+        pt.vy += 520 * dt;
+        pt.rot += pt.vrot * dt;
+      } else {
+        pt.vx *= Math.pow(0.25, dt);
+        pt.vy *= Math.pow(0.4, dt);
+      }
+    }
+
+    if (state.scrollProp) {
+      const s = state.scrollProp;
+      s.life += dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vy += 290 * dt;
+      s.vx *= Math.pow(0.75, dt);
+      s.rot += s.vrot * dt;
+      if (s.life >= s.maxLife) state.scrollProp = null;
+    }
+
+    if (state.sandalProp) {
+      const s = state.sandalProp;
+      s.life += dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vy += 430 * dt;
+      s.rot += s.vrot * dt;
+      if (s.life >= s.maxLife) state.sandalProp = null;
+    }
+
+    for (let i = state.echoRings.length - 1; i >= 0; i--) {
+      const r = state.echoRings[i];
+      r.life += dt;
+      if (r.life >= r.maxLife) state.echoRings.splice(i, 1);
+    }
+  }
+
+  // --- Drawing Primitives (Trophy Room Cel Style) ---
+  function inkStroke(lineW) {
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = lineW;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
+  function drawRoundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawSpecPill(x, y, rx, ry, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.fillStyle = P.cream;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // --- Backdrops ---
+  function drawBackdrop(W, H, t) {
+    if (state.backdrop === 'transparent') {
+      const sq = 22;
+      for (let y = 0; y < H; y += sq) {
+        for (let x = 0; x < W; x += sq) {
+          ctx.fillStyle = ((Math.floor(x / sq) + Math.floor(y / sq)) % 2 === 0) ? '#26201B' : '#1E1915';
+          ctx.fillRect(x, y, sq, sq);
+        }
+      }
+      return;
+    }
+
+    if (state.backdrop === 'trophy') {
+      // Warm Greenville Natives Trophy Room wood paneling
+      ctx.fillStyle = '#4B3628';
+      ctx.fillRect(0, 0, W, H);
+      const plankW = 92;
+      for (let x = 0; x < W; x += plankW) {
+        ctx.fillStyle = (Math.floor(x / plankW) % 2 === 0) ? '#574131' : '#513C2D';
+        ctx.fillRect(x, 0, plankW - 2, H);
+        ctx.fillStyle = '#3A291E';
+        ctx.fillRect(x + plankW - 2, 0, 2, H);
+      }
+      // Subtle wainscoting rail
+      ctx.fillStyle = '#6B513D';
+      ctx.fillRect(0, H * 0.72, W, 10);
+      ctx.fillStyle = P.ink;
+      ctx.fillRect(0, H * 0.72, W, 2.5);
+      ctx.fillRect(0, H * 0.72 + 10, W, 2.5);
+      return;
+    }
+
+    // Default: Dramatic Cel-Shaded Sunset Cliff Sky
+    // Stepped flat color bands (no soft gradients, cel-illustration feel)
+    ctx.fillStyle = '#C96A3B';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#D98646';
+    ctx.fillRect(0, H * 0.24, W, H * 0.24);
+    ctx.fillStyle = '#E8A855';
+    ctx.fillRect(0, H * 0.44, W, H * 0.24);
+    ctx.fillStyle = '#F2C97D';
+    ctx.fillRect(0, H * 0.62, W, H * 0.38);
+
+    // Big graphic low sun
+    const sunX = W * 0.76;
+    const sunY = H * 0.36;
+    const sunR = Math.min(W, H) * 0.14;
+    ctx.fillStyle = '#F7E3A8';
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR * 1.24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = P.cream;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stylized cel-shaded clouds drifting slowly
+    const drift = (t * 9) % (W + 260);
+    drawCloud(W - drift + 120, H * 0.17, 1.05);
+    drawCloud(((W * 0.45 - t * 6) % (W + 240) + W + 240) % (W + 240) - 120, H * 0.27, 0.8);
+
+    // Far mountain silhouette + tiny Doric temple on distant ridge
+    ctx.fillStyle = '#8F563A';
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.76);
+    ctx.lineTo(W * 0.18, H * 0.60);
+    ctx.lineTo(W * 0.38, H * 0.68);
+    ctx.lineTo(W * 0.62, H * 0.54);
+    ctx.lineTo(W * 0.82, H * 0.58);
+    ctx.lineTo(W, H * 0.49);
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Distant Greek temple silhouette on right ridge
+    const tx = W * 0.79;
+    const ty = H * 0.545;
+    ctx.fillStyle = '#74422C';
+    ctx.fillRect(tx - 34, ty, 68, 7);
+    for (let i = 0; i < 5; i++) {
+      ctx.fillRect(tx - 28 + i * 13, ty - 22, 5, 22);
+    }
+    ctx.beginPath();
+    ctx.moveTo(tx - 38, ty - 22);
+    ctx.lineTo(tx, ty - 36);
+    ctx.lineTo(tx + 38, ty - 22);
+    ctx.closePath();
+    ctx.fill();
+
+    // Deep chasm mist band on the right half
+    ctx.fillStyle = '#5E3829';
+    ctx.beginPath();
+    ctx.moveTo(W * 0.44, H);
+    ctx.lineTo(W * 0.50, H * 0.78);
+    ctx.lineTo(W * 0.76, H * 0.82);
+    ctx.lineTo(W, H * 0.74);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Layered chasm mist puffs drifting along the pit floor
+    ctx.fillStyle = 'rgba(247, 241, 227, 0.14)';
+    ctx.beginPath();
+    ctx.moveTo(W * 0.44, H);
+    for (let i = 0; i <= 10; i++) {
+      const mx = W * 0.46 + i * (W * 0.06);
+      const my = H * 0.91 + Math.sin(t * 0.8 + i * 1.1) * 8;
+      ctx.arc(mx, my, 36 + (i % 3) * 10, Math.PI, 0, false);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawCloud(x, y, sc) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+    ctx.fillStyle = '#F7D89C';
+    ctx.beginPath();
+    ctx.arc(-28, 4, 18, 0, Math.PI * 2);
+    ctx.arc(-4, -4, 24, 0, Math.PI * 2);
+    ctx.arc(24, 2, 19, 0, Math.PI * 2);
+    ctx.arc(42, 8, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#E8B26B';
+    ctx.fillRect(-44, 10, 96, 10);
+    ctx.restore();
+  }
+
+  // --- Stone Cliff Ledge (Scene Coordinates: origin near cliff edge) ---
+  function drawCliffLedge(ledgeX, ledgeY, sceneLeft, sceneBottom) {
+    ctx.save();
+
+    // Main cliff body (left side up to ledgeX, dropping sharply into abyss)
+    ctx.beginPath();
+    ctx.moveTo(sceneLeft - 60, ledgeY);
+    ctx.lineTo(ledgeX - 8, ledgeY);
+    ctx.lineTo(ledgeX + 6, ledgeY + 12);
+    ctx.lineTo(ledgeX - 4, ledgeY + 38);
+    ctx.lineTo(ledgeX - 24, ledgeY + 95);
+    ctx.lineTo(ledgeX - 16, ledgeY + 170);
+    ctx.lineTo(ledgeX - 48, sceneBottom + 80);
+    ctx.lineTo(sceneLeft - 60, sceneBottom + 80);
+    ctx.closePath();
+    ctx.fillStyle = P.steel;
+    ctx.fill();
+
+    // Right shadow facet of cliff face
+    ctx.beginPath();
+    ctx.moveTo(ledgeX - 8, ledgeY);
+    ctx.lineTo(ledgeX + 6, ledgeY + 12);
+    ctx.lineTo(ledgeX - 4, ledgeY + 38);
+    ctx.lineTo(ledgeX - 24, ledgeY + 95);
+    ctx.lineTo(ledgeX - 16, ledgeY + 170);
+    ctx.lineTo(ledgeX - 48, sceneBottom + 80);
+    ctx.lineTo(ledgeX - 88, sceneBottom + 80);
+    ctx.lineTo(ledgeX - 66, ledgeY + 150);
+    ctx.lineTo(ledgeX - 54, ledgeY + 72);
+    ctx.lineTo(ledgeX - 32, ledgeY + 26);
+    ctx.closePath();
+    ctx.fillStyle = P.steelDk;
+    ctx.fill();
+
+    // Upper-left sunlit stone top slab
+    ctx.beginPath();
+    ctx.moveTo(sceneLeft - 60, ledgeY);
+    ctx.lineTo(ledgeX - 8, ledgeY);
+    ctx.lineTo(ledgeX + 4, ledgeY + 14);
+    ctx.lineTo(ledgeX - 18, ledgeY + 24);
+    ctx.lineTo(sceneLeft - 60, ledgeY + 24);
+    ctx.closePath();
+    ctx.fillStyle = P.steelLt;
+    ctx.fill();
+
+    // Specular highlight bar on top lip
+    ctx.fillStyle = P.parchment;
+    ctx.fillRect(sceneLeft - 20, ledgeY + 3, (ledgeX - 18) - (sceneLeft - 20), 4.5);
+
+    // Carved stone cracks & blocky strata
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Top slab underside line
+    ctx.beginPath();
+    ctx.moveTo(sceneLeft - 60, ledgeY + 24);
+    ctx.lineTo(ledgeX - 18, ledgeY + 24);
+    ctx.lineTo(ledgeX + 2, ledgeY + 14);
+    ctx.stroke();
+
+    // Vertical fracture lines
+    ctx.beginPath();
+    ctx.moveTo(ledgeX - 75, ledgeY + 24);
+    ctx.lineTo(ledgeX - 82, ledgeY + 62);
+    ctx.lineTo(ledgeX - 68, ledgeY + 94);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(ledgeX - 165, ledgeY + 24);
+    ctx.lineTo(ledgeX - 158, ledgeY + 75);
+    ctx.lineTo(ledgeX - 178, ledgeY + 128);
+    ctx.stroke();
+
+    // Small protruding rock shelf
+    ctx.beginPath();
+    ctx.moveTo(ledgeX - 24, ledgeY + 95);
+    ctx.lineTo(ledgeX - 110, ledgeY + 102);
+    ctx.lineTo(ledgeX - 124, ledgeY + 122);
+    ctx.stroke();
+
+    // Outer heavy cliff silhouette ink
+    ctx.beginPath();
+    ctx.moveTo(sceneLeft - 60, ledgeY);
+    ctx.lineTo(ledgeX - 8, ledgeY);
+    ctx.lineTo(ledgeX + 6, ledgeY + 12);
+    ctx.lineTo(ledgeX - 4, ledgeY + 38);
+    ctx.lineTo(ledgeX - 24, ledgeY + 95);
+    ctx.lineTo(ledgeX - 16, ledgeY + 170);
+    ctx.lineTo(ledgeX - 48, sceneBottom + 80);
+    inkStroke(4.5);
+
+    // Small broken ancient column base on far left for Greek flavor
+    const colX = ledgeX - 295;
+    ctx.fillStyle = P.parchment;
+    ctx.fillRect(colX - 24, ledgeY - 26, 48, 26);
+    ctx.fillStyle = P.steelLt;
+    ctx.fillRect(colX + 6, ledgeY - 26, 18, 26);
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 3.2;
+    ctx.strokeRect(colX - 24, ledgeY - 26, 48, 26);
+    // Fluting lines
+    ctx.beginPath();
+    ctx.moveTo(colX - 10, ledgeY - 26);
+    ctx.lineTo(colX - 10, ledgeY);
+    ctx.moveTo(colX + 4, ledgeY - 26);
+    ctx.lineTo(colX + 4, ledgeY);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // --- Draw Spartan Warrior ---
+  // pose: { x, y, lean, kickExt (0..1), chamber (0..1), armRaise, shout, windT }
+  function drawSpartan(pose) {
+    ctx.save();
+    ctx.translate(pose.x, pose.y);
+
+    const wT = pose.windT;
+    const kick = pose.kickExt;
+    const chamber = pose.chamber;
+    const lean = pose.lean;
+
+    // 1. Dynamic billowing crimson cape (drawn behind body)
+    ctx.save();
+    ctx.translate(-10 + lean * 12, -96);
+    const windAmp = 11 + kick * 12 + chamber * 6;
+    const capeLen = 104 + kick * 20;
+    const w1 = Math.sin(wT * 5.2) * windAmp;
+    const w2 = Math.cos(wT * 4.5 - 1.2) * (windAmp * 1.2);
+    const w3 = Math.sin(wT * 6.0 - 2.3) * (windAmp * 1.35);
+
+    // Back shadow fold of cape
+    ctx.beginPath();
+    ctx.moveTo(2, 4);
+    ctx.bezierCurveTo(-36, 10 + w1 * 0.5, -72, 28 + w2 * 0.7, -capeLen + 10, 52 + w3 * 0.7);
+    ctx.lineTo(-capeLen - 8, 32 + w3 * 0.8);
+    ctx.bezierCurveTo(-68, 14 + w2 * 0.5, -34, -2 + w1 * 0.4, -4, -5);
+    ctx.closePath();
+    ctx.fillStyle = P.redDk;
+    ctx.fill();
+    inkStroke(3.8);
+
+    // Main bright crimson cape body
+    ctx.beginPath();
+    ctx.moveTo(6, -4);
+    ctx.bezierCurveTo(-32, -4 + w1 * 0.6, -70, 8 + w2 * 0.8, -capeLen, 22 + w3 * 0.9);
+    ctx.lineTo(-capeLen + 16, 48 + w2 * 0.75);
+    ctx.bezierCurveTo(-58, 34 + w1 * 0.7, -26, 22 + w1 * 0.4, 2, 14);
+    ctx.closePath();
+    ctx.fillStyle = P.red;
+    ctx.fill();
+    inkStroke(4.0);
+
+    // Cape fold line
+    ctx.beginPath();
+    ctx.moveTo(-10, 4);
+    ctx.quadraticCurveTo(-52, 12 + w1 * 0.6, -capeLen + 8, 34 + w3 * 0.7);
+    ctx.strokeStyle = P.redDk;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. Back planted leg (left leg, grounded firmly at y = 0)
+    const hipX = -2 + lean * 14;
+    const hipY = -56;
+    drawLeg(hipX - 10, hipY, -20, -26, -24, 0, true);
+
+    // 3. Back arm (holding round bronze Spartan shield)
+    ctx.save();
+    const shX = hipX - 24 - kick * 8;
+    const shY = -88 - chamber * 6 + kick * 4;
+    ctx.translate(shX, shY);
+    ctx.rotate(-0.22 - kick * 0.25);
+
+    // Shield outer bronze disc (angled ellipse)
+    ctx.fillStyle = P.goldDk;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 17, 36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = P.gold;
+    ctx.beginPath();
+    ctx.ellipse(-3, -2, 13, 31, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Red lambda-style chevron accent
+    ctx.strokeStyle = P.red;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-7, 10);
+    ctx.lineTo(-2, -12);
+    ctx.lineTo(4, 10);
+    ctx.stroke();
+    drawSpecPill(-6, -15, 2.5, 7, -0.15);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 17, 36, 0, 0, Math.PI * 2);
+    inkStroke(4.0);
+    ctx.restore();
+
+    // 4. Torso + Leather Pteruges Skirt + Bronze Breastplate
+    ctx.save();
+    ctx.translate(hipX, hipY);
+    ctx.rotate(lean * 0.42);
+
+    // Leather skirt flaps (pteruges)
+    ctx.fillStyle = P.leatherDk;
+    drawRoundedRect(-20, -4, 40, 22, 5);
+    ctx.fill();
+    inkStroke(3.6);
+    ctx.fillStyle = P.leather;
+    for (let i = -14; i <= 10; i += 8) {
+      ctx.fillRect(i, -2, 5, 17);
+      ctx.strokeStyle = P.ink;
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(i, -2, 5, 17);
+    }
+
+    // Heroic sculpted torso (bronze cuirass / muscular chest)
+    ctx.beginPath();
+    ctx.moveTo(-17, -4);
+    ctx.lineTo(-22, -46);
+    ctx.quadraticCurveTo(0, -54, 22, -44);
+    ctx.lineTo(16, -4);
+    ctx.closePath();
+    ctx.fillStyle = P.gold;
+    ctx.fill();
+
+    // Right-side cel shadow on cuirass
+    ctx.beginPath();
+    ctx.moveTo(4, -48);
+    ctx.lineTo(22, -44);
+    ctx.lineTo(16, -4);
+    ctx.lineTo(2, -4);
+    ctx.closePath();
+    ctx.fillStyle = P.goldDk;
+    ctx.fill();
+
+    // Red waist sash / belt
+    ctx.fillStyle = P.red;
+    drawRoundedRect(-19, -11, 38, 10, 3);
+    ctx.fill();
+    inkStroke(3.2);
+
+    // Cuirass outline + sculpted pec detail
+    ctx.beginPath();
+    ctx.moveTo(-17, -4);
+    ctx.lineTo(-22, -46);
+    ctx.quadraticCurveTo(0, -54, 22, -44);
+    ctx.lineTo(16, -4);
+    ctx.closePath();
+    inkStroke(4.0);
+
+    // Sculpted chest line
+    ctx.beginPath();
+    ctx.moveTo(-10, -28);
+    ctx.quadraticCurveTo(2, -23, 14, -28);
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+    drawSpecPill(-11, -36, 4.5, 2.5, -0.3);
+
+    // Gold cape clasp on shoulder
+    ctx.fillStyle = P.gold;
+    ctx.beginPath();
+    ctx.arc(-13, -44, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    inkStroke(3.0);
+
+    // 5. Head & Corinthian Helmet with Crimson Crest
+    ctx.save();
+    ctx.translate(2, -55);
+    ctx.rotate(pose.headTilt || 0);
+
+    // Horsehair plume crest (sweeping crimson arc)
+    ctx.beginPath();
+    ctx.moveTo(-14, -22);
+    ctx.bezierCurveTo(-24, -48, 12, -56, 26, -34);
+    ctx.bezierCurveTo(16, -30, 8, -32, 4, -26);
+    ctx.bezierCurveTo(-6, -34, -22, -16, -28, -4);
+    ctx.bezierCurveTo(-30, -14, -22, -20, -14, -22);
+    ctx.closePath();
+    ctx.fillStyle = P.red;
+    ctx.fill();
+    // Plume shadow underside
+    ctx.beginPath();
+    ctx.moveTo(-16, -18);
+    ctx.quadraticCurveTo(-24, -12, -26, -4);
+    ctx.quadraticCurveTo(-18, -14, -6, -24);
+    ctx.closePath();
+    ctx.fillStyle = P.redDk;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-14, -22);
+    ctx.bezierCurveTo(-24, -48, 12, -56, 26, -34);
+    ctx.bezierCurveTo(16, -30, 8, -32, 4, -26);
+    ctx.bezierCurveTo(-6, -34, -22, -16, -28, -4);
+    ctx.bezierCurveTo(-30, -14, -22, -20, -14, -22);
+    ctx.closePath();
+    inkStroke(3.6);
+
+    // Neck & fierce jaw/beard
+    ctx.fillStyle = P.skin;
+    ctx.fillRect(-7, -8, 14, 14);
+    ctx.fillStyle = P.ink;
+    ctx.beginPath();
+    ctx.moveTo(4, -6);
+    ctx.lineTo(15, -4);
+    ctx.lineTo(12, 6);
+    ctx.lineTo(-2, 6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Shout mouth if roaring
+    if (pose.shout > 0.2) {
+      ctx.fillStyle = P.redDk;
+      ctx.beginPath();
+      ctx.ellipse(11, -1, 4.5, 3.5 * pose.shout, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = P.cream;
+      ctx.fillRect(8, -3.5, 5, 1.8);
+    }
+
+    // Corinthian Bronze Helmet Dome
+    ctx.beginPath();
+    ctx.arc(0, -15, 18, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.lineTo(16, -2);
+    ctx.lineTo(7, -5);
+    ctx.lineTo(10, -14);
+    ctx.lineTo(16, -14);
+    ctx.lineTo(15, -18);
+    ctx.lineTo(4, -18);
+    ctx.lineTo(4, -4);
+    ctx.lineTo(-10, -2);
+    ctx.lineTo(-17, -10);
+    ctx.closePath();
+    ctx.fillStyle = P.gold;
+    ctx.fill();
+
+    // Helmet shadow on right/lower cheek
+    ctx.beginPath();
+    ctx.arc(0, -15, 17, -0.35, 0.45);
+    ctx.lineTo(15, -2);
+    ctx.lineTo(7, -5);
+    ctx.lineTo(9, -15);
+    ctx.closePath();
+    ctx.fillStyle = P.goldDk;
+    ctx.fill();
+
+    // Fierce glowing eye slit
+    ctx.fillStyle = P.ink;
+    ctx.fillRect(5, -18, 11, 5);
+    ctx.fillStyle = P.cream;
+    ctx.beginPath();
+    ctx.moveTo(7, -16.5);
+    ctx.lineTo(14, -17.5);
+    ctx.lineTo(13, -14.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Helmet specular highlight
+    drawSpecPill(-6, -24, 5.5, 2.8, -0.45);
+
+    // Helmet heavy outline
+    ctx.beginPath();
+    ctx.arc(0, -15, 18, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.lineTo(16, -2);
+    ctx.lineTo(7, -5);
+    ctx.lineTo(10, -14);
+    ctx.lineTo(16, -14);
+    ctx.lineTo(15, -18);
+    ctx.lineTo(4, -18);
+    ctx.lineTo(4, -4);
+    ctx.lineTo(-10, -2);
+    ctx.lineTo(-17, -10);
+    ctx.closePath();
+    inkStroke(3.8);
+
+    ctx.restore(); // end head
+
+    // 6. Front arm (thrusting back for balance during kick, or braced with spear/fist)
+    ctx.save();
+    ctx.translate(-8, -38);
+    const armAng = lerp(0.35, -0.95, chamber) + kick * 0.45;
+    ctx.rotate(armAng);
+
+    // Upper arm (skin)
+    ctx.fillStyle = P.skin;
+    drawRoundedRect(-7, -6, 15, 28, 6);
+    ctx.fill();
+    inkStroke(3.6);
+
+    // Forearm + bronze bracer
+    ctx.translate(0, 22);
+    ctx.rotate(lerp(-0.9, -0.45, kick));
+    ctx.fillStyle = P.gold;
+    drawRoundedRect(-6.5, -4, 13, 24, 5);
+    ctx.fill();
+    drawSpecPill(-2, 4, 2, 5, 0);
+    drawRoundedRect(-6.5, -4, 13, 24, 5);
+    inkStroke(3.5);
+
+    // Clenched fist
+    ctx.fillStyle = P.skin;
+    ctx.beginPath();
+    ctx.arc(0, 22, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    inkStroke(3.4);
+
+    ctx.restore(); // end front arm
+    ctx.restore(); // end torso
+
+    // 7. Front KICKING LEG (right leg — chambers high then snaps straight out!)
+    let kneeX, kneeY, footX, footY;
+    if (kick > 0.01) {
+      // Snap from chamber to full mighty front kick!
+      const cKneeX = hipX + 34;
+      const cKneeY = hipY - 18;
+      const cFootX = hipX + 18;
+      const cFootY = hipY + 12;
+
+      const kKneeX = hipX + 46;
+      const kKneeY = hipY - 12;
+      const kFootX = hipX + 92;
+      const kFootY = hipY - 22;
+
+      kneeX = lerp(cKneeX, kKneeX, kick);
+      kneeY = lerp(cKneeY, kKneeY, kick);
+      footX = lerp(cFootX, kFootX, kick);
+      footY = lerp(cFootY, kFootY, kick);
+    } else if (chamber > 0.01) {
+      // Lift knee up to chamber
+      kneeX = lerp(hipX + 14, hipX + 34, chamber);
+      kneeY = lerp(-26, hipY - 18, chamber);
+      footX = lerp(18, hipX + 18, chamber);
+      footY = lerp(0, hipY + 12, chamber);
+    } else {
+      // Planted ready stance
+      kneeX = hipX + 14;
+      kneeY = -26;
+      footX = 18;
+      footY = 0;
+    }
+
+    drawLeg(hipX + 8, hipY + 2, kneeX, kneeY, footX, footY, false);
+
+    ctx.restore();
+  }
+
+  function drawLeg(hx, hy, kx, ky, fx, fy, isBack) {
+    // Thigh (muscular skin)
+    ctx.save();
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 21;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(hx, hy);
+    ctx.lineTo(kx, ky);
+    ctx.stroke();
+
+    ctx.strokeStyle = isBack ? P.skinDk : P.skin;
+    ctx.lineWidth = 13.5;
+    ctx.beginPath();
+    ctx.moveTo(hx, hy);
+    ctx.lineTo(kx, ky);
+    ctx.stroke();
+
+    // Shin + Bronze Greave
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 18;
+    ctx.beginPath();
+    ctx.moveTo(kx, ky);
+    ctx.lineTo(fx, fy - 4);
+    ctx.stroke();
+
+    ctx.strokeStyle = isBack ? P.goldDk : P.gold;
+    ctx.lineWidth = 10.5;
+    ctx.beginPath();
+    ctx.moveTo(kx, ky);
+    ctx.lineTo(fx, fy - 4);
+    ctx.stroke();
+
+    // Sandal / Boot (rotated along shin direction for kick impact!)
+    const ang = Math.atan2(fy - ky, fx - kx);
+    ctx.translate(fx, fy - 4);
+    ctx.rotate(ang - Math.PI * 0.5);
+    ctx.fillStyle = P.leather;
+    drawRoundedRect(-9, -4, 24, 11, 4);
+    ctx.fill();
+    inkStroke(3.4);
+    // Sole highlight
+    ctx.fillStyle = P.gold;
+    ctx.fillRect(-6, 3, 18, 3);
+    ctx.restore();
+  }
+
+  // --- Draw Envoy / Man on the Ledge ---
+  // pose: { x, y, rot, scale, flail, shock, gesture, alpha }
+  function drawEnvoy(pose) {
+    if (pose.alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = clamp(pose.alpha, 0, 1);
+    ctx.translate(pose.x, pose.y);
+    ctx.rotate(pose.rot);
+    ctx.scale(pose.scale, pose.scale);
+
+    const flail = pose.flail;
+    const shock = pose.shock;
+
+    // Legs (flailing wildly when kicked off)
+    const lSwing = flail > 0 ? Math.sin(state.worldTime * 22) * 0.75 * flail : 0;
+    const rSwing = flail > 0 ? Math.cos(state.worldTime * 22 + 0.6) * 0.75 * flail : 0;
+
+    drawEnvoyLeg(-9, -46, lSwing - shock * 0.25, true);
+    drawEnvoyLeg(9, -46, rSwing + shock * 0.2, false);
+
+    // Back arm
+    drawEnvoyArm(-12, -88, -0.5 - shock * 1.4 + Math.sin(state.worldTime * 24) * flail * 1.1, true);
+
+    // Royal Purple Tunic / Robe
+    ctx.beginPath();
+    ctx.moveTo(-16, -96);
+    ctx.lineTo(16, -96);
+    ctx.lineTo(22, -40);
+    ctx.lineTo(-22, -40);
+    ctx.closePath();
+    ctx.fillStyle = P.purple;
+    ctx.fill();
+
+    // Cel shadow on right side of robe
+    ctx.beginPath();
+    ctx.moveTo(4, -96);
+    ctx.lineTo(16, -96);
+    ctx.lineTo(22, -40);
+    ctx.lineTo(6, -40);
+    ctx.closePath();
+    ctx.fillStyle = P.purpleDk;
+    ctx.fill();
+
+    // Gold sash & hem trim
+    ctx.fillStyle = P.gold;
+    ctx.fillRect(-19, -48, 38, 7);
+    ctx.beginPath();
+    ctx.moveTo(-14, -95);
+    ctx.lineTo(-4, -95);
+    ctx.lineTo(18, -52);
+    ctx.lineTo(8, -52);
+    ctx.closePath();
+    ctx.fill();
+    inkStroke(2.4);
+
+    // Tunic outer ink
+    ctx.beginPath();
+    ctx.moveTo(-16, -96);
+    ctx.lineTo(16, -96);
+    ctx.lineTo(22, -40);
+    ctx.lineTo(-22, -40);
+    ctx.closePath();
+    inkStroke(3.8);
+
+    // Head (facing left toward Spartan)
+    ctx.save();
+    ctx.translate(0, -112);
+    ctx.rotate(shock * 0.22);
+
+    // Head oval
+    ctx.fillStyle = P.envoySkin;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Cel shadow
+    ctx.fillStyle = P.envoySkinDk;
+    ctx.beginPath();
+    ctx.arc(4, 2, 12, -Math.PI * 0.4, Math.PI * 0.5);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14, 16, 0, 0, Math.PI * 2);
+    inkStroke(3.6);
+
+    // Pointed envoy beard
+    ctx.fillStyle = P.ink;
+    ctx.beginPath();
+    ctx.moveTo(-12, 4);
+    ctx.lineTo(-14, 15);
+    ctx.lineTo(-5, 19);
+    ctx.lineTo(3, 12);
+    ctx.closePath();
+    ctx.fill();
+
+    // Ornate gold-banded envoy cap / turban
+    ctx.fillStyle = P.parchment;
+    ctx.beginPath();
+    ctx.ellipse(1, -13, 17, 10, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    inkStroke(3.5);
+    ctx.fillStyle = P.gold;
+    ctx.beginPath();
+    ctx.arc(-8, -14, 5, 0, Math.PI * 2);
+    ctx.fill();
+    inkStroke(2.5);
+
+    // Expressive eyes (smug -> wide-eyed terror!)
+    ctx.fillStyle = P.cream;
+    const eyeR = 3.2 + shock * 2.8;
+    ctx.beginPath();
+    ctx.arc(-7, -3, eyeR, 0, Math.PI * 2);
+    ctx.fill();
+    inkStroke(2.0);
+    ctx.fillStyle = P.ink;
+    ctx.beginPath();
+    ctx.arc(-8, -3, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Open screaming mouth when shocked / falling
+    if (shock > 0.25) {
+      ctx.fillStyle = P.redDk;
+      ctx.beginPath();
+      ctx.ellipse(-7, 7, 4.5, 5.5 * shock, 0, 0, Math.PI * 2);
+      ctx.fill();
+      inkStroke(2.0);
+    }
+
+    ctx.restore(); // end head
+
+    // Front arm (holding scroll during standoff, flailing when kicked)
+    const frontArmAng = flail > 0
+      ? (-1.6 + Math.cos(state.worldTime * 26) * 1.15)
+      : (shock > 0.15 ? -2.2 : (-0.85 + Math.sin(pose.gesture * 5) * 0.25));
+    drawEnvoyArm(10, -88, frontArmAng, false, pose.holdScroll);
+
+    ctx.restore();
+  }
+
+  function drawEnvoyLeg(x, y, ang, isBack) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 40);
+    ctx.stroke();
+
+    ctx.strokeStyle = isBack ? P.envoySkinDk : P.envoySkin;
+    ctx.lineWidth = 7.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 40);
+    ctx.stroke();
+
+    // Turned-up leather sandal
+    ctx.fillStyle = P.leatherDk;
+    drawRoundedRect(-12, 36, 18, 9, 4);
+    ctx.fill();
+    inkStroke(2.8);
+    ctx.restore();
+  }
+
+  function drawEnvoyArm(x, y, ang, isBack, holdScroll) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 13;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 32);
+    ctx.stroke();
+
+    ctx.strokeStyle = isBack ? P.envoySkinDk : P.envoySkin;
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 32);
+    ctx.stroke();
+
+    if (holdScroll) {
+      // Rolled parchment scroll in hand
+      ctx.save();
+      ctx.translate(-3, 33);
+      ctx.rotate(0.45);
+      ctx.fillStyle = P.cream;
+      drawRoundedRect(-11, -5, 22, 10, 3);
+      ctx.fill();
+      inkStroke(2.6);
+      ctx.fillStyle = P.red;
+      ctx.fillRect(-2, -5, 4, 10);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // --- Comic Impact Starburst ---
+  function drawImpactStarburst(x, y, progress) {
+    if (progress <= 0 || progress >= 1) return;
+    ctx.save();
+    ctx.translate(x, y);
+    const sc = easeOutBack(Math.min(1, progress * 2.4)) * (1 - Math.max(0, (progress - 0.55) / 0.45));
+    ctx.scale(sc, sc);
+    ctx.rotate(progress * 0.45);
+
+    // Outer crimson shockwave ring
+    ctx.strokeStyle = P.cream;
+    ctx.lineWidth = 5 * (1 - progress);
+    ctx.beginPath();
+    ctx.arc(0, 0, 26 + progress * 75, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Spiky comic burst
+    const spikes = 10;
+    ctx.beginPath();
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = (i % 2 === 0) ? 54 : 22;
+      const a = (i * Math.PI) / spikes;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = P.gold;
+    ctx.fill();
+    inkStroke(3.8);
+
+    // Inner bright cream burst
+    ctx.beginPath();
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = (i % 2 === 0) ? 31 : 12;
+      const a = (i * Math.PI) / spikes + 0.15;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = P.cream;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // --- Draw Particles & Flying Props ---
+  function drawParticles() {
+    for (let i = 0; i < state.echoRings.length; i++) {
+      const r = state.echoRings[i];
+      const p = r.life / r.maxLife;
+      ctx.save();
+      ctx.globalAlpha = (1 - p) * 0.85;
+      ctx.strokeStyle = P.cream;
+      ctx.lineWidth = 3 * (1 - p);
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, 12 + p * 54, 5 + p * 18, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < state.particles.length; i++) {
+      const pt = state.particles[i];
+      const p = pt.life / pt.maxLife;
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.globalAlpha = 1 - p * p;
+
+      if (pt.kind === 'pebble') {
+        ctx.rotate(pt.rot);
+        ctx.fillStyle = P.steelDk;
+        ctx.fillRect(-pt.r, -pt.r * 0.75, pt.r * 2, pt.r * 1.5);
+        ctx.strokeStyle = P.ink;
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(-pt.r, -pt.r * 0.75, pt.r * 2, pt.r * 1.5);
+      } else {
+        const rad = pt.r * (0.65 + p * 0.75);
+        ctx.fillStyle = pt.kind === 'poof' ? P.cream : P.parchment;
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = P.ink;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (state.scrollProp) {
+      const s = state.scrollProp;
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.fillStyle = P.cream;
+      drawRoundedRect(-12, -5, 24, 10, 3);
+      ctx.fill();
+      inkStroke(2.6);
+      ctx.fillStyle = P.red;
+      ctx.fillRect(-2.5, -5, 5, 10);
+      ctx.restore();
+    }
+
+    if (state.sandalProp) {
+      const s = state.sandalProp;
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.fillStyle = P.leather;
+      drawRoundedRect(-10, -4.5, 20, 9, 3.5);
+      ctx.fill();
+      inkStroke(2.6);
+      ctx.restore();
+    }
+  }
+
+  // --- Main Render Frame ---
+  function render() {
+    const W = state.width;
+    const H = state.height;
+
+    ctx.clearRect(0, 0, W, H);
+    drawBackdrop(W, H, state.worldTime);
+
+    // Responsive scene camera scaling (virtual stage ~ 760 x 440)
+    const scale = Math.min(W / 760, H / 440);
+    const originX = W * 0.44;
+    const originY = H * 0.62;
+
+    // Screen shake offset on impact
+    let sx = 0, sy = 0;
+    if (state.shakeTime > 0) {
+      const mag = state.shakeIntensity * (state.shakeTime / 0.28);
+      sx = (Math.random() - 0.5) * 2 * mag;
+      sy = (Math.random() - 0.5) * 2 * mag;
+    }
+
+    ctx.save();
+    ctx.translate(originX + sx, originY + sy);
+    ctx.scale(scale, scale);
+
+    const ledgeX = 28;
+    const ledgeY = 0;
+    const sceneLeft = -originX / scale - 40;
+    const sceneBottom = (H - originY) / scale + 40;
+
+    // Compute animation poses from cycleTime
+    const ct = state.cycleTime;
+    const spartanPose = {
+      x: -102,
+      y: ledgeY,
+      lean: 0,
+      chamber: 0,
+      kickExt: 0,
+      headTilt: 0,
+      shout: 0,
+      windT: state.worldTime
+    };
+
+    const envoyPose = {
+      x: -4,
+      y: ledgeY,
+      rot: 0,
+      scale: 1,
+      flail: 0,
+      shock: 0,
+      gesture: ct,
+      holdScroll: true,
+      alpha: 1
+    };
+
+    let burstProgress = 0;
+    let phaseName = 'STANDOFF';
+
+    if (ct < T_STANDOFF_END) {
+      // Phase 1: Standoff — Envoy waves scroll, Spartan breathes steadily
+      phaseName = 'STANDOFF';
+      spartanPose.lean = Math.sin(ct * 3.5) * 0.04;
+      envoyPose.x = -6 + Math.sin(ct * 4) * 2;
+      envoyPose.shock = ct > 0.68 ? easeInOutQuad((ct - 0.68) / 0.27) * 0.45 : 0;
+    } else if (ct < T_WINDUP_END) {
+      // Phase 2: Spartan steps in and chambers the front kick!
+      phaseName = 'WIND-UP';
+      const p = (ct - T_STANDOFF_END) / (T_WINDUP_END - T_STANDOFF_END);
+      const ep = easeInOutQuad(p);
+      spartanPose.x = lerp(-102, -88, ep);
+      spartanPose.lean = lerp(0, -0.34, ep);
+      spartanPose.chamber = ep;
+      spartanPose.headTilt = lerp(0, 0.14, ep);
+      spartanPose.shout = easeOutCubic(p);
+
+      envoyPose.x = lerp(-6, 4, ep);
+      envoyPose.shock = lerp(0.45, 1.0, ep);
+      envoyPose.holdScroll = true;
+    } else if (ct < T_HITSTOP_END) {
+      // Phase 3: SNAP KICK & IMPACT HIT-STOP!
+      phaseName = 'IMPACT!';
+      const snapP = clamp((ct - T_WINDUP_END) / (T_IMPACT - T_WINDUP_END), 0, 1);
+      const kickVal = easeOutCubic(snapP);
+      spartanPose.x = lerp(-88, -74, kickVal);
+      spartanPose.lean = lerp(-0.34, -0.22, kickVal);
+      spartanPose.chamber = 1;
+      spartanPose.kickExt = kickVal;
+      spartanPose.shout = 1;
+
+      envoyPose.x = lerp(4, 34, kickVal);
+      envoyPose.y = lerp(0, -10, kickVal);
+      envoyPose.rot = lerp(0, 0.35, kickVal);
+      envoyPose.shock = 1;
+      envoyPose.flail = kickVal;
+      envoyPose.holdScroll = snapP < 0.7;
+
+      if (ct >= T_IMPACT) {
+        burstProgress = (ct - T_IMPACT) / 0.42;
+      }
+    } else if (ct < T_FALL_END) {
+      // Phase 4: Parabolic launch and tumble into the abyss!
+      phaseName = 'FALLING';
+      const fallT = ct - T_HITSTOP_END;
+      const fallDur = T_FALL_END - T_HITSTOP_END;
+      const fp = clamp(fallT / fallDur, 0, 1);
+
+      // Spartan holds kick follow-through briefly, then lowers leg smoothly
+      const recoverP = clamp((fallT - 0.32) / 0.55, 0, 1);
+      const er = easeInOutQuad(recoverP);
+      spartanPose.x = lerp(-74, -84, er);
+      spartanPose.lean = lerp(-0.22, 0.16, er);
+      spartanPose.chamber = 1 - er;
+      spartanPose.kickExt = Math.max(0, 1 - er * 1.4);
+      spartanPose.headTilt = lerp(0.05, 0.25, er); // peers down over ledge
+      spartanPose.shout = Math.max(0, 1 - fallT * 2.4);
+
+      // Envoy ballistic arc off the cliff!
+      envoyPose.x = 34 + 195 * fallT - 12 * fallT * fallT;
+      envoyPose.y = -10 - 155 * fallT + 310 * fallT * fallT;
+      envoyPose.rot = 0.35 + fallT * 6.8;
+      envoyPose.scale = clamp(1 - fp * 0.55, 0.35, 1);
+      envoyPose.shock = 1;
+      envoyPose.flail = 1;
+      envoyPose.holdScroll = false;
+      envoyPose.alpha = fp > 0.78 ? 1 - (fp - 0.78) / 0.22 : 1;
+
+      if (ct - T_IMPACT < 0.42) {
+        burstProgress = (ct - T_IMPACT) / 0.42;
+      }
+    } else if (ct < T_VICTORY_END) {
+      // Phase 5: Spartan admires the drop and steps back to ready stance
+      phaseName = 'VICTORY';
+      const p = (ct - T_FALL_END) / (T_VICTORY_END - T_FALL_END);
+      const ep = easeInOutQuad(p);
+      spartanPose.x = lerp(-84, -102, ep);
+      spartanPose.lean = lerp(0.16, 0, ep);
+      spartanPose.headTilt = lerp(0.25, 0, ep);
+      envoyPose.alpha = 0;
+    } else {
+      // Phase 6: Next envoy briskly hops/walks back onto the ledge for seamless loop
+      phaseName = 'NEXT CHALLENGER';
+      const p = (ct - T_VICTORY_END) / (CYCLE_DURATION - T_VICTORY_END);
+      const ep = easeOutBack(p);
+      envoyPose.x = lerp(120, -6, clamp(ep, 0, 1.05));
+      envoyPose.y = -Math.abs(Math.sin(p * Math.PI * 2)) * 22;
+      envoyPose.rot = lerp(-0.18, 0, clamp(p * 1.2, 0, 1));
+      envoyPose.alpha = clamp(p * 3.5, 0, 1);
+      envoyPose.holdScroll = true;
+    }
+
+    phaseLabelEl.textContent = phaseName;
+
+    // Draw cliff first, then characters, then impact starburst & particles
+    drawCliffLedge(ledgeX, ledgeY, sceneLeft, sceneBottom);
+    drawEnvoy(envoyPose);
+    drawSpartan(spartanPose);
+
+    if (burstProgress > 0 && burstProgress < 1) {
+      drawImpactStarburst(16, -64, burstProgress);
+    }
+
+    drawParticles();
+
+    ctx.restore();
+  }
+
+  // --- Main Loop ---
+  function tick(ts) {
+    if (!state.lastTs) state.lastTs = ts;
+    const rawDt = Math.min(0.05, (ts - state.lastTs) / 1000);
+    state.lastTs = ts;
+
+    if (state.playing) {
+      const dt = rawDt * state.speed;
+      state.worldTime += dt;
+      state.cycleTime += dt;
+
+      // Trigger impact burst + SFX + shake right at T_IMPACT
+      if (!state.impactTriggeredThisCycle && state.cycleTime >= T_IMPACT) {
+        state.impactTriggeredThisCycle = true;
+        state.kicks += 1;
+        kickCountEl.textContent = String(state.kicks);
+        state.shakeTime = 0.28;
+        state.shakeIntensity = 11;
+        spawnImpactBurst(20, -64);
+        spawnFootDust(-92, 0);
+        playKickSFX();
+      }
+
+      // Trigger distant abyss poof when envoy vanishes down below
+      if (!state.splashTriggeredThisCycle && state.cycleTime >= T_FALL_END - 0.35) {
+        state.splashTriggeredThisCycle = true;
+        spawnAbyssPoof(285, 225);
+        playDistantPoofSFX();
+      }
+
+      // Loop seamlessly
+      if (state.cycleTime >= CYCLE_DURATION) {
+        state.cycleTime -= CYCLE_DURATION;
+        state.impactTriggeredThisCycle = false;
+        state.splashTriggeredThisCycle = false;
+      }
+
+      if (state.shakeTime > 0) {
+        state.shakeTime = Math.max(0, state.shakeTime - rawDt);
+      }
+
+      updateParticles(dt);
+    }
+
+    render();
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  // --- Actions & Controls ---
+  function triggerKickNow() {
+    if (!state.playing) {
+      state.playing = true;
+      btnPlayPause.textContent = 'Pause';
+    }
+    state.cycleTime = T_STANDOFF_END + 0.02;
+    state.impactTriggeredThisCycle = false;
+    state.splashTriggeredThisCycle = false;
+    tapHintEl.style.opacity = '0';
+  }
+
+  function togglePlayPause() {
+    state.playing = !state.playing;
+    btnPlayPause.textContent = state.playing ? 'Pause' : 'Play';
+    btnPlayPause.classList.toggle('btn-active', !state.playing);
+  }
+
+  function toggleSound() {
+    state.soundOn = !state.soundOn;
+    if (state.soundOn) ensureAudio();
+    btnSound.textContent = state.soundOn ? 'SFX: On' : 'SFX: Off';
+    btnSound.classList.toggle('btn-active', state.soundOn);
+  }
+
+  function resize() {
+    const rect = stageWrap.getBoundingClientRect();
+    state.width = Math.max(200, rect.width);
+    state.height = Math.max(200, rect.height);
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(state.width * state.dpr);
+    canvas.height = Math.round(state.height * state.dpr);
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    render();
+  }
+
+  // --- Event Listeners ---
+  btnKick.addEventListener('click', triggerKickNow);
+  btnPlayPause.addEventListener('click', togglePlayPause);
+  btnSound.addEventListener('click', toggleSound);
+
+  stageWrap.addEventListener('click', function () {
+    triggerKickNow();
+  });
+
+  speedGroup.addEventListener('click', function (e) {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    const spd = parseFloat(btn.dataset.speed);
+    if (!isNaN(spd)) {
+      state.speed = spd;
+      speedGroup.querySelectorAll('.seg-btn').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+    }
+  });
+
+  bgGroup.addEventListener('click', function (e) {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    state.backdrop = btn.dataset.bg || 'cliff';
+    bgGroup.querySelectorAll('.seg-btn').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    render();
+  });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      togglePlayPause();
+    } else if (e.key === 'k' || e.key === 'K' || e.code === 'Enter') {
+      e.preventDefault();
+      triggerKickNow();
+    }
+  });
+
+  window.addEventListener('resize', resize);
+
+  window.onload = function () {
+    if (state.rafId) cancelAnimationFrame(state.rafId);
+    resize();
+    state.lastTs = 0;
+    state.rafId = requestAnimationFrame(tick);
+  };
+})();
+</script>
+</body>
+</html>

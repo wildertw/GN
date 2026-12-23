@@ -13,6 +13,5 @@ Status: **built.** Each name plate in the finished locker pictures now shows its
 ## Keeping it right
 
 - `tools/find_plates.py <slug> [overlay.png]` finds gold and silver plate rectangles in a picture and draws them numbered.
-- `tools/build_plates.py` turns those finds into `plates.json` (the medal discs are listed in its `MEDALS`, measured from the picture; `tools/find_medals.py` is a first-draft finder): its `SPEC` says which numbered plate is which award, and lists the few plates the finder misses (pale gold and tilted ones) by hand. After repainting or replacing a locker picture, re-run `find_plates.py`, check the numbers against the overlay, edit `SPEC`, and re-run `build_plates.py`.
-- The red dragons are placed by `tools/add_locker_props.py`, so their plates are not measured: `--boxes` prints them for `DRAGONS` in `build_plates.py`.
+- `tools/add_locker_props.py` places every trophy, medal and caddy suit at its standard size (`tools/locker_kit.py`) and writes where each plate landed to `plates.json`. Re-run it after moving anything; nothing is measured by hand.
 - Today every picture matches the data exactly (for example Trey: 2 champions, 4 best-record crowns, 2 runner-up cups, 2 points-leader footballs, 1 red dragon). The check is `GNTrophyCase`'s pop-up: no plate is left blank.

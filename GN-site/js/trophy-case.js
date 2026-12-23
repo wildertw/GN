@@ -1849,7 +1849,7 @@
   // the 518 px wide picture) and which award it belongs to; the seasons come from the same data as the built
   // cabinet. Each award's seasons, oldest first, go on its plates in reading order. A plate with no season stays blank.
   var PLATE_BASE_W = 518;
-  var PLATE_HIT_UP = { champion: 124, regSeasonBest: 70, runnerUp: 70, pointsLeader: 62, lastPlace: 72, third: 38, weeklyHigh: 38 };   // trophy (or ribbon) height above its plate, base px
+  var PLATE_HIT_UP = { champion: 79, regSeasonBest: 53, runnerUp: 63, pointsLeader: 55, lastPlace: 66, third: 56, weeklyHigh: 56 };   // trophy (or ribbon) height above its plate, base px
   // What is written on a plate or medal: the season, or for the gold weekly-high medal the number of weekly highs.
   function plateVal(it) { return it.year || (it.auto === 'weeklyHigh' ? it.count : null) || null; }
   function plateSeasons(model) {
@@ -1955,26 +1955,29 @@
   // each box is [left, top, width, height] in those pixels, so they stay put if a larger render of the same
   // picture is installed. `anim` names a drawing from animInner(); `squash` flattens a circle into the
   // ellipse a round object makes in the picture; `clip` is a CSS clip-path for tapered shapes.
-  // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv', 'bass', 'tubeman', 'laptop', 'trex', 'sawmill', 'golf', 'train', 'robots') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
+  // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv', 'bass', 'tubeman', 'laptop', 'trex', 'sawmill', 'train', 'robots', 'skycar', 'rotor', 'spartan', 'ironman') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
   // `hit` is the part of the box that can be tapped, if not all of it.
   var ART_LIVE = {
     trey:    { base: [517, 1118], items: [{ type: 'laptop', label: 'Laptop', box: [60, 692, 144, 110] }] },
     potter:  { base: [518, 1118], items: [{ type: 'dvdtv', label: 'Live TV cycling through five DVDs', box: [78, 891, 366, 185] }] },
     taylor:  { base: [672, 1451], items: [{ type: 'trex', label: 'Wind-up T-Rex toy', box: [63, 788, 310, 134] }, { type: 'robots', label: 'Boxing robots', box: [359.6, 1253.7, 265.1, 145.5] }] },
-    waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }] },
+    waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }, { type: 'ironman', label: 'Iron Man helmet', box: [278.5, 247.3, 55.2, 76] }] },
     twood:   { base: [518, 1118], items: [{ type: 'ncaatv', label: 'Live NCAA Football on an Xbox 360', box: [203, 916, 238, 155] }, { anim: 'lava-lamp', box: [401, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
-    shain:   { base: [518, 1118], items: [{ type: 'tubeman', label: 'Live inflatable tube man', box: [32, 860, 240, 202] }, { anim: 'lava-lamp', box: [394, 160, 49, 80], clip: 'polygon(27% 0,70% 0,100% 90%,94% 100%,6% 100%,0 90%)', params: { colors: ['#e0453a', '#ffb02e'] } }] },
-    cody:    { base: [518, 1118], items: [{ type: 'bass', label: 'Live singing bass mount', box: [200, 641, 140, 73] }] },
+    shain:   { base: [518, 1118], items: [{ type: 'tubeman', label: 'Live inflatable tube man', box: [32, 860, 240, 202], hit: [106, 860, 166, 202] }, { anim: 'lava-lamp', box: [394, 160, 49, 80], clip: 'polygon(27% 0,70% 0,100% 90%,94% 100%,6% 100%,0 90%)', params: { colors: ['#e0453a', '#ffb02e'] } }] },
+    cody:    { base: [518, 1118], items: [{ type: 'bass', label: 'Live singing bass mount', box: [200, 641, 140, 73] }, { type: 'skycar', label: 'Pedal-powered sky car', box: [69, 291, 213, 106.5] }] },
     galt:    { base: [518, 1118], items: [{ type: 'sawmill', label: 'Bonsai lumberjack sawmill', box: [193, 733, 178, 70] }] },
-    hudson:  { base: [518, 1118], items: [{ anim: 'neon-art', box: [267, 435, 170, 66], rot: -21 }, { type: 'golf', label: 'Trackball arcade golf cabinet', box: [291, 867, 178, 202] }] },
-    ian:     { base: [518, 1118], items: [{ type: 'fishtank', label: 'Live fish tank', box: [136, 135, 122, 72.5] }, { type: 'train', label: 'Toy train', box: [40, 900, 439, 182], hit: [345, 992, 92, 78] }] }
+    hudson:  { base: [518, 1118], items: [{ anim: 'neon-art', box: [267, 435, 170, 66], rot: -21 }, { type: 'rotor', label: 'Fairground Rotor ride', box: [305.4, 882.2, 162.7, 184.1] }] },
+    ian:     { base: [518, 1118], items: [{ type: 'fishtank', label: 'Live fish tank', box: [136, 135, 122, 72.5] }, { type: 'train', label: 'Toy train', box: [40, 900, 439, 182], hit: [345, 992, 92, 78] }, { type: 'spartan', label: 'Spartan ledge kick', box: [130.9, 548.8, 220.7, 170.2], hit: [150.8, 548.5, 93.2, 86.3] }] }
   };
   var LIVE_TEXT = {
     fishtank: { open: 'Open the fish tank: feed the fish, make bubbles, tap the glass', hint: 'Tap the fish tank to feed the fish.' },
     doompc: { open: 'Open the 1998 PC: play the shooter on its screen', hint: 'Tap the old PC to play.' },
     laptop: { open: 'Open the laptop: watch the code type, run a build', hint: 'Tap the laptop to run a build.' },
     trex: { open: 'Open the wind-up T-Rex: make it roar, wind it up', hint: 'Tap the T-Rex to make it roar.' },
-    golf: { open: 'Open the arcade golf cabinet: rip a shot, change club', hint: 'Tap the cabinet to rip a shot.' },
+    skycar: { open: 'Open the sky car: pedal harder, turn around', hint: 'Tap the sky car to pedal it.' },
+    rotor: { open: 'Open the Rotor ride: spin it up, drop the floor', hint: 'Tap the Rotor to drop the floor.' },
+    spartan: { open: 'Open the Spartan: kick the messenger off the ledge', hint: 'Tap the Spartan to kick.' },
+    ironman: { open: 'Open the Iron Man helmet: flare the eyes, change their color', hint: 'Tap the Iron Man helmet to light it up.' },
     sawmill: { open: 'Open the bonsai sawmill: watch the lumberjack saw, mill and stack planks', hint: 'Tap the sawmill to jump to the next stage.' },
     tubeman: { open: 'Open the tube man: blast him with a gust, change his color', hint: 'Tap the tube man to blast him with a gust.' },
     bass: { open: 'Open the singing bass: pick a tune, flap the tail', hint: 'Tap the bass to start a song.' },
@@ -2065,6 +2068,7 @@
         // the room pauses while a pop-up is open and resumes when it closes
         if (mini) { h._poll = setInterval(sync, 700); }
         sync();
+        if (!tank.isRunning()) tank.renderOnce();     // a still picture when it may not move (reduced motion)
         var hit = h.querySelector('.gntc-tank-hit');
         if (hit) hit.addEventListener('click', function () { openTankView(h, tank, h._kind); });
       });
@@ -2111,7 +2115,11 @@
     var big = view.querySelector('canvas');
     tank.attach(big, kind.full, 1, false);
     var stat = view.querySelector('.gntc-tankstat');
-    var showCounts = function (c) { stat.textContent = kind.status(c); };
+    var showCounts = function (c) {
+      stat.textContent = kind.status(c);
+      var text = tank.labels ? tank.labels() : {};      // buttons whose text follows the state, however it changed
+      Object.keys(text).forEach(function (a) { view.querySelector('[data-a="' + a + '"]').textContent = text[a]; });
+    };
     tank.setOnChange(showCounts);
     showCounts(tank.counts());
     tank.enableKeys(true);

@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedal-Powered Aerial Car — Web Animation</title>
+<style>
+  :root {
+    --ink: #1B1208;
+    --cream: #F7F1E3;
+    --parchment: #EAE6DC;
+    --gold: #E8B238;
+    --gold-dk: #B8821B;
+    --red: #C83E37;
+    --blue: #2E6BB0;
+    --green: #3B7A52;
+    --steel: #6B737B;
+    --steel-dk: #4B525A;
+    --wood: #574131;
+    --wood-lt: #7A5E48;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #221A14;
+    color: var(--cream);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  canvas#scene {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hud-badge {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(27, 18, 8, 0.84);
+    border: 2.5px solid var(--ink);
+    box-shadow: 0 3px 0 rgba(27, 18, 8, 0.55);
+    border-radius: 12px;
+    padding: 7px 13px;
+    pointer-events: none;
+  }
+
+  .hud-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .hud-sep {
+    width: 1.5px;
+    height: 16px;
+    background: rgba(247, 241, 227, 0.25);
+  }
+
+  .hud-stat {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cream);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-stat span {
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  .tap-hint {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: rgba(27, 18, 8, 0.78);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--parchment);
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 10px 16px;
+    background: #2C2119;
+    border-top: 3px solid var(--ink);
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    appearance: none;
+    border: 2.5px solid var(--ink);
+    background: var(--cream);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--ink);
+    transition: transform 0.08s ease, background 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: #FFFDF7;
+  }
+
+  .btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  .btn-primary:hover {
+    background: #F4C34C;
+  }
+
+  .btn-boost {
+    background: var(--red);
+    color: var(--cream);
+  }
+
+  .btn-boost:hover {
+    background: #DB4A42;
+  }
+
+  .btn-active {
+    background: var(--blue);
+    color: var(--cream);
+  }
+
+  .btn-active:hover {
+    background: #3A7BC6;
+  }
+
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(27, 18, 8, 0.45);
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+    padding: 5px 10px;
+  }
+
+  .slider-wrap label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--parchment);
+  }
+
+  input[type="range"] {
+    width: 105px;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+
+  .speed-val {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold);
+    min-width: 34px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 640px) {
+    .hud-title { display: none; }
+    .hud-sep { display: none; }
+    .tap-hint { display: none; }
+    .controls-bar { padding: 8px 10px; gap: 8px; }
+    .btn { padding: 6px 9px; font-size: 11px; }
+    input[type="range"] { width: 78px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="stage-wrap" id="stageWrap" title="Click or press Space to pedal boost">
+    <canvas id="scene"></canvas>
+    <div class="hud-badge">
+      <div class="hud-title">Sky Cycle</div>
+      <div class="hud-sep"></div>
+      <div class="hud-stat"><span id="mphReadout">8.4</span> MPH</div>
+      <div class="hud-sep"></div>
+      <div class="hud-stat"><span id="rpmReadout">68</span> RPM</div>
+    </div>
+    <div class="tap-hint" id="tapHint">Click / Space to Boost Pedal</div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="ctrl-group">
+      <button class="btn btn-primary" id="playPauseBtn" type="button">Pause</button>
+      <button class="btn btn-boost" id="boostBtn" type="button">Pedal Boost</button>
+      <button class="btn" id="dirBtn" type="button">Dir: Right</button>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="slider-wrap">
+        <label for="speedSlider">Cadence</label>
+        <input id="speedSlider" type="range" min="0" max="2.5" step="0.05" value="1.0">
+        <span class="speed-val" id="speedVal">1.0x</span>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <button class="btn btn-active" id="bgParkBtn" type="button">Park Sky</button>
+      <button class="btn" id="bgWoodBtn" type="button">Trophy Wall</button>
+      <button class="btn" id="bgClearBtn" type="button">Transparent</button>
+      <button class="btn" id="soundBtn" type="button">Sound: Off</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const boostBtn = document.getElementById('boostBtn');
+  const dirBtn = document.getElementById('dirBtn');
+  const speedSlider = document.getElementById('speedSlider');
+  const speedVal = document.getElementById('speedVal');
+  const bgParkBtn = document.getElementById('bgParkBtn');
+  const bgWoodBtn = document.getElementById('bgWoodBtn');
+  const bgClearBtn = document.getElementById('bgClearBtn');
+  const soundBtn = document.getElementById('soundBtn');
+  const mphReadout = document.getElementById('mphReadout');
+  const rpmReadout = document.getElementById('rpmReadout');
+  const tapHint = document.getElementById('tapHint');
+
+  // Trophy Room Style Bible Palette
+  const C = {
+    ink: '#1B1208',
+    cream: '#F7F1E3',
+    parchment: '#EAE6DC',
+    steelLt: '#8A929A',
+    steel: '#6B737B',
+    steelDk: '#4B525A',
+    gold: '#E8B238',
+    goldDk: '#B8821B',
+    red: '#C83E37',
+    redDk: '#912520',
+    blue: '#2E6BB0',
+    blueDk: '#1E4A7D',
+    green: '#3B7A52',
+    greenDk: '#265336',
+    woodLt: '#7A5E48',
+    woodDk: '#574131',
+    skin: '#F0BD92',
+    skinDk: '#C99065',
+    brown: '#78431F',
+    orange: '#A86434'
+  };
+
+  // Animation state
+  const state = {
+    playing: true,
+    baseSpeed: 1.0,
+    boost: 0.0,
+    dir: 1, // 1 = right, -1 = left
+    bgMode: 'park', // 'park' | 'wood' | 'clear'
+    soundOn: false,
+    scrollX: 0,
+    crankAngle: 0,
+    wheelAngle: 0,
+    swayAngle: 0,
+    swayVel: 0,
+    prevVel: 1.0,
+    lastTime: 0,
+    lastClickStep: 0,
+    rafId: null
+  };
+
+  // Lightweight Web Audio mechanical chain tick
+  let audioCtx = null;
+  function playChainTick(intensity) {
+    if (!state.soundOn) return;
+    try {
+      if (!audioCtx) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        audioCtx = new AudioCtor();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(160 + intensity * 70, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.025);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.028);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.03);
+    } catch (_) {}
+  }
+
+  // Deterministic clouds & distant park silhouettes
+  const clouds = [
+    { x: 0.12, y: 0.18, s: 1.05, spd: 0.12 },
+    { x: 0.48, y: 0.11, s: 0.85, spd: 0.09 },
+    { x: 0.82, y: 0.22, s: 1.2, spd: 0.14 },
+    { x: 1.15, y: 0.14, s: 0.9, spd: 0.10 }
+  ];
+
+  // Resize canvas crisply for HiDPI
+  let W = 900, H = 500, DPR = 1;
+  function resize() {
+    const rect = stageWrap.getBoundingClientRect();
+    W = Math.max(300, rect.width);
+    H = Math.max(220, rect.height);
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  // 2-bone analytic Inverse Kinematics for rider's legs
+  function solveIK(hipX, hipY, footX, footY, L1, L2, bendDir) {
+    const dx = footX - hipX;
+    const dy = footY - hipY;
+    const dist = Math.min(Math.max(Math.hypot(dx, dy), Math.abs(L1 - L2) + 0.5), L1 + L2 - 0.5);
+    const a = (L1 * L1 - L2 * L2 + dist * dist) / (2 * dist);
+    const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+    const xm = hipX + (a * dx) / dist;
+    const ym = hipY + (a * dy) / dist;
+    const rx = -(dy * h) / dist;
+    const ry = (dx * h) / dist;
+    return {
+      x: xm + bendDir * rx,
+      y: ym + bendDir * ry
+    };
+  }
+
+  // Rounded rect helper
+  function roundRect(x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  // Draw cel-shaded cloud
+  function drawCloud(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = C.cream;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(-28, 6, 18, Math.PI * 0.5, Math.PI * 1.5);
+    ctx.arc(-6, -8, 24, Math.PI, Math.PI * 1.9);
+    ctx.arc(24, -2, 20, Math.PI * 1.15, Math.PI * 0.5);
+    ctx.closePath();
+    ctx.fill();
+    // Cel underside shadow
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = '#DCE4EC';
+    ctx.fillRect(-60, 14, 120, 20);
+    ctx.restore();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Draw distant theme park Ferris wheel in parallax
+  function drawFerrisWheel(x, y, r, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    // Support A-frame
+    ctx.strokeStyle = '#6E8EA8';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.55, r * 1.25);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(r * 0.55, r * 1.25);
+    ctx.stroke();
+
+    // Rim & spokes
+    ctx.strokeStyle = '#7C9CB5';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 10; i++) {
+      const a = angle + (i * Math.PI * 2) / 10;
+      const gx = Math.cos(a) * r;
+      const gy = Math.sin(a) * r;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(gx, gy);
+      ctx.stroke();
+      // Little gondola bucket
+      ctx.fillStyle = i % 2 === 0 ? '#D48A7E' : '#E3C376';
+      ctx.fillRect(gx - 5, gy, 10, 8);
+    }
+    ctx.restore();
+  }
+
+  // Draw background based on mode
+  function drawBackground(railY) {
+    if (state.bgMode === 'clear') {
+      // Crisp subtle transparency checkerboard
+      const tile = 22;
+      for (let y = 0; y < H; y += tile) {
+        for (let x = 0; x < W; x += tile) {
+          ctx.fillStyle = ((x / tile + y / tile) % 2 === 0) ? '#3A3530' : '#2E2A26';
+          ctx.fillRect(x, y, tile, tile);
+        }
+      }
+      return;
+    }
+
+    if (state.bgMode === 'wood') {
+      // Cozy Trophy Room paneled wood wall
+      ctx.fillStyle = '#4A3628';
+      ctx.fillRect(0, 0, W, H);
+      const plankH = 68;
+      for (let y = 0; y < H; y += plankH) {
+        ctx.fillStyle = (Math.floor(y / plankH) % 2 === 0) ? '#574131' : '#4E3A2B';
+        ctx.fillRect(0, y, W, plankH);
+        ctx.fillStyle = '#3B2B1F';
+        ctx.fillRect(0, y + plankH - 3, W, 3);
+      }
+      // Subtle wainscoting line
+      ctx.fillStyle = '#3B2B1F';
+      ctx.fillRect(0, H * 0.78, W, 8);
+      ctx.fillStyle = '#6C523E';
+      ctx.fillRect(0, H * 0.78 + 8, W, H);
+      return;
+    }
+
+    // Theme Park Sky (flat cel-banded retro sky)
+    ctx.fillStyle = '#7FB6DC';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#9BC8E6';
+    ctx.fillRect(0, H * 0.28, W, H * 0.3);
+    ctx.fillStyle = '#CBE3F2';
+    ctx.fillRect(0, H * 0.52, W, H * 0.48);
+
+    // Warm sun upper-left
+    ctx.save();
+    ctx.fillStyle = C.cream;
+    ctx.strokeStyle = C.gold;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(W * 0.13, H * 0.2, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Parallax clouds
+    const span = W + 240;
+    clouds.forEach((cl) => {
+      const cx = (((cl.x * W - state.scrollX * cl.spd) % span) + span) % span - 120;
+      drawCloud(cx, H * cl.y, cl.s);
+    });
+
+    // Distant Ferris wheel scrolling slowly
+    const parkSpan = Math.max(W + 320, 1100);
+    const fwX = (((W * 0.74 - state.scrollX * 0.16) % parkSpan) + parkSpan) % parkSpan - 120;
+    drawFerrisWheel(fwX, H * 0.73, Math.min(72, H * 0.16), state.scrollX * 0.0018);
+
+    // Distant rolling hills (back layer)
+    ctx.fillStyle = '#58946D';
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-10, H + 10);
+    const hillStep = 260;
+    const hOff1 = ((state.scrollX * 0.22) % hillStep + hillStep) % hillStep;
+    for (let x = -hillStep; x <= W + hillStep; x += hillStep) {
+      const sx = x - hOff1;
+      ctx.quadraticCurveTo(sx + hillStep * 0.5, H * 0.72, sx + hillStep, H * 0.83);
+    }
+    ctx.lineTo(W + 10, H + 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Foreground park treetops & bunting line
+    ctx.fillStyle = C.green;
+    ctx.beginPath();
+    ctx.moveTo(-10, H + 10);
+    const treeStep = 140;
+    const hOff2 = ((state.scrollX * 0.42) % treeStep + treeStep) % treeStep;
+    for (let x = -treeStep; x <= W + treeStep; x += treeStep) {
+      const sx = x - hOff2;
+      ctx.quadraticCurveTo(sx + treeStep * 0.5, H * 0.84, sx + treeStep, H * 0.91);
+    }
+    ctx.lineTo(W + 10, H + 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Draw THE SINGLE OVERHEAD STEEL RAIL BAR (riveted I-beam)
+  function drawSteelRail(railY) {
+    const beamH = 26;
+    const topY = railY - beamH / 2;
+
+    // Strictly one clean horizontal steel rail bar (no extra vertical bars)
+
+    // Main horizontal single steel I-beam bar
+    // Center web
+    ctx.fillStyle = C.steel;
+    ctx.fillRect(0, topY + 5, W, beamH - 10);
+    // Lower shadow inside web
+    ctx.fillStyle = C.steelDk;
+    ctx.fillRect(0, topY + beamH - 11, W, 6);
+
+    // Top flange (upper-left lit)
+    ctx.fillStyle = C.steelLt;
+    ctx.fillRect(0, topY, W, 7);
+    // Specular highlight strip on top flange
+    ctx.fillStyle = C.cream;
+    ctx.fillRect(0, topY + 1.5, W, 2);
+
+    // Bottom flange
+    ctx.fillStyle = C.steelDk;
+    ctx.fillRect(0, topY + beamH - 7, W, 7);
+
+    // Thick espresso-black ink borders on the steel bar
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(0, topY); ctx.lineTo(W, topY);
+    ctx.moveTo(0, topY + 7); ctx.lineTo(W, topY + 7);
+    ctx.moveTo(0, topY + beamH - 7); ctx.lineTo(W, topY + beamH - 7);
+    ctx.moveTo(0, topY + beamH); ctx.lineTo(W, topY + beamH);
+    ctx.stroke();
+
+    // Scrolling steel rivets along the single steel bar web
+    const rivetStep = 64;
+    const rOff = ((state.scrollX) % rivetStep + rivetStep) % rivetStep;
+    for (let x = -rivetStep; x <= W + rivetStep; x += rivetStep) {
+      const rx = x - rOff;
+      ctx.fillStyle = C.steelLt;
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(rx, railY, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  // Draw a spoked trolley wheel
+  function drawWheel(x, y, r, angle, isDrive) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // Outer steel tire
+    ctx.fillStyle = isDrive ? C.gold : C.steelLt;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner hub cavity
+    ctx.fillStyle = C.steelDk;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.65, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Spokes
+    ctx.strokeStyle = C.cream;
+    ctx.lineWidth = 2.4;
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (r * 0.6), Math.sin(a) * (r * 0.6));
+      ctx.lineTo(-Math.cos(a) * (r * 0.6), -Math.sin(a) * (r * 0.6));
+      ctx.stroke();
+    }
+
+    // Center bolt
+    ctx.fillStyle = C.gold;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // Draw Rider + Pedal-Powered Aerial Car suspended from the single steel bar
+  function drawAerialCar(cx, railY, scale) {
+    ctx.save();
+    ctx.translate(cx, railY);
+    ctx.scale(scale * state.dir, scale);
+
+    // =========================================================
+    // 1. OVERHEAD TROLLEY BOGIE (rides directly on the steel bar)
+    // =========================================================
+    const wheelY = -17;
+    const frontWheelX = 40;
+    const rearWheelX = -40;
+    const wheelR = 14;
+
+    // Trolley carriage plate behind wheels
+    ctx.fillStyle = C.steelDk;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3.5;
+    roundRect(-56, -24, 112, 42, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Two rolling steel trolley wheels riding on top of the single steel bar
+    drawWheel(rearWheelX, wheelY, wheelR, state.wheelAngle, true);
+    drawWheel(frontWheelX, wheelY, wheelR, state.wheelAngle, false);
+
+    // Lower guide rollers hugging underside of the steel bar
+    drawWheel(-30, 17, 6.5, -state.wheelAngle * 1.8, false);
+    drawWheel(30, 17, 6.5, -state.wheelAngle * 1.8, false);
+
+    // Front trolley plate accent + pivot bolt
+    ctx.fillStyle = C.steel;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3;
+    roundRect(-48, -6, 96, 20, 7);
+    ctx.fill();
+    ctx.stroke();
+    // Specular pill on bogie
+    ctx.fillStyle = C.cream;
+    roundRect(-38, -2, 24, 4, 2);
+    ctx.fill();
+
+    // Pivot pin at (0, 22) where the suspended car swings gently
+    const pivotY = 22;
+    ctx.fillStyle = C.gold;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, pivotY, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // =========================================================
+    // 2. SUSPENDED CAR + SINGLE RIDER (sways gently from pivot!)
+    // =========================================================
+    ctx.save();
+    ctx.translate(0, pivotY);
+    ctx.rotate(state.swayAngle * state.dir);
+
+    // Pedal crank position (open & clearly visible in front of rider)
+    const crankX = 48;
+    const crankY = 148;
+    const crankR = 23;
+
+    // Suspension steel gooseneck hanger arm routed cleanly BEHIND the rider's back
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 19;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-48, 22, -52, 82);
+    ctx.lineTo(-48, 152);
+    ctx.stroke();
+
+    ctx.strokeStyle = C.steel;
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-48, 22, -52, 82);
+    ctx.lineTo(-48, 152);
+    ctx.stroke();
+
+    // Upper-left cel highlight on gooseneck hanger
+    ctx.strokeStyle = C.steelLt;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, 4);
+    ctx.quadraticCurveTo(-51, 24, -55, 82);
+    ctx.lineTo(-51, 142);
+    ctx.stroke();
+
+    // Animated gold drive chain running cleanly along the rear hanger mast (zero face overlap!)
+    ctx.save();
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(-8, 6);
+    ctx.lineTo(-42, 146);
+    ctx.stroke();
+    ctx.strokeStyle = C.gold;
+    ctx.lineWidth = 2.6;
+    ctx.setLineDash([6, 6]);
+    ctx.lineDashOffset = -state.crankAngle * 18;
+    ctx.beginPath();
+    ctx.moveTo(-8, 6);
+    ctx.lineTo(-42, 146);
+    ctx.stroke();
+    ctx.restore();
+
+    // =========================================================
+    // 3. BACK HALF OF AERIAL CAR + FAR LEG (behind rider)
+    // =========================================================
+    const hipX = -14;
+    const hipY = 128;
+    const thighL = 38;
+    const shinL = 37;
+
+    // Far pedal (180 degrees opposite)
+    const farAngle = state.crankAngle + Math.PI;
+    const farFootX = crankX + Math.cos(farAngle) * crankR;
+    const farFootY = crankY + Math.sin(farAngle) * crankR;
+    const farKnee = solveIK(hipX + 4, hipY, farFootX, farFootY, thighL, shinL, -1);
+
+    // Draw far crank arm & pedal
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(crankX, crankY);
+    ctx.lineTo(farFootX, farFootY);
+    ctx.stroke();
+    ctx.strokeStyle = C.steelDk;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Draw far leg (darker shade for depth)
+    drawRiderLeg(hipX + 4, hipY, farKnee.x, farKnee.y, farFootX, farFootY, true);
+
+    // Seat backrest behind rider
+    ctx.fillStyle = C.woodDk;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3.5;
+    roundRect(-42, 86, 18, 54, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // =========================================================
+    // 4. SINGLE RIDER (retro cartoon character happily pedaling!)
+    // =========================================================
+    const effortBob = Math.sin(state.crankAngle * 2) * 2.4;
+    const leanFwd = 0.06 + state.boost * 0.07;
+
+    ctx.save();
+    ctx.translate(hipX, hipY + effortBob);
+    ctx.rotate(leanFwd);
+
+    // Far arm reaching forward to handlebar
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 13;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(4, -34);
+    ctx.lineTo(28, -22);
+    ctx.lineTo(48, -20);
+    ctx.stroke();
+    ctx.strokeStyle = C.blueDk;
+    ctx.lineWidth = 7;
+    ctx.stroke();
+
+    // Rider Torso (royal blue retro jersey with cream stripe)
+    ctx.fillStyle = C.blue;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(-14, 4);
+    ctx.quadraticCurveTo(-18, -26, -6, -46);
+    ctx.lineTo(14, -46);
+    ctx.quadraticCurveTo(22, -22, 16, 4);
+    ctx.closePath();
+    ctx.fill();
+    // Torso shadow right/bottom
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = C.blueDk;
+    ctx.fillRect(4, -48, 22, 56);
+    // Gold varsity stripe across chest
+    ctx.fillStyle = C.gold;
+    ctx.fillRect(-20, -24, 45, 9);
+    ctx.restore();
+    ctx.stroke();
+
+    // Neck
+    ctx.fillStyle = C.skin;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3;
+    roundRect(-3, -55, 12, 13, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Head (cheerful smiling retro-cartoon rider facing forward!)
+    ctx.save();
+    ctx.translate(4, -67);
+    ctx.rotate(Math.sin(state.crankAngle * 2 - 0.5) * 0.05);
+
+    // Face circle
+    ctx.fillStyle = C.skin;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cute nose
+    ctx.fillStyle = C.skin;
+    ctx.beginPath();
+    ctx.arc(16, 1, 4.2, -Math.PI * 0.6, Math.PI * 0.6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Happy eye
+    ctx.fillStyle = C.ink;
+    ctx.beginPath();
+    ctx.arc(7, -3, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    // Rosy cheek
+    ctx.fillStyle = 'rgba(200, 62, 55, 0.35)';
+    ctx.beginPath();
+    ctx.arc(8, 4, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    // Big cheerful smile
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(6, 4, 6.5, 0.15, Math.PI * 0.62);
+    ctx.stroke();
+
+    // Baseball cap (gold & crimson Trophy Room colors, brim facing forward!)
+    ctx.fillStyle = C.gold;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(-1, -4, 17.5, Math.PI * 1.05, Math.PI * 1.98);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Cap brim
+    ctx.fillStyle = C.red;
+    ctx.beginPath();
+    ctx.moveTo(4, -8);
+    ctx.quadraticCurveTo(22, -11, 25, -4);
+    ctx.quadraticCurveTo(16, -2, 2, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Cream highlight pill on cap
+    ctx.fillStyle = C.cream;
+    roundRect(-10, -16, 10, 4, 2);
+    ctx.fill();
+
+    ctx.restore(); // end head
+
+    // Near arm gripping the front handlebar
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, -34);
+    ctx.lineTo(22, -16);
+    ctx.lineTo(44, -20);
+    ctx.stroke();
+    ctx.strokeStyle = C.blue;
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    // Hand on grip
+    ctx.fillStyle = C.skin;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(46, -20, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore(); // end torso
+
+    // =========================================================
+    // 5. NEAR LEG + FRONT PEDAL CRANKSET
+    // =========================================================
+    const nearFootX = crankX + Math.cos(state.crankAngle) * crankR;
+    const nearFootY = crankY + Math.sin(state.crankAngle) * crankR;
+    const nearKnee = solveIK(hipX, hipY + effortBob, nearFootX, nearFootY, thighL, shinL, -1);
+
+    // Draw near leg
+    drawRiderLeg(hipX, hipY + effortBob, nearKnee.x, nearKnee.y, nearFootX, nearFootY, false);
+
+    // Chainring sprocket
+    ctx.save();
+    ctx.translate(crankX, crankY);
+    ctx.rotate(state.crankAngle);
+    ctx.fillStyle = C.steelLt;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Sprocket cutouts
+    ctx.fillStyle = C.steelDk;
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 7, Math.sin(a) * 7, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Near crank arm & flat pedal bar
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(crankX, crankY);
+    ctx.lineTo(nearFootX, nearFootY);
+    ctx.stroke();
+    ctx.strokeStyle = C.cream;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Pedal block
+    ctx.fillStyle = C.ink;
+    roundRect(nearFootX - 9, nearFootY - 3, 18, 6, 2);
+    ctx.fill();
+
+    // Center crank bolt
+    ctx.fillStyle = C.gold;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(crankX, crankY, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // =========================================================
+    // 6. FRONT SHELL OF SUSPENDED AERIAL CAR CAB (1-SEATER)
+    // =========================================================
+    // Handlebar stem & grip
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(32, 134);
+    ctx.lineTo(34, 104);
+    ctx.stroke();
+    ctx.strokeStyle = C.steelLt;
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    // Sleek open-side retro theme-park Sky Cycle chassis (low swooping side rail so pedaling legs & crank are fully visible!)
+    ctx.fillStyle = C.red;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-54, 122);
+    ctx.lineTo(-20, 122);
+    ctx.quadraticCurveTo(-4, 156, 22, 162);
+    ctx.lineTo(54, 162);
+    ctx.quadraticCurveTo(68, 154, 72, 126);
+    ctx.quadraticCurveTo(96, 128, 98, 154);
+    ctx.quadraticCurveTo(98, 182, 62, 184);
+    ctx.lineTo(-36, 184);
+    ctx.quadraticCurveTo(-60, 182, -58, 148);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cel shading & gold racing stripe clipped to car chassis
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = C.redDk;
+    ctx.fillRect(-64, 169, 170, 22);
+    ctx.fillStyle = C.gold;
+    ctx.fillRect(-64, 158, 170, 8);
+    ctx.fillStyle = C.ink;
+    ctx.fillRect(-64, 157, 170, 2);
+    ctx.fillRect(-64, 166, 170, 2);
+    ctx.fillStyle = C.cream;
+    roundRect(74, 132, 14, 4.5, 2);
+    ctx.fill();
+    roundRect(-48, 128, 18, 4.5, 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Front classic round headlamp
+    ctx.fillStyle = C.gold;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(96, 148, 5.5, 9, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = C.cream;
+    ctx.beginPath();
+    ctx.arc(95, 145, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Car number roundel ("01") on rear fender
+    ctx.fillStyle = C.cream;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.arc(-32, 152, 12.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = C.ink;
+    ctx.font = '900 12px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('01', -32, 153);
+
+    // Subtle speed breeze lines when boosting!
+    if (state.boost > 0.15) {
+      ctx.save();
+      ctx.strokeStyle = C.cream;
+      ctx.globalAlpha = Math.min(0.85, state.boost * 0.7);
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-76, 85); ctx.lineTo(-112 - state.boost * 24, 85);
+      ctx.moveTo(-72, 138); ctx.lineTo(-124 - state.boost * 32, 138);
+      ctx.moveTo(-66, 166); ctx.lineTo(-98 - state.boost * 18, 166);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore(); // end sway
+    ctx.restore(); // end car transform
+  }
+
+  function drawRiderLeg(hx, hy, kx, ky, fx, fy, isFar) {
+    // Thigh + Shin in denim pants
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 17;
+    ctx.beginPath();
+    ctx.moveTo(hx, hy);
+    ctx.lineTo(kx, ky);
+    ctx.lineTo(fx, fy - 4);
+    ctx.stroke();
+
+    ctx.strokeStyle = isFar ? '#2B3A4D' : '#3E5875';
+    ctx.lineWidth = 10.5;
+    ctx.beginPath();
+    ctx.moveTo(hx, hy);
+    ctx.lineTo(kx, ky);
+    ctx.lineTo(fx, fy - 4);
+    ctx.stroke();
+
+    // Sneaker on pedal
+    ctx.save();
+    ctx.translate(fx, fy - 2);
+    ctx.fillStyle = isFar ? C.redDk : C.red;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-8, -5);
+    ctx.lineTo(6, -5);
+    ctx.quadraticCurveTo(16, -4, 16, 3);
+    ctx.lineTo(-9, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Cream sneaker sole
+    ctx.fillStyle = C.cream;
+    ctx.fillRect(-8, 1, 22, 2.5);
+    ctx.restore();
+  }
+
+  // Main animation loop
+  function tick(ts) {
+    if (!state.lastTime) state.lastTime = ts;
+    const dt = Math.min((ts - state.lastTime) / 1000, 0.05);
+    state.lastTime = ts;
+
+    if (state.playing) {
+      // Smoothly decay pedal boost
+      state.boost = Math.max(0, state.boost - dt * 1.15);
+
+      const effSpeed = state.baseSpeed + state.boost * 1.45;
+      // Forward scroll speed (px/sec)
+      const pxPerSec = effSpeed * 145;
+      state.scrollX += pxPerSec * dt * state.dir;
+
+      // Exact mechanical coupling: crank rotation -> overhead wheel rotation
+      const radPerSec = effSpeed * 6.8;
+      state.crankAngle += radPerSec * dt;
+      state.wheelAngle += (pxPerSec / 14) * dt;
+
+      // Play subtle chain tick every quarter crank turn
+      const stepIdx = Math.floor(state.crankAngle / (Math.PI * 0.5));
+      if (stepIdx !== state.lastClickStep && effSpeed > 0.08) {
+        state.lastClickStep = stepIdx;
+        playChainTick(effSpeed);
+      }
+
+      // Spring-damper pendulum sway reacting to acceleration + pedaling rhythm
+      const accel = (effSpeed - state.prevVel) / Math.max(dt, 0.008);
+      state.prevVel = effSpeed;
+      const pedalTorque = Math.sin(state.crankAngle * 2) * 0.032 * Math.min(effSpeed, 1.8);
+      const targetAngle = Math.max(-0.16, Math.min(0.16, -accel * 0.012 + pedalTorque));
+      const stiffness = 28;
+      const damping = 4.6;
+      state.swayVel += ((targetAngle - state.swayAngle) * stiffness - state.swayVel * damping) * dt;
+      state.swayAngle += state.swayVel * dt;
+
+      // Update HUD readouts
+      mphReadout.textContent = (effSpeed * 8.4).toFixed(1);
+      rpmReadout.textContent = Math.round(effSpeed * 65);
+    }
+
+    // Draw frame
+    ctx.clearRect(0, 0, W, H);
+    const railY = Math.round(H * 0.25);
+    const carScale = Math.min(1.55, Math.max(0.85, Math.min(W / 540, H / 290)));
+
+    drawBackground(railY);
+    drawSteelRail(railY);
+    drawAerialCar(W * 0.5, railY, carScale);
+
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  // Interactive Controls
+  function triggerBoost() {
+    if (!state.playing) {
+      state.playing = true;
+      playPauseBtn.textContent = 'Pause';
+    }
+    state.boost = Math.min(1.35, state.boost + 0.65);
+    tapHint.style.opacity = '0';
+  }
+
+  playPauseBtn.addEventListener('click', () => {
+    state.playing = !state.playing;
+    playPauseBtn.textContent = state.playing ? 'Pause' : 'Play';
+    if (state.playing) state.lastTime = 0;
+  });
+
+  boostBtn.addEventListener('click', triggerBoost);
+  stageWrap.addEventListener('click', triggerBoost);
+
+  dirBtn.addEventListener('click', () => {
+    state.dir *= -1;
+    dirBtn.textContent = state.dir === 1 ? 'Dir: Right' : 'Dir: Left';
+    state.swayVel += -state.dir * 0.7;
+  });
+
+  speedSlider.addEventListener('input', () => {
+    state.baseSpeed = parseFloat(speedSlider.value);
+    speedVal.textContent = state.baseSpeed.toFixed(1) + 'x';
+  });
+
+  function setBgMode(mode) {
+    state.bgMode = mode;
+    bgParkBtn.classList.toggle('btn-active', mode === 'park');
+    bgWoodBtn.classList.toggle('btn-active', mode === 'wood');
+    bgClearBtn.classList.toggle('btn-active', mode === 'clear');
+  }
+
+  bgParkBtn.addEventListener('click', () => setBgMode('park'));
+  bgWoodBtn.addEventListener('click', () => setBgMode('wood'));
+  bgClearBtn.addEventListener('click', () => setBgMode('clear'));
+
+  soundBtn.addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    soundBtn.textContent = state.soundOn ? 'Sound: On' : 'Sound: Off';
+    soundBtn.classList.toggle('btn-active', state.soundOn);
+    if (state.soundOn) playChainTick(1.0);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      triggerBoost();
+    }
+  });
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('load', () => {
+    resize();
+    if (state.rafId) cancelAnimationFrame(state.rafId);
+    state.rafId = requestAnimationFrame(tick);
+  });
+
+  // Immediate first render in case load already fired
+  resize();
+  state.rafId = requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
