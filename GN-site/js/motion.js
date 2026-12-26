@@ -85,6 +85,37 @@
 
 
   // ===== Seasons and sorts: rows move to their new place =====
+  // Call before redrawing a list, then call the returned function after. Rows
+  // for the same manager slide from the old spot to the new one, so you can
+  // see who climbed and who fell. The new numbers are in place immediately.
+  // They land from the top down, and carry a solid backing so two rows
+  // passing each other stay readable.
+  M.reorder = function (box, rowSel, keyOf) {
+    if (!box || !ok() || !shown(box)) return function () {};
+    const rows = () => [...box.querySelectorAll(rowSel)];
+    const before = new Map(rows().map(r => [keyOf(r), r.getBoundingClientRect()]));
+    return function () {
+      const now = rows().map(r => ({ el: r, at: r.getBoundingClientRect(), was: before.get(keyOf(r)) }));
+      if (!now.length) return;
+      // Never start a row below the end of the list, which would make its box scroll.
+      const end = Math.max(...now.map(r => r.at.bottom));
+      const onScreen = b => b.bottom > 0 && b.top < window.innerHeight;
+      let order = 0;
+      now.forEach(({ el, at, was }) => {
+        if (!was) {
+          if (onScreen(at)) run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+          return;
+        }
+        const dx = was.left - at.left, dy = Math.min(was.top, end - at.height) - at.top;
+        if ((Math.abs(dx) < 1 && Math.abs(dy) < 1) || !(onScreen(at) || onScreen(was))) return;
+        const backing = el.tagName === 'TR' ? { backgroundColor: 'var(--bg)' } : {};
+        run(el, [
+          { transform: 'translate(' + dx + 'px,' + dy + 'px)', ...backing },
+          { transform: 'none', ...backing }
+        ], { duration: 420, delay: Math.min(order++ * 18, 180), easing: 'cubic-bezier(0.3, 0, 0.1, 1)' });
+      });
+    };
+  };
   // ===== end: rows move to their new place =====
 
 

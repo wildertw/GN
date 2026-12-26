@@ -1518,7 +1518,10 @@ function drawExpectedWins() {
       '<td class="' + cls + '">' + (t.luck > 0 ? '+' : '') + fmt(t.luck) + '</td><td>' + Math.round(t.pf).toLocaleString() + '</td></tr>';
   });
   html += '</tbody></table>';
-  document.getElementById('xwTable').innerHTML = html;
+  const xwTable = document.getElementById('xwTable');
+  const moveRows = window.GNMotion && GNMotion.reorder(xwTable, 'tbody tr', tr => tr.cells[0].textContent);
+  xwTable.innerHTML = html;
+  if (moveRows) moveRows();
 
   const wrap = document.getElementById('xwChartWrap');
   wrap.style.height = Math.max(260, data.length * 38 + 70) + 'px';
@@ -1581,7 +1584,10 @@ function renderStandings() {
     html += '<td>' + (r.high || '-') + '</td><td>' + (r.low || '-') + '</td></tr>';
   });
   html += '</tbody></table>';
-  document.getElementById('standingsTable').innerHTML = html;
+  const standingsTable = document.getElementById('standingsTable');
+  const moveRows = window.GNMotion && GNMotion.reorder(standingsTable, 'tbody tr', tr => tr.cells[1].textContent);
+  standingsTable.innerHTML = html;
+  if (moveRows) moveRows();
   if (document.getElementById('page-standings').classList.contains('active')) setRoute('standings/' + year, true);
 }
 
@@ -2956,7 +2962,7 @@ function renderTeamSelector() {
     const stat = (val, label) => '<div><div class="font-[Oswald] text-base font-bold text-white sm:text-lg">' + val + '</div><div class="text-[10px] uppercase tracking-wide text-[var(--text-muted)] sm:text-xs">' + label + '</div></div>';
     // Team colors stay on the header band and avatar; the body uses the
     // site's dark card with only a light wash of the second color.
-    return '<button type="button" class="member-card group overflow-hidden rounded-2xl border text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl" style="border-color:' + primary + '66;background:linear-gradient(180deg,' + secondary + '1f,transparent 70%),var(--card)" onclick="selectTeam(\'' + safeN + '\')">' +
+    return '<button type="button" data-member="' + escapeHtml(p.name) + '" class="member-card group overflow-hidden rounded-2xl border text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl" style="border-color:' + primary + '66;background:linear-gradient(180deg,' + secondary + '1f,transparent 70%),var(--card)" onclick="selectTeam(\'' + safeN + '\')">' +
       '<div class="flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-5 sm:py-4" style="background:linear-gradient(135deg,' + primary + ',' + primary + 'cc)">' +
         (managerAvatar(p.name)
           ? '<img src="img/avatars/' + managerAvatar(p.name) + '.webp" alt="" loading="lazy" decoding="async" class="h-9 w-9 flex-shrink-0 rounded-full object-cover sm:h-12 sm:w-12" style="background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.35)">'
@@ -2975,6 +2981,7 @@ function renderTeamSelector() {
     '</button>';
   };
   const gridCls = 'grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4';
+  const moveCards = window.GNMotion && GNMotion.reorder(grid, '.member-card', c => c.dataset.member);
   // Career Record and Win % on every card count playoff games too.
   const scope = wlScopeNote(WL_ALL, 'Record and Win % on each card');
   const current = profiles.filter(p => p.isCurrent);
@@ -2988,6 +2995,7 @@ function renderTeamSelector() {
   } else {
     grid.innerHTML = scope + '<div class="' + gridCls + '">' + profiles.map(card).join('') + '</div>';
   }
+  if (moveCards) moveCards();
 }
 
 function selectTeam(name) {
