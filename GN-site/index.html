@@ -237,6 +237,12 @@ select:focus, input[type="text"]:focus {
   #recentChamps.swipe-row > * { flex: 0 0 82%; scroll-snap-align: start; }
 }
 
+/* The menus drop in instead of snapping open. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-links.open, .nav-group:hover > .nav-sub, .nav-group.open > .nav-sub { animation: menu-in 0.15s ease-out; }
+}
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
+
 /* Keep each nav item on one line, tighten them on mid-size screens, and
    fold them into the menu button below 1024px. Championships, Last Place
    and Roles sit under a History menu. */
@@ -2195,7 +2201,9 @@ function switchRecordTab(el, idx) {
   const cats = window._recordCategories;
   if (!keys || !keys[idx]) return;
   
-  document.querySelectorAll('#recordTabs .record-tab').forEach(t => {
+  const recordTabs = [...document.querySelectorAll('#recordTabs .record-tab')];
+  const recordMove = idx - recordTabs.findIndex(t => t.classList.contains('active'));
+  recordTabs.forEach(t => {
     t.classList.remove('active', 'text-[var(--accent)]', 'border-[var(--accent)]');
     t.classList.add('text-[var(--text-muted)]', 'border-transparent');
   });
@@ -2239,6 +2247,7 @@ function switchRecordTab(el, idx) {
   html += '</div>';
   });
   document.getElementById('recordContent').innerHTML = html;
+  if (window.GNMotion && el && recordMove) GNMotion.swap(document.getElementById('recordContent'), recordMove);
   // Keep the chosen tab in view on narrow screens
   if (active && active.scrollIntoView && el) active.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
 }
@@ -2248,6 +2257,8 @@ function showResultsTab(tab) {
     btn.classList.remove('active', 'text-[var(--accent)]', 'border-[var(--accent)]');
     btn.classList.add('text-[var(--text-muted)]', 'border-transparent');
   });
+  const resultsPanel = document.getElementById('results-panel-' + tab);
+  const resultsChanged = resultsPanel && resultsPanel.classList.contains('hidden');
   const activeBtn = document.getElementById('results-tab-' + tab);
   if (activeBtn) {
     activeBtn.classList.add('active', 'text-[var(--accent)]', 'border-[var(--accent)]');
@@ -2257,6 +2268,7 @@ function showResultsTab(tab) {
     const panel = document.getElementById('results-panel-' + p);
     if (panel) panel.classList.toggle('hidden', p !== tab);
   });
+  if (window.GNMotion && resultsChanged) GNMotion.swap(resultsPanel, tab === 'playoffs' ? 1 : -1);
   setRoute(tab === 'playoffs' ? 'results/playoffs' : 'results', true);
 }
 
@@ -2412,7 +2424,9 @@ function openMatchupBoxScore(year, week, team1, score1, wl1, team2, score2, wl2,
   const bodyEl = document.getElementById('boxScoreModalBody');
   if (bodyEl) bodyEl.innerHTML = html;
   const modal = document.getElementById('boxScoreModal');
+  const wasOpen = modal && modal.classList.contains('open');
   if (modal) modal.classList.add('open');
+  if (window.GNMotion && !wasOpen) GNMotion.modal(modal);
 }
 
 function renderBoxScoreTeam(teamName, score, wl, players) {
@@ -2788,6 +2802,7 @@ function showPage(page) {
     showResultsTab(page);
     return;
   }
+  const pageBefore = document.querySelector('.page.active');
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
   const pageEl = document.getElementById('page-' + page);
@@ -2802,6 +2817,7 @@ function showPage(page) {
   });
   document.getElementById('navLinks').classList.remove('open');
   window.scrollTo(0, 0);
+  if (window.GNMotion && pageEl && pageEl !== pageBefore) GNMotion.page(pageEl);
   setRoute(page);
 
   // Destroy any existing charts to prevent memory leaks
@@ -3004,6 +3020,7 @@ function selectTeam(name) {
   ['stats', 'h2h', 'draft'].forEach(t => document.getElementById('team-panel-' + t)?.classList.add('hidden'));
   document.getElementById('team-panel-overview')?.classList.remove('hidden');
   renderTeamOverview(name);
+  if (window.GNMotion) GNMotion.swap(document.getElementById('teamProfileView'));
 }
 
 function clearTeamSelection() {
@@ -3011,6 +3028,7 @@ function clearTeamSelection() {
   setRoute('teams');
   document.getElementById('teamSelectorView').classList.remove('hidden');
   document.getElementById('teamProfileView').classList.add('hidden');
+  if (window.GNMotion) GNMotion.swap(document.getElementById('teamSelectorView'));
 }
 
 function resetTeamYearFilter() {
@@ -3051,10 +3069,14 @@ function showTeamTab(tab) {
     activeBtn.classList.add('border-[var(--accent)]', 'text-[var(--accent)]');
     activeBtn.classList.remove('border-transparent', 'text-[var(--text-muted)]');
   }
-  ['overview', 'stats', 'h2h', 'draft'].forEach(t => {
+  const teamTabs = ['overview', 'stats', 'h2h', 'draft'];
+  const tabBefore = teamTabs.findIndex(t => !document.getElementById('team-panel-' + t)?.classList.contains('hidden'));
+  teamTabs.forEach(t => {
     document.getElementById('team-panel-' + t)?.classList.toggle('hidden', t !== tab);
   });
   if (_selectedTeam) renderTeamTabContent(tab, _selectedTeam);
+  const tabMove = teamTabs.indexOf(tab) - tabBefore;
+  if (window.GNMotion && tabMove) GNMotion.swap(document.getElementById('team-panel-' + tab), tabMove);
 }
 
 function renderTeamTabContent(tab, name) {

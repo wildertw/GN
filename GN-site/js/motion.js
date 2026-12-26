@@ -61,6 +61,26 @@
   const M = window.GNMotion = { ok, once, run };
 
   // ===== Page and tab changes =====
+  // A quick settle when the content is swapped. Tabs come in from the side
+  // you moved toward; whole pages come up slightly. Everything is readable
+  // and clickable from the first frame.
+  M.swap = function (el, dir) {
+    if (!el || !ok() || !shown(el)) return;
+    const page = el.closest('.page');
+    if (page && page !== el && page.getAnimations({ subtree: true }).some(a => a.id === 'gn-swap')) return;
+    const from = dir ? 'translateX(' + (dir > 0 ? 12 : -12) + 'px)' : 'translateY(6px)';
+    run(el, [{ opacity: 0.3, transform: from }, { opacity: 1, transform: 'none' }], { duration: 180, id: 'gn-swap' });
+  };
+  M.page = function (page) {
+    if (!page || page.id === 'page-trophyroom') return; // the Trophy Room runs its own show
+    M.swap(page.firstElementChild);
+  };
+  // Box score pop-up: the backdrop fades while the card rises into place.
+  M.modal = function (overlay) {
+    if (!overlay || !ok() || !shown(overlay)) return;
+    run(overlay, [{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
+    if (overlay.firstElementChild) run(overlay.firstElementChild, [{ transform: 'translateY(16px) scale(0.98)' }, { transform: 'none' }], { duration: 200 });
+  };
   // ===== end: page and tab changes =====
 
 
