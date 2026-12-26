@@ -120,6 +120,26 @@
 
 
   // ===== Scoreboard: scores flip over =====
+  // Like the cards on an old manual scoreboard: each game's scores flip up
+  // into place, then the week's top score is tagged. The score is the real
+  // one from the start; it only turns to face you. No counting.
+  // games: one element per game, holding .gn-score and maybe .gn-topscore.
+  M.scoreboard = function (box, games) {
+    if (!box || !ok() || !games.length) return;
+    const held = [];
+    const gap = Math.min(40, 200 / games.length);
+    games.forEach((game, i) => {
+      game.querySelectorAll('.gn-score').forEach((s, side) => {
+        held.push(run(s, [
+          { transform: 'perspective(240px) rotateX(-90deg)', opacity: 0 },
+          { transform: 'perspective(240px) rotateX(0deg)', opacity: 1 }
+        ], { duration: 260, delay: i * gap + side * 40 }));
+      });
+      const tag = game.querySelector('.gn-topscore');
+      if (tag) held.push(run(tag, [{ opacity: 0, transform: 'scale(1.35)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: games.length * gap + 200 }));
+    });
+    once(box, null, held, 0.2);
+  };
   // ===== end: scoreboard =====
 
 

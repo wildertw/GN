@@ -1298,9 +1298,9 @@ function renderHomeSeason() {
   html += '<div class="divide-y divide-[var(--border)]">';
   games.forEach(g => {
     const side = (team, score, won) => '<div class="flex items-center justify-between gap-3 ' + (won ? 'font-semibold text-white' : 'text-[var(--text-muted)]') + '">' +
-      '<span class="truncate">' + escapeHtml(team) + (score === topScore && topScore > 0 ? ' <span class="ml-1 rounded bg-[var(--gold)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-black">Top score</span>' : '') + '</span>' +
-      '<span class="font-[Oswald] tabular-nums">' + fmt(score) + '</span></div>';
-    html += '<div class="space-y-0.5 py-2 text-sm">' + side(g.t1, g.s1, g.s1 > g.s2) + side(g.t2, g.s2, g.s2 > g.s1) + '</div>';
+      '<span class="truncate">' + escapeHtml(team) + (score === topScore && topScore > 0 ? ' <span class="gn-topscore ml-1 rounded bg-[var(--gold)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-black">Top score</span>' : '') + '</span>' +
+      '<span class="gn-score font-[Oswald] tabular-nums">' + fmt(score) + '</span></div>';
+    html += '<div class="gn-game space-y-0.5 py-2 text-sm">' + side(g.t1, g.s1, g.s1 > g.s2) + side(g.t2, g.s2, g.s2 > g.s1) + '</div>';
   });
   html += '</div>';
   html += '<a href="#results" onclick="openResultsWeek(' + year + ',' + week + ');return false;" class="mt-3 inline-block text-sm font-semibold text-[var(--accent)] hover:underline">All Week ' + week + ' results &rarr;</a>';
@@ -1310,6 +1310,8 @@ function renderHomeSeason() {
 
   el.innerHTML = html;
   el.classList.remove('hidden');
+  const homeGames = el.querySelectorAll('.gn-game');
+  if (window.GNMotion && homeGames.length) GNMotion.scoreboard(homeGames[0].parentElement, homeGames);
 }
 
 async function loadLatestWriteup() {
@@ -1736,6 +1738,7 @@ function renderRegularSeasonScoreboard() {
   });
 
   tableEl.innerHTML = html;
+  if (window.GNMotion && selectedWeek !== 'all') GNMotion.scoreboard(tableEl, tableEl.querySelectorAll('.gn-game'));
   updateResultsWeekButtons();
 }
 
@@ -2375,7 +2378,7 @@ function renderMatchupCard(m, year, isPlayoff) {
     "'" + esc(m.wl2) + "'," +
     isPlayoff + ')';
   const fmtScore = s => (s != null ? (typeof s === 'number' ? s.toFixed(1) : s) : '-');
-  const topPill = '<span class="ml-2 flex-shrink-0 rounded bg-[var(--gold)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-black">Top score</span>';
+  const topPill = '<span class="gn-topscore ml-2 flex-shrink-0 rounded bg-[var(--gold)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-black">Top score</span>';
   const teamRow = (name, score, wl, color, isWin, isTop) =>
     '<div class="flex items-center justify-between py-2 px-4 ' + (isWin ? '' : 'opacity-60') + '">' +
     '<div class="flex items-center gap-2 flex-1 min-w-0">' +
@@ -2384,12 +2387,12 @@ function renderMatchupCard(m, year, isPlayoff) {
     (isTop ? topPill : '') +
     '</div>' +
     '<div class="flex items-center gap-2 ml-2 flex-shrink-0">' +
-    '<span class="font-[Oswald] text-lg font-bold">' + fmtScore(score) + '</span>' +
+    '<span class="gn-score font-[Oswald] text-lg font-bold">' + fmtScore(score) + '</span>' +
     (isWin
       ? '<span class="text-xs font-bold text-[var(--success)] w-4">W</span>'
       : '<span class="text-xs text-[var(--danger)] w-4">L</span>') +
     '</div></div>';
-  return '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden hover:border-[var(--accent)] transition-colors">' +
+  return '<div class="gn-game rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden hover:border-[var(--accent)] transition-colors">' +
     // Regular-season cards sit under their week heading, so only playoff cards carry a label
     (isPlayoff ? '<div class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border)] bg-black/20">' + escapeHtml(label) + '</div>' : '') +
     teamRow(m.team1, m.score1, m.wl1, t1Color, t1Win, m.top1) +
