@@ -92,7 +92,7 @@
   // uncovers it, and finish() always returns to it exactly.
   function seasonReplay(chart) {
     var MS_PER_WEEK = 200, HOLD = 250;
-    var steps = chart.weeks - 1, frame = 0, start = 0, playing = false;
+    var steps = chart.weeks - 1, frame = 0, start = 0, playing = false, left = 0, waiting = null;
     var clip = el('clipPath', { id: 'plReveal' }, chart.defs);
     var rect = el('rect', { x: 0, y: 0, width: 0, height: chart.height }, clip);
 
@@ -115,9 +115,11 @@
       // On a phone the chart is wider than the screen, so follow the leaders.
       var box = chart.scroller;
       if (box.scrollWidth > box.clientWidth) box.scrollLeft = x - box.clientWidth * 0.6;
+      left = box.scrollLeft;
     }
     function tick(now) {
       if (!playing) return;
+      if (Math.abs(chart.scroller.scrollLeft - left) > 1) return finish(); // the visitor is scrolling it
       if (!start) start = now;
       var p = Math.max(0, now - start - HOLD) / (steps * MS_PER_WEEK);
       if (p >= 1 || !chart.scroller.getClientRects().length) return finish(p >= 1);
@@ -130,21 +132,23 @@
       playing = true;
     }
     function finish(toEnd) {
+      if (waiting) waiting.drop(); // played or stopped by hand, so don't start again on scroll
       if (!playing) return;
       playing = false;
       cancelAnimationFrame(frame);
+      frame = 0;
       chart.teams.forEach(function (t) { t.line.removeAttribute('clip-path'); t.head.removeAttribute('transform'); });
       chart.labels.forEach(function (l) { l.setAttribute('opacity', 0.7); });
       if (toEnd === true) chart.scroller.scrollLeft = chart.scroller.scrollWidth;
     }
     // Touching the chart, leaving the page or asking for reduced motion ends it.
     chart.scroller.addEventListener('pointerdown', finish);
-    document.addEventListener('visibilitychange', finish);
+    document.addEventListener('visibilitychange', function () { if (frame) finish(); });
     document.addEventListener('gn:settle', finish);
-    return {
-      cover: cover,
-      play: function () { finish(); cover(); start = 0; frame = requestAnimationFrame(tick); }
-    };
+    function play() { finish(); cover(); start = 0; frame = requestAnimationFrame(tick); }
+    cover();
+    waiting = window.GNMotion.once(chart.scroller, play, null, 0.5);
+    return play;
   }
 
   function drawChart(host, model, year, cut) {
@@ -282,7 +286,7 @@
       '<div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">' +
         '<h2 class="border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Power Lines</h2>' +
         '<span class="text-sm uppercase tracking-wider text-[var(--text-muted)]">' + year + ' standings by week' +
-          '<button type="button" id="powerLinesReplay" class="pl-replay" hidden>Replay</button></span></div>' +
+          '<button type="button" id="powerLinesReplay" class="pl-replay" aria-label="Replay the season in Power Lines" hidden>Replay</button></span></div>' +
       '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 md:p-5"><div id="powerLinesChart"></div></div>' +
       '<div class="mt-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 md:p-5">' +
         '<h3 class="mb-2 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Standings after Week ' + week + '</h3>' +
@@ -293,11 +297,9 @@
     host.classList.remove('hidden');
     var motion = window.GNMotion;
     if (motion && motion.ok() && chart.weeks > 1) {
-      var replay = seasonReplay(chart), button = document.getElementById('powerLinesReplay');
+      var button = document.getElementById('powerLinesReplay');
       button.hidden = false;
-      button.addEventListener('click', replay.play);
-      motion.once(chart.scroller, replay.play, null, 0.5);
-      replay.cover();
+      button.addEventListener('click', seasonReplay(chart));
     }
     window.__powerLinesOrder = model.order.slice(); // for checking against the Standings page
   };
