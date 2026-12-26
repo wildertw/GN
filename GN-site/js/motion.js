@@ -29,19 +29,22 @@
     return a;
   }
 
-  // Calls play() the first time `el` is on screen. Animations passed in `held`
-  // are paused on their first frame until then, so nothing flashes.
+  // Calls play() the first time `threshold` of the height of `el` is on screen,
+  // or of the screen itself when that is shorter, so a small or zoomed-in window
+  // always gets there. Animations passed in `held` are paused on their first
+  // frame until then, so nothing flashes.
   function once(el, play, held, threshold) {
-    waiting.forEach(w => { if (!w.el.isConnected) w.drop(); }); // redrawn since
+    waiting.forEach(w => { if (w.el === el || !w.el.isConnected) w.drop(); }); // redrawn since
     held = held || [];
     held.forEach(a => a.pause());
     const io = new IntersectionObserver(entries => {
-      if (!entries.some(e => e.isIntersecting)) return;
+      const need = b => (threshold || 0) * Math.min(b.height, window.innerHeight);
+      if (!entries.some(e => e.isIntersecting && e.intersectionRect.height >= need(e.boundingClientRect))) return;
       stop();
       if (!ok()) { held.forEach(a => a.cancel()); return; }
       held.forEach(a => a.play());
       if (play) play();
-    }, { threshold: threshold || 0 });
+    }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
     const stop = () => { io.disconnect(); waiting.delete(item); };
     const item = { el, drop: () => { stop(); held.forEach(a => a.cancel()); } };
     waiting.add(item);
