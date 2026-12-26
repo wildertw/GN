@@ -454,7 +454,7 @@ select:focus, input[type="text"]:focus {
       <div class="mb-6 flex flex-wrap gap-3">
         <input type="text" id="teamSearch" placeholder="Search members..." oninput="renderTeamSelector()"
                class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-4 py-2 text-white outline-none focus:border-[var(--accent)]">
-        <select id="teamSortMetric" onchange="renderTeamSelector()"
+        <select id="teamSortMetric" onchange="renderTeamSelector(true)"
                 class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-4 py-2 text-white outline-none focus:border-[var(--accent)]">
           <option value="wins">Sort by Wins (incl. playoffs)</option>
           <option value="winpct">Sort by Win % (incl. playoffs)</option>
@@ -2935,7 +2935,7 @@ function renderTeamsPage() {
   renderTeamSelector();
 }
 
-function renderTeamSelector() {
+function renderTeamSelector(sorting) {
   const search = (document.getElementById('teamSearch')?.value || '').toLowerCase();
   const sortBy = document.getElementById('teamSortMetric')?.value || 'wins';
   const filterStatus = document.getElementById('teamFilterStatus')?.value || 'all';
@@ -2995,7 +2995,8 @@ function renderTeamSelector() {
     '</button>';
   };
   const gridCls = 'grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4';
-  const moveCards = window.GNMotion && GNMotion.reorder(grid, '.member-card', c => c.dataset.member);
+  // Slide only for a new sort. On every letter typed in the search box it would be a distraction.
+  const moveCards = sorting && window.GNMotion && GNMotion.reorder(grid, '.member-card', c => c.dataset.member);
   // Career Record and Win % on every card count playoff games too.
   const scope = wlScopeNote(WL_ALL, 'Record and Win % on each card');
   const current = profiles.filter(p => p.isCurrent);
