@@ -204,6 +204,11 @@ select:focus, input[type="text"]:focus {
 .hero-trophy .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
 .hero-trophy::after { content: ''; position: absolute; inset: 0;
   background: radial-gradient(ellipse at center, rgba(0,26,13,0.45) 0%, rgba(0,26,13,0.78) 60%, rgba(0,26,13,0.92) 100%); }
+.hero-light {
+  position: absolute; top: 0; bottom: 0; left: 0; width: min(70vw, 620px); z-index: 1; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent);
+}
+.hero-light .hero-bg { max-width: none; right: auto; filter: brightness(1.6); }
 .hero-trophy .hero-inner { position: relative; z-index: 1; text-shadow: 0 2px 12px rgba(0,0,0,0.7); }
 .trophy-glow { filter: drop-shadow(0 0 6px rgba(242,193,78,0.65)) drop-shadow(0 2px 3px rgba(0,0,0,0.6)); }
 .champ-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #00371a; }

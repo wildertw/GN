@@ -194,5 +194,34 @@
 
 
   // ===== Home: light across the trophy plaque =====
+  // The hero photo is the engraved plate on the league trophy, darkened so the
+  // title reads. Once per visit to the page, a light passes over it and picks
+  // out the engraving. It is a brighter copy of the photo seen through a soft
+  // round window; the window slides one way and the photo slides back.
+  M.plaque = function (hero) {
+    const photo = hero && hero.querySelector('.hero-bg');
+    if (!photo || !ok()) return;
+    const go = () => once(hero, () => {
+      const light = document.createElement('div');
+      light.className = 'hero-light';
+      light.setAttribute('aria-hidden', 'true');
+      const copy = photo.cloneNode();
+      copy.removeAttribute('fetchpriority');
+      light.appendChild(copy);
+      photo.after(light);
+      const w = hero.clientWidth, size = light.offsetWidth;
+      const from = w * 0.3 - size / 2, to = w * 0.62 - size / 2; // the plate, not the wall beside it
+      copy.style.width = w + 'px';
+      const opts = { duration: 2200, delay: 300, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'both' };
+      const slide = run(light, [{ transform: 'translateX(' + from + 'px)' }, { transform: 'translateX(' + to + 'px)' }], opts);
+      run(light, [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], opts);
+      run(copy, [{ transform: 'translateX(' + -from + 'px)' }, { transform: 'translateX(' + -to + 'px)' }], opts);
+      const done = () => light.remove();
+      slide.addEventListener('finish', done);
+      slide.addEventListener('cancel', done);
+    }, null, 0.5);
+    if (photo.complete) go(); else photo.addEventListener('load', go, { once: true });
+  };
+  M.plaque(document.querySelector('.hero-trophy'));
   // ===== end: plaque light =====
 })();
