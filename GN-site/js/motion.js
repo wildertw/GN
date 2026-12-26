@@ -144,6 +144,35 @@
 
 
   // ===== Charts: bars and lines grow when you reach them =====
+  // Chart.js plays its grow-in as soon as a chart is made, which on this site
+  // is usually off screen or on a hidden tab. Hold it until it can be seen.
+  if (window.Chart) {
+    const setCharts = () => { Chart.defaults.animation = reduce.matches ? false : { duration: 700 }; };
+    setCharts();
+    reduce.addEventListener('change', setCharts);
+
+    const inView = el => {
+      const r = el.getBoundingClientRect();
+      return shown(el) && r.top < window.innerHeight * 0.8 && r.bottom > 0;
+    };
+    Chart.register({
+      id: 'gnGrowInView',
+      afterInit(chart) {
+        const canvas = chart.canvas;
+        if (!canvas || !ok() || inView(canvas)) return;
+        const held = run(canvas, [{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
+        chart.$gnWait = once(canvas, () => {
+          // Two frames, so a chart from a hidden tab has been sized first.
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (!chart.canvas) return; // replaced meanwhile
+            chart.reset();
+            chart.update();
+          }));
+        }, [held], 0.25);
+      },
+      afterDestroy(chart) { if (chart.$gnWait) chart.$gnWait.drop(); }
+    });
+  }
   // ===== end: charts =====
 
 
