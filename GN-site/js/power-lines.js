@@ -86,6 +86,67 @@
     return d;
   }
 
+  // Plays the season back once: the lines draw in from Week 1 and each avatar
+  // rides the front of its own line. `chart` is what drawChart() laid out.
+  // The finished chart is what is in the page; this only covers it up and
+  // uncovers it, and finish() always returns to it exactly.
+  function seasonReplay(chart) {
+    var MS_PER_WEEK = 200, HOLD = 250;
+    var steps = chart.weeks - 1, frame = 0, start = 0, playing = false;
+    var clip = el('clipPath', { id: 'plReveal' }, chart.defs);
+    var rect = el('rect', { x: 0, y: 0, width: 0, height: chart.height }, clip);
+
+    // The lines are cubics with handles halfway between two weeks (bumpPath).
+    // For a point `s` of the way across a step, how far up or down it is.
+    function bump(s) {
+      var u = s;
+      for (var i = 0; i < 5; i++) u -= (1.5 * u - 1.5 * u * u + u * u * u - s) / (1.5 - 3 * u + 3 * u * u);
+      return u * u * (3 - 2 * u);
+    }
+    function draw(pos) { // pos: 0 = first week, steps = latest week
+      var i = Math.min(Math.floor(pos), steps - 1), s = pos - i, k = bump(s);
+      var x = chart.X(pos);
+      rect.setAttribute('width', x);
+      chart.teams.forEach(function (t) {
+        var a = chart.Y(t.ranks[i]), b = chart.Y(t.ranks[i + 1]);
+        t.head.setAttribute('transform', 'translate(' + (x - chart.X(steps)) + ',' + (a + (b - a) * k - chart.Y(t.ranks[steps])) + ')');
+      });
+      chart.labels.forEach(function (l, w) { l.setAttribute('opacity', w <= pos + 0.01 ? 0.9 : 0.25); });
+      // On a phone the chart is wider than the screen, so follow the leaders.
+      var box = chart.scroller;
+      if (box.scrollWidth > box.clientWidth) box.scrollLeft = x - box.clientWidth * 0.6;
+    }
+    function tick(now) {
+      if (!playing) return;
+      if (!start) start = now;
+      var p = Math.max(0, now - start - HOLD) / (steps * MS_PER_WEEK);
+      if (p >= 1 || !chart.scroller.getClientRects().length) return finish(p >= 1);
+      draw(p * steps);
+      frame = requestAnimationFrame(tick);
+    }
+    function cover() {
+      chart.teams.forEach(function (t) { t.line.setAttribute('clip-path', 'url(#plReveal)'); });
+      draw(0);
+      playing = true;
+    }
+    function finish(toEnd) {
+      if (!playing) return;
+      playing = false;
+      cancelAnimationFrame(frame);
+      chart.teams.forEach(function (t) { t.line.removeAttribute('clip-path'); t.head.removeAttribute('transform'); });
+      chart.labels.forEach(function (l) { l.setAttribute('opacity', 0.7); });
+      if (toEnd === true) chart.scroller.scrollLeft = chart.scroller.scrollWidth;
+    }
+    // Touching the chart, leaving the page or asking for reduced motion ends it.
+    chart.scroller.addEventListener('pointerdown', finish);
+    document.addEventListener('visibilitychange', finish);
+    document.addEventListener('gn:settle', finish);
+    return {
+      cover: cover,
+      play: function () { finish(); cover(); start = 0; frame = requestAnimationFrame(tick); }
+    };
+  }
+
   function drawChart(host, model, year, cut) {
     var n = model.order.length, W = model.weeks.length;
     var colW = 54, rowH = 38, padL = 40, padR = 62, padT = 30, padB = 14;
@@ -104,10 +165,12 @@
 
     var defs = el('defs', {}, svg);
     // grid + labels
+    var weekLabels = [];
     model.weeks.forEach(function (wk, i) {
       el('line', { x1: X(i), x2: X(i), y1: padT - 12, y2: Y(n) + 12, stroke: 'rgba(255,255,255,.07)' }, svg);
       var t = el('text', { x: X(i), y: 14, 'text-anchor': 'middle', fill: '#EDEDEE', 'font-size': 11, opacity: .7 }, svg);
       t.textContent = 'W' + wk;
+      weekLabels.push(t);
     });
     for (var r = 1; r <= n; r++) {
       var rt = el('text', { x: 12, y: Y(r) + 4, 'text-anchor': 'middle', fill: '#EDEDEE', 'font-size': 12, opacity: .7 }, svg);
@@ -121,18 +184,20 @@
       pt.textContent = 'PLAYOFFS';
     }
 
-    var groups = {};
+    var groups = {}, replayTeams = [];
     model.order.forEach(function (name) {
       var t = model.teams[name], color = getMemberColor(name);
       var g = el('g', { 'data-team': name, style: 'transition:opacity .15s;cursor:pointer' }, svg);
       groups[name] = g;
+      var line = el('g', {}, g), head = el('g', {}, g);
+      replayTeams.push({ ranks: t.ranks, line: line, head: head });
       var pts = t.ranks.map(function (rk, i) { return [X(i), Y(rk)]; });
       if (pts.length > 1) {
-        el('path', { d: bumpPath(pts), fill: 'none', stroke: color, 'stroke-width': 3.5, 'stroke-linecap': 'round', class: 'pl-line' }, g);
-        el('path', { d: bumpPath(pts), fill: 'none', stroke: 'transparent', 'stroke-width': 18 }, g); // fat hit area
+        el('path', { d: bumpPath(pts), fill: 'none', stroke: color, 'stroke-width': 3.5, 'stroke-linecap': 'round', class: 'pl-line' }, line);
+        el('path', { d: bumpPath(pts), fill: 'none', stroke: 'transparent', 'stroke-width': 18 }, line); // fat hit area
       }
       pts.forEach(function (p, i) {
-        var c = el('circle', { cx: p[0], cy: p[1], r: 4, fill: '#001A0D', stroke: color, 'stroke-width': 2 }, g);
+        var c = el('circle', { cx: p[0], cy: p[1], r: 4, fill: '#001A0D', stroke: color, 'stroke-width': 2 }, line);
         var tt = el('title', {}, c);
         tt.textContent = name + ' \u2013 Week ' + model.weeks[i] + ': #' + t.ranks[i] + (t.scores[i] != null ? ', ' + fmt(t.scores[i]) + ' pts' : '');
       });
@@ -141,15 +206,15 @@
       var cp = el('clipPath', { id: id }, defs);
       el('circle', { cx: last[0], cy: last[1], r: 15 }, cp);
       var src = avatarSrc(name);
-      el('circle', { cx: last[0], cy: last[1], r: 17, fill: color }, g);
+      el('circle', { cx: last[0], cy: last[1], r: 17, fill: color }, head);
       if (src) {
-        el('image', { href: src, x: last[0] - 15, y: last[1] - 15, width: 30, height: 30, 'clip-path': 'url(#' + id + ')', preserveAspectRatio: 'xMidYMid slice' }, g);
+        el('image', { href: src, x: last[0] - 15, y: last[1] - 15, width: 30, height: 30, 'clip-path': 'url(#' + id + ')', preserveAspectRatio: 'xMidYMid slice' }, head);
       } else {
-        el('circle', { cx: last[0], cy: last[1], r: 15, fill: '#002E17' }, g);
-        var tx = el('text', { x: last[0], y: last[1] + 4, 'text-anchor': 'middle', fill: '#fff', 'font-size': 11, 'font-weight': 700 }, g);
+        el('circle', { cx: last[0], cy: last[1], r: 15, fill: '#002E17' }, head);
+        var tx = el('text', { x: last[0], y: last[1] + 4, 'text-anchor': 'middle', fill: '#fff', 'font-size': 11, 'font-weight': 700 }, head);
         tx.textContent = initials(name);
       }
-      var lab = el('text', { x: last[0] + 22, y: last[1] + 4, fill: '#fff', 'font-size': 11 }, g);
+      var lab = el('text', { x: last[0] + 22, y: last[1] + 4, fill: '#fff', 'font-size': 11 }, head);
       lab.textContent = name.split(/\s+/)[0].length > 1 ? name.split(/\s+/)[0] : name;
     });
 
@@ -180,6 +245,7 @@
 
     host.appendChild(scroller);
     host.appendChild(detail);
+    return { scroller: scroller, defs: defs, height: height, weeks: W, X: X, Y: Y, teams: replayTeams, labels: weekLabels };
   }
 
   function standingsCard(model) {
@@ -215,15 +281,24 @@
     host.innerHTML =
       '<div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">' +
         '<h2 class="border-l-4 border-[var(--accent)] pl-4 text-2xl font-bold text-white">Power Lines</h2>' +
-        '<span class="text-sm uppercase tracking-wider text-[var(--text-muted)]">' + year + ' standings by week</span></div>' +
+        '<span class="text-sm uppercase tracking-wider text-[var(--text-muted)]">' + year + ' standings by week' +
+          '<button type="button" id="powerLinesReplay" class="pl-replay" hidden>Replay</button></span></div>' +
       '<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 md:p-5"><div id="powerLinesChart"></div></div>' +
       '<div class="mt-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 md:p-5">' +
         '<h3 class="mb-2 font-[Oswald] text-sm uppercase tracking-wider text-[var(--accent)]">Standings after Week ' + week + '</h3>' +
         '<p class="mb-2 text-xs uppercase tracking-wider text-[var(--text-muted)]">W-L: <span class="font-semibold text-white">' +
           (typeof WL_REG !== 'undefined' ? WL_REG : 'Regular season') + '</span></p>' +
         standingsCard(model) + '</div>';
-    drawChart(document.getElementById('powerLinesChart'), model, year, cut);
+    var chart = drawChart(document.getElementById('powerLinesChart'), model, year, cut);
     host.classList.remove('hidden');
+    var motion = window.GNMotion;
+    if (motion && motion.ok() && chart.weeks > 1) {
+      var replay = seasonReplay(chart), button = document.getElementById('powerLinesReplay');
+      button.hidden = false;
+      button.addEventListener('click', replay.play);
+      motion.once(chart.scroller, replay.play, null, 0.5);
+      replay.cover();
+    }
     window.__powerLinesOrder = model.order.slice(); // for checking against the Standings page
   };
 })();
