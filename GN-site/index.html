@@ -199,6 +199,12 @@ select:focus, input[type="text"]:focus {
   .table-wrap.scrolled.sticky-2 td:nth-child(2) { box-shadow: 6px 0 8px -4px rgba(0,0,0,0.7); }
 }
 
+/* Cards you can press give a little when you press them. */
+@media (prefers-reduced-motion: no-preference) {
+  .member-card, .rival-card, #homeLatestWriteup { transition: scale 0.12s ease-out, translate 0.2s, transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+  .member-card:active, .rival-card:active, #homeLatestWriteup:active { scale: 0.98; }
+}
+
 /* ===== Trophy hero ===== */
 .hero-trophy { position: relative; overflow: hidden; border-bottom: 4px solid var(--gold); background: #001A0D; }
 .hero-trophy .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
@@ -2658,7 +2664,7 @@ function renderH2H() {
     const rec = h2hData[opp];
     const cls = rec.w > rec.l ? 'positive' : rec.w < rec.l ? 'negative' : 'even';
     const esc = String(opp).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    return '<button type="button" onclick="pickH2HRival(\'' + escapeHtml(esc) + '\')" class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-3 text-center transition-colors hover:border-[var(--accent)] ' + cls + '">' +
+    return '<button type="button" onclick="pickH2HRival(\'' + escapeHtml(esc) + '\')" class="rival-card rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-3 text-center transition-colors hover:border-[var(--accent)] ' + cls + '">' +
       '<div class="mb-1 text-xs text-[var(--text-muted)]">' + renderTeamBadge(opp) + '</div>' +
       '<div class="text-xl font-bold">' + rec.w + '-' + rec.l + '</div>' +
       '<div class="mt-1 text-xs text-[var(--text-muted)]">Reg ' + rec.regular + ' &middot; Playoffs ' + rec.playoffs + '</div>' +

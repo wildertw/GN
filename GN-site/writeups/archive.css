@@ -96,6 +96,7 @@ a:hover{text-decoration:underline;}
   padding:1.1rem 1.25rem;transition:all .2s;
 }
 .issue-card:hover{border-color:var(--accent);transform:translateY(-2px);text-decoration:none;}
+@media (prefers-reduced-motion:no-preference){.issue-card:active{scale:.985;}}
 .issue-meta{
   font-family:'Oswald',sans-serif;font-size:.75rem;letter-spacing:.12em;
   text-transform:uppercase;color:var(--persimmon);
