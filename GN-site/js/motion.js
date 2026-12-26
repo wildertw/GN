@@ -177,6 +177,19 @@
 
 
   // ===== Versus: tug-of-war bar =====
+  // Starts level and gets pulled to the real share of wins. Both halves are
+  // scaled from their outside ends, so the join always meets.
+  M.tug = function (bar) {
+    if (!bar || !ok() || bar.children.length !== 2) return;
+    const [left, right] = bar.children;
+    const share = parseFloat(left.style.width);
+    if (!(share > 0 && share < 100)) return;
+    const pull = (el, pct, origin) => run(el, [
+      { transform: 'scaleX(' + 50 / pct + ')', transformOrigin: origin },
+      { transform: 'scaleX(1)', transformOrigin: origin }
+    ], { duration: 600, delay: 120 });
+    once(bar, null, [pull(left, share, 'left'), pull(right, 100 - share, 'right')], 1);
+  };
   // ===== end: versus =====
 
 

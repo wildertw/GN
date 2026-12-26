@@ -3272,7 +3272,9 @@ function renderTeamH2H(name) {
   // The Versus tab (opponent list + one-opponent detail) is drawn by js/profiles.js.
   if (!window.GNProfiles) return;
   const { from, to } = getTeamYearRange();
-  document.getElementById('team-panel-h2h').innerHTML = GNProfiles.renderVersus(name, from, to);
+  const versusPanel = document.getElementById('team-panel-h2h');
+  versusPanel.innerHTML = GNProfiles.renderVersus(name, from, to);
+  if (window.GNMotion) GNMotion.tug(versusPanel.querySelector('.gnp-share'));
 }
 
 function renderTeamDraft(name) {

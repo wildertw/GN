@@ -742,7 +742,7 @@
     html += '<div class="flex min-w-0 items-center justify-end gap-2"><span class="hidden truncate font-[Oswald] text-lg font-bold text-white sm:inline">' + esc(d.opp) + '</span>' + avatarHtml(d.opp, 'h-10 w-10 sm:h-12 sm:w-12', 'text-sm', 'background:' + them + ';color:' + contrastColor(them)) + '</div>';
     html += '</div>';
     // Win-share bar
-    html += '<div class="mb-1 flex h-3 overflow-hidden rounded-full bg-white/10" role="img" aria-label="Win share ' + share.toFixed(0) + '%">' +
+    html += '<div class="gnp-share mb-1 flex h-3 overflow-hidden rounded-full bg-white/10" role="img" aria-label="Win share ' + share.toFixed(0) + '%">' +
       '<div style="width:' + share + '%;background:' + me + '"></div><div style="width:' + (100 - share) + '%;background:' + them + '"></div></div>';
     html += '<div class="mb-4 flex justify-between text-[11px] text-[var(--text-muted)]"><span>' + share.toFixed(0) + '% of wins</span><span>' + (100 - share).toFixed(0) + '%</span></div>';
 
@@ -797,6 +797,7 @@
     _vs.filter = 'all';
     const panel = document.getElementById('team-panel-h2h');
     if (panel && _vs.name) panel.innerHTML = renderVersus(_vs.name, _vs.from, _vs.to);
+    if (panel && window.GNMotion) GNMotion.tug(panel.querySelector('.gnp-share'));
   }
   function vsFilter(k) {
     _vs.filter = k;
