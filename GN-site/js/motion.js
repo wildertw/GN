@@ -147,7 +147,10 @@
   // Chart.js plays its grow-in as soon as a chart is made, which on this site
   // is usually off screen or on a hidden tab. Hold it until it can be seen.
   if (window.Chart) {
-    const setCharts = () => { Chart.defaults.animation = reduce.matches ? false : { duration: 700 }; };
+    // Keep every key Chart.js ships with: it only passes on the options listed
+    // here, and without `type` a color change on hover throws and stops all charts.
+    const grow = Object.assign({}, Chart.defaults.animation, { duration: 700 });
+    const setCharts = () => { Chart.defaults.animation = reduce.matches ? false : grow; };
     setCharts();
     reduce.addEventListener('change', setCharts);
 
