@@ -30,14 +30,14 @@ SHADOW_INK = (27, 34, 44, 62)
 
 
 def remove_belt(im):
-    a = np.array(im).astype(float)
+    a = np.array(im.convert("RGB")).astype(float)
     x0, x1 = GAP_X
     top = a[ABOVE[0]:ABOVE[1], x0:x1].mean(axis=0)
     bot = a[BELOW[0]:BELOW[1], x0:x1].mean(axis=0)
     n = GAP_Y[1] - GAP_Y[0]
     t = ((np.arange(n) + 0.5) / n)[:, None, None]
     a[GAP_Y[0]:GAP_Y[1], x0:x1] = top * (1 - t) + bot * t
-    return Image.fromarray(np.clip(a + 0.5, 0, 255).astype("uint8"))
+    return Image.fromarray(np.clip(a + 0.5, 0, 255).astype("uint8")).convert(im.mode)
 
 
 def hang_belt(im, belt):

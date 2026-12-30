@@ -20,14 +20,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import swap_shain_hat
 from locker_cut import cut, profile, refill
-from locker_kit import PLATES, bare, bib, corner, lights, medal, trophy
+from hang_taylor_belt import remove_belt
+from locker_kit import PLATES, SIZES, bare, bib, corner, lights, master, medal, trophy
 
 ROOT = os.path.join(HERE, '..')
 ART = 'GN-site/img/trophy-case/lockers/%s.webp'
 PROPS = os.path.join(ROOT, 'GN-site', 'img', 'trophy-case', 'props')
 DRAGON = os.path.join(ROOT, 'GN-site', 'img', 'trophy-case', 'awards', 'red-dragon.png')
 DECOR = os.path.join(ROOT, 'GN-site', 'img', 'trophy-case', 'decor')
-DECOR_ART = ('twood-ecu-pennant.png', 'trey-red-sox-pennant.png', 'waivers-panthers-pennant.png')
+DECOR_ART = ('twood-ecu-pennant.png', 'trey-red-sox-pennant.png', 'waivers-panthers-pennant.png',
+             'hudson-red-sox-pennant.png', 'hudson-north-carolina-flag.png')
 PLATES_JSON = os.path.join(ROOT, 'GN-site', 'data', 'plates.json')
 BASE = 'aebe7f1'
 W = 900
@@ -191,6 +193,59 @@ def longer_shelf(im, d, col, end, rows, old_shadow, new_shadow, sample, dark, li
     return Image.fromarray(np.clip(out, 0, 255).astype('uint8')).convert('RGBA')
 
 
+def lift(im, box, outside=(), **kw):
+    """cut() for an object that a dark line of the locker (corner post) runs behind. outside: polygons next to the object that
+    are not part of it; their edge along the object follows its outline."""
+    c = im.copy()
+    for pts in outside:
+        c.paste((205, 205, 205, 255), (0, 0), poly_mask(im.size, im.width / W, pts))
+    return cut(c, box, **kw)
+
+
+def trace(im, pts, holes=()):
+    """The object inside a hand-traced outline as a cut-out. holes: outlines of the wall seen through it."""
+    k = im.width / W
+    m = np.array(poly_mask(im.size, k, pts))
+    for h in holes:
+        m = np.minimum(m, 255 - np.array(poly_mask(im.size, k, h)))
+    out = im.copy()
+    out.putalpha(Image.fromarray(m))
+    return out.crop(out.getchannel('A').getbbox())
+
+
+def clean_posts(im, bottom, left=True, right=True):
+    """Repaint the two corner posts of the top bay in one straight piece, from the ceiling down to the shelf at `bottom`."""
+    if left:
+        bare(im, [(117, 143), (131, 143), (131, bottom), (117, bottom)], (140, 218))
+    if right:
+        bare(im, [(767, 143), (783, 143), (783, bottom), (767, bottom)], (140, 218))
+
+
+def line_up(im, bottom, items, wall, x0=133, x1=768, contact=False):
+    """Stand a shelf's pieces side by side with equal gaps, all of them between x0 and x1 (the back wall, clear of the corner posts).
+    items, left to right: an award of SIZES, (sprite, height), or a number: the width to leave free for a live widget.
+    Stops when they do not fit: then something has to move to another shelf. Returns the left edge of each piece."""
+    size = []
+    for it in items:
+        if isinstance(it, (int, float)):
+            size.append((it, 0))
+            continue
+        sp, h = (master(it), SIZES[it][0]) if isinstance(it, str) else (sprite(it[0]), it[1])
+        size.append((sp.width * h / sp.height, sp.width))
+    gap = (x1 - x0 - sum(w for w, _ in size)) / max(1, len(items) - 1)
+    if gap < 8:
+        raise ValueError(f'{items}: gaps of {gap:.0f}, too much for one shelf')
+    lefts, x = [], x0
+    for it, (w, px) in zip(items, size):
+        lefts.append(round(x, 1))
+        if isinstance(it, str):
+            trophy(im, it, x + (291 / px * w / 2 if it == 'lastPlace' else w / 2), bottom, wall, contact)      # a dragon is placed by its base
+        elif not isinstance(it, (int, float)):
+            place(im, it[0], x + w / 2, bottom, it[1], wall=wall, contact=(w * .42, 6, 5) if contact else None, shift=(10, 5))
+        x += w + gap
+    return lefts
+
+
 # --------------------------------------------------------------------------------------------------------------- lockers
 
 def shain(im):
@@ -239,13 +294,10 @@ def shain(im):
     refill(im, (1380, 1394), (660, 717), [(223, 236)])
     refill(im, (1234, 1263), (717, 736), [(718, 734)], profile(im, [(717, 736, 1208, 1226)]), hold=(1208, 1226))
     corner(im, 1350, 1397, 717, (664, 712, 1366, 1386), 1196)
+    clean_posts(im, 522, right=False)      # the lava lamp stands in front of the right one
     lights(im, (150, 750, 573, 150), (560, 822, 1142, 120), (110, 470, 1437, 150), (634, 790, 1437, 150))
-    top = [(70, 230), (672, 230), (672, 522), (70, 522)]
-    trophy(im, 'runnerUp', 182, 526, top, None)
-    place(im, 'fireball-bottle.png', 285, 526, 156, wall=top)
-    trophy(im, 'lastPlace', 385, 526, top, None)
-    place(im, 'american-dad.png', 516, 526, 140, wall=top)
-    place(im, 'stretch-armstrong.png', 620, 526, 132, wall=top)
+    top = [(127, 230), (672, 230), (672, 522), (127, 522)]
+    line_up(im, 526, ['runnerUp', ('fireball-bottle.png', 156), 'lastPlace', ('american-dad.png', 140), ('stretch-armstrong.png', 132)], top, x1=666)     # up to the lava lamp
     medal(im, 'third', 205, 573, 'red')
     medal(im, 'weeklyHigh', 330, 573, 'green')
     bib(im, 2024, 571, 618)
@@ -254,7 +306,7 @@ def shain(im):
     place(im, 'flava-flav.png', 176, 1390, 150, contact=(60, 6, 5), wall=row)
     trophy(im, 'lastPlace', 297, 1391, row)
     trophy(im, 'regSeasonBest', 398, 1391, row)
-    trophy(im, 'runnerUp', 724, 1391, row)
+    trophy(im, 'runnerUp', 716, 1391, row)
     trophy(im, 'lastPlace', 126, 1862)
     place(im, 'gatorade.png', 344, 1858, 126, contact=(30, 6, 5))
     place(im, 'goose-ipa-bottle.png', 560, 1858, 46, turn=84, contact=(78, 5, 4))      # knocked over on the putting green
@@ -287,15 +339,11 @@ def cody(im):
     # one more shelf, under the bib
     draw_shelf(im, 1066, 1098, 24, front=(560, 833), back=(540, 776), free='left', top_at=(600, 1375), face_at=(400, 1420),
                keep=[(803, 1120), (831, 1120), (822, 1200), (795, 1200)], drop=30)
+    clean_posts(im, 464.5)
     lights(im, (140, 760, 507, 150), (590, 785, 1124, 90), (215, 730, 1433, 150))
     # the live sky car (ART_LIVE in js/trophy-case.js) hangs under the left half of the top shelf
-    top = [(70, 230), (830, 230), (830, 463), (70, 463)]
-    trophy(im, 'champion', 172, 467, top, None)
-    trophy(im, 'regSeasonBest', 300, 467, top, None)
-    place(im, 'hungry-hippos.png', 428, 467, 106, wall=top)
-    trophy(im, 'pointsLeader', 545, 467, top, None)
-    place(im, 'makers-mark-bottle.png', 644, 467, 164, wall=top)
-    place(im, 'natty-light-can.png', 738, 467, 84, wall=top)
+    top = [(127, 230), (772, 230), (772, 463), (127, 463)]
+    line_up(im, 467, ['champion', 'regSeasonBest', ('hungry-hippos.png', 106), 'pointsLeader', ('makers-mark-bottle.png', 164), ('natty-light-can.png', 84)], top)
     medal(im, 'weeklyHigh', 530, 507, 'purple')
     bib(im, 2023, 578, 604)
     up = [(545, 930), (772, 930), (772, 1064), (545, 1064)]
@@ -322,23 +370,41 @@ def galt(im):
     place(im, 'star.png', 710, 1396, 116, contact=(46, 6, 8),
           wall=[(560, 1215), (771, 1215), (771, 1352), (560, 1352)])
     place(im, 'bob.png', 392, 1860, 156, contact=(44, 6, 7))
-    place(im, bottle, 516, 1862, 50, turn=86, contact=(80, 6, 4))       # knocked over
+    place(im, bottle, 466, 1860, 146, contact=(25, 6, 5))
+    # the comb lies on the floor; the crown takes its place on the small shelf
+    comb = trace(im, [
+        (535.4, 1106.2), (535, 1101.2), (535.4, 1088.8), (536.6, 1080), (539.8, 1074.4), (544.8, 1071.5), (553.5, 1070.2), (567.2, 1070.6), (582.2, 1072.5), (601,
+        1076.9), (616, 1081.9), (629.8, 1086.5), (644.8, 1088.8), (663.5, 1089), (678.5, 1090.6), (687.2, 1094.4), (692.2, 1101.2), (693.1, 1108.8), (691, 1115),
+        (686, 1119.4), (679.8, 1120.4), (674.8, 1119.4), (661, 1113.8), (646, 1108.1), (636, 1105.2), (626, 1105.6), (622.2, 1108.1), (619.1, 1115), (616.6, 1121.9),
+        (613.5, 1122.9), (610.4, 1121.2), (606, 1120.6), (601, 1120.2), (594.8, 1119.4), (588.5, 1118.5), (581, 1117.1), (572.2, 1116.2), (564.8, 1115.9), (557.2,
+        1115), (551, 1114.4), (543.5, 1114.4), (539.8, 1113.5), (536, 1112.5)])
+    place(im, comb, 572, 1864, 42, contact=(62, 5, 4))
     wall = [(724, 938), (831, 938), (831, 1125), (812, 1112), (788, 1102), (700, 1102), (700, 998), (724, 998)]
     bare_corner(im, wall, (912, 934), [(693, 1101), (788, 1101), (824, 1127.6), (693, 1127.6)], (694, 702, 1108, 1118), [(696, 1102), (788, 1102), (812, 1115), (828, 1127)])
+    bare(im, [(528, 1050), (704, 1050), (704, 1100), (528, 1100)])
+    refill(im, (1100, 1127.6), (528, 702), [(706, 780)])
+    # the succulent stands in front of the big plant, clear of the corner
+    succulent = trace(im, [
+        (749, 360), (742.5, 350), (738.5, 338), (737, 326), (737.5, 316), (740, 312.5), (746, 311.5), (740, 305), (735, 297), (731.5, 288.5), (737, 290), (744, 293), (742, 285), (740, 275),
+        (740.5, 268), (742.5, 266.5), (750, 269), (754.5, 272.5), (756, 266), (758, 262), (763, 266), (768.5, 272.5), (773, 267), (777.5, 263.5), (780.5, 269), (782, 274), (788, 267.5),
+        (795, 264.5), (796, 272), (795, 282), (800, 279), (806, 275.5), (805, 284), (803, 293), (808, 291.5), (813.5, 290), (810, 298), (804, 306), (799.5, 311), (805, 313), (808, 318),
+        (808, 330), (806, 343), (801, 355), (798, 360)])
+    bare(im, [(742, 262), (770, 256), (829, 256), (829, 360), (727, 360), (735, 312), (742, 306)])
+    refill(im, (360, 368), (724, 829), [(415, 420), (520, 526)])
     # the same three cups, crown and golden football, in the size they have everywhere
     bare(im, [(88, 170), (604, 170), (604, 360), (88, 360)], (140, 218))
     refill(im, (360, 368), (88, 604), [(415, 420), (520, 526)])
     refill(im, (398, 437), (176, 398), [(400, 500)])
     bare(im, [(176, 437), (398, 437), (398, 642), (176, 642)], (437, 480))
+    clean_posts(im, 360)
     lights(im, (140, 590, 413, 150), (530, 820, 1168, 110), (320, 800, 1438, 150))
-    top = [(70, 160), (606, 160), (606, 360), (70, 360)]
-    for cx in (145, 253, 361):
-        trophy(im, 'runnerUp', cx, 364, top, None)
-    trophy(im, 'regSeasonBest', 466, 364, top, None)
-    trophy(im, 'pointsLeader', 558, 364, top, None)
+    top = [(127, 160), (606, 160), (606, 360), (127, 360)]
+    line_up(im, 364, ['runnerUp'] * 3 + ['pointsLeader'], top, x1=600)            # up to the plant
+    place(im, succulent, 728, 361, succulent.height / im.width * W)
     medal(im, 'third', 221, 413, 'red')
     medal(im, 'weeklyHigh', 347, 413, 'green')
-    trophy(im, 'lastPlace', 762, 1123, wall)
+    trophy(im, 'regSeasonBest', 608, 1123, [(528, 995), (704, 995), (704, 1100), (528, 1100)])
+    trophy(im, 'lastPlace', 752, 1123, wall)
     hang(im, 'needler.png', 492, 782, 214)
     hang(im, 'spider-man-sticker.png', 399, 486, 118)
     hang(im, 'v-mask.png', 346, 1503, 142)
@@ -392,11 +458,7 @@ def taylor(im):
     lights(im, (150, 740, 434, 130), (500, 815, 775, 90), (500, 815, 1003, 100), (110, 790, 1258, 150), (480, 815, 1567, 110), ceiling=94)
     hang(im, sign, 402, 150, 354)
     on = lambda sp, h, f=.42: (sp.width * h / sp.height * f, 5, 5)
-    trophy(im, 'champion', 186, 399, wall_a, None)
-    trophy(im, 'regSeasonBest', 325, 399, wall_a, None)
-    place(im, 'juggernaut.png', 451, 399, 150, wall=wall_a)
-    trophy(im, 'pointsLeader', 592, 399, wall_a, None)
-    place(im, bowflex, 726, 399, 104, wall=wall_a)
+    line_up(im, 399, ['champion', 'regSeasonBest', ('juggernaut.png', 150), 'pointsLeader', (bowflex, 104)], wall_a, x0=124, x1=776)
     for cx, ribbon in ((178, 'blue'), (255, 'green'), (332, 'red'), (409, 'purple'), (486, 'white')):
         medal(im, 'third', cx, 434, ribbon)
     medal(im, 'weeklyHigh', 622, 434, 'blue')
@@ -437,25 +499,31 @@ def waivers(im):
                       sample=(396, 410), dark=(1176, 1184), lit=(1194, 1200))
     # clear the trophies, medals, cans and flag; the pennant they stood in front of is hung again
     flag = cut(im, (528, 1488, 792, 1668), dark=60)
-    bare(im, [(127, 145), (772, 145), (772, 290), (700, 290), (686, 300), (640, 340), (600, 366), (572, 366), (572, 566.5), (100, 566.5), (100, 400), (127, 400)], (140, 218))
-    refill(im, (566.5, 572), (100, 572), [(396, 408)])
+    samurai = lift(im, (570, 292, 829, 575), base=565, bottom=571, outside=[
+        [(772.5, 285), (772.5, 381), (782, 374), (789, 371.5), (793, 375), (803, 393), (811.5, 410.5), (797, 414), (784, 425), (782, 428), (789, 445), (800, 465), (806, 477),
+         (814.5, 497), (810, 508), (800, 518), (791, 524), (789, 522), (787, 515), (782, 510), (772, 507), (772, 566), (831, 566), (831, 285)]])
+    bare(im, [(127, 145), (772, 145), (772, 280), (829, 280), (829, 566.5), (100, 566.5), (100, 400), (127, 400)], (140, 218))
+    refill(im, (566.5, 572), (100, 829), [(396, 408)])
     refill(im, (572, 636), (128, 440), [(450, 700)])
     bare(im, [(128, 636), (440, 636), (440, 742), (290, 742), (290, 736), (240, 736), (230, 746), (160, 746), (128, 740)], (636, 682))
     bare(im, [(130, 981), (346, 981), (346, 1086), (130, 1086)])
     refill(im, (1086, 1110), (130, 346), [(222, 246)])
-    bare(im, [(100, 1212), (398, 1212), (398, 1348), (128, 1348), (100, 1348)])
-    refill(im, (1348, 1397), (130, 398), [(584, 592)])
+    books = cut(im, (394, 1262, 592, 1400), level=1354)
+    smokes = cut(im, (590, 1276, 690, 1400), level=1354)
+    shelf = im.copy()
+    refill(shelf, (1348, 1400.5), (130, 690), [(584, 592)])
+    bare(im, [(100, 1212), (690, 1212), (690, 1348), (100, 1348)])
     corner(im, 1354, 1399, 688, (584, 592, 1364, 1392), 1246)
+    im.paste(shelf, (0, 0), poly_mask(im.size, im.width / W, [(130, 1348), (690, 1348), (690, 1400.5), (130, 1400.5)]))
     bare(im, [(526, 1484), (829, 1484), (829, 1680), (526, 1680)], (1440, 1495))
     draw_shelf(im, 1672, 1700, 20, front=(596, 833), back=(580, 776), free='left', top_at=(588, 1380), face_at=(500, 1425), drop=22,
                keep=[(536, 1728), (800, 1728), (800, 1880), (536, 1880)])
+    clean_posts(im, 566.5)
     lights(im, (150, 760, 616, 150), (90, 380, 1158, 110), (110, 790, 1441, 150), (612, 820, 1722, 80))
     hang(im, 'waivers-panthers-pennant.png', 205, 149, 531.6)
-    # the live Iron Man helmet (ART_LIVE in js/trophy-case.js) stands between the wooden football and the samurai helmet
-    top = [(70, 230), (572, 230), (572, 566), (70, 566)]
-    for cx in (133, 227, 321):
-        trophy(im, 'regSeasonBest', cx, 571, top, None)
-    trophy(im, 'champion', 426, 571, top, None)
+    # the live Iron Man helmet (ART_LIVE in js/trophy-case.js) stands on top of the Rose frame
+    top = [(127, 230), (772, 230), (772, 566), (127, 566)]
+    line_up(im, 571, ['regSeasonBest'] * 3 + ['champion', (samurai, 200)], top)
     medal(im, 'third', 168, 612, 'blue')
     medal(im, 'third', 256, 612, 'green')
     medal(im, 'weeklyHigh', 396, 612, 'purple')
@@ -464,10 +532,10 @@ def waivers(im):
     trophy(im, 'pointsLeader', 281, 1106, up)
     place(im, 'hamburglar.png', 383, 1108, 128, contact=(34, 5, 5), wall=up, shift=(10, 4))
     row = [(127, 1200), (772, 1200), (772, 1350), (127, 1350)]
-    for cx in (133, 241, 349):
-        trophy(im, 'runnerUp', cx, 1390, row)
-    place(im, 'miller-lite-can.png', 490, 1279, 50, turn=88, contact=(52, 4, 2))       # knocked over, on the books
-    place(im, 'miller-lite-can.png', 740, 1392, 126, contact=(28, 6, 5), wall=row)
+    k = im.width / W
+    x = line_up(im, 1392, ['runnerUp'] * 3 + [(books, books.height / k), (smokes, smokes.height / k)], row, x0=122, x1=776, contact=True)[3]
+    place(im, 'miller-lite-can.png', x + 94, 1392 - books.height / k + 10, 50, turn=88, contact=(52, 4, 2))       # knocked over, on the books
+    place(im, 'miller-lite-can.png', 524, 1866, 126, contact=(28, 6, 5))                # on the floor, between the live PC and the controllers
     hang(im, 'ice-cube-poster.png', 512, 1460, 98)
     hang(im, flag, 640, 1462, 142)
     ledge = [(585, 1550), (772, 1550), (772, 1670), (585, 1670)]
@@ -481,24 +549,23 @@ CUP_HOLES = [(538, 1013), (627, 1013)]        # inside the handles of T Wood's l
 
 def trey(im):
     # clear the top shelf, the medals and the golden footballs; the pennant is hung again behind the trophies
-    bare(im, [(127, 146), (775, 146), (775, 370), (815, 370), (815, 510), (100, 510), (100, 240), (127, 240)], (140, 218))
-    refill(im, (505, 517), (100, 815), [(256, 262)])
+    bare(im, [(127, 146), (775, 146), (775, 370), (829, 370), (829, 510), (100, 510), (100, 240), (127, 240)], (140, 218))
+    refill(im, (510, 517), (100, 815), [(256, 262)])
     refill(im, (552, 584), (138, 498), [(510, 670)])
     refill(im, (552, 584), (684, 766), [(510, 670)])
     bare(im, [(138, 584), (498, 584), (498, 728), (138, 728)], (584, 632))
     bare(im, [(684, 584), (768, 584), (768, 706), (684, 706)], (584, 632))
     bare(im, [(354, 1252), (503, 1252), (503, 1352), (354, 1352)])
     refill(im, (1352, 1395), (346, 503), [(228, 240)])
+    clean_posts(im, 510)
     lights(im, (150, 750, 561, 150), (530, 820, 1181, 100), (110, 790, 1442, 150))
-    hang(im, 'trey-red-sox-pennant.png', 240, 160, 504)
-    top = [(70, 230), (830, 230), (830, 510), (70, 510)]
-    for cx in (175, 325):
-        trophy(im, 'champion', cx, 514, top, None)
-    for cx in (468, 565, 662, 759):
-        trophy(im, 'regSeasonBest', cx, 514, top, None)
+    hang(im, 'trey-red-sox-pennant.png', 352, 146, 406)        # clear of the footballs
+    top = [(127, 230), (772, 230), (772, 510), (127, 510)]
+    line_up(im, 514, ['champion'] * 2 + ['regSeasonBest'] * 4, top)
     for cx, ribbon in ((177, 'blue'), (269, 'green'), (361, 'red'), (453, 'purple')):
         medal(im, 'third', cx, 561, ribbon)
     medal(im, 'weeklyHigh', 724, 561, 'red')
+    bare(im, [(502, 1107), (507, 1109), (511.3, 1118.5), (502, 1118.5)])       # a sliver of wood outside the small shelf's outline
     hang(im, 'captain-planet-poster.png', 400, 1502, 160)
     hang(im, 'cap-shield.png', 500, 638, 180)
     hang(im, 'dx-sticker.png', 152, 1518, 212)
@@ -527,10 +594,14 @@ def twood(im):
     rgb = box[..., :3].astype(int)
     box[(rgb.min(2) > 95) & (rgb.max(2) - rgb.min(2) < 40)] = INK + (255,)
     im.paste(Image.fromarray(box), (x0, y0))
+    im = remove_belt(im)          # the site hangs the BIG TAYLOR #1 belt there, see tools/hang_taylor_belt.py
+    lamp = lift(im, (690, 235, 829, 552), base=540, bottom=546, outside=[
+        [(768, 235), (768, 270), (771.5, 290), (783, 350), (793, 408), (793.5, 418), (791.5, 426), (783, 450), (769, 484), (771, 493), (780, 515), (791.5, 541), (831, 541), (831, 235)]])
     # clear the top shelf, the medals, both silver cups and the cans
     can = cut(im, (478, 1350, 556, 1502), level=1466)
     bare(im, [(127, 146), (690, 146), (690, 541.5), (98, 541.5), (98, 230), (127, 230)], (140, 218))
-    refill(im, (541.5, 547), (98, 690), [(277, 290)])
+    bare(im, [(686, 226), (829, 226), (829, 541.5), (686, 541.5)])
+    refill(im, (541.5, 547), (98, 829), [(277, 290)])
     refill(im, (581, 606), (190, 380), [(450, 690)])
     bare(im, [(190, 606), (380, 606), (380, 748), (190, 748)], (606, 655))
     bare(im, [(512, 972), (662, 972), (662, 1131), (512, 1131)])
@@ -541,17 +612,15 @@ def twood(im):
                 pieces=[(652, 672, 1408, 1424)])
     bare(im, [(478, 1340), (656, 1340), (656, 1463), (478, 1463)])
     refill(im, (1463, 1508), (479, 656), [(690, 750)])
+    clean_posts(im, 541.5)
     lights(im, (140, 760, 585, 150), (520, 820, 1200, 110), (110, 790, 1552, 130))
     hang(im, 'twood-ecu-pennant.png', 290, 167, 366)       # purple and gold, tools/make_locker_art.py
-    top = [(70, 230), (694, 230), (694, 541), (70, 541)]
-    trophy(im, 'champion', 172, 545, top, None)
-    trophy(im, 'pointsLeader', 290, 545, top, None)
-    trophy(im, 'runnerUp', 398, 545, top, None)
-    place(im, can, 536, 545, 66, turn=90, wall=top)        # knocked over
-    trophy(im, 'pointsLeader', 648, 545, top, None)
-    medal(im, 'third', 222, 585, 'purple')
-    medal(im, 'weeklyHigh', 337, 585, 'blue')
-    place(im, 'r2d2.png', 422, 756, 136, wall=[(125, 604), (770, 604), (770, 750), (125, 750)])         # on top of the Urlacher frame
+    top = [(127, 230), (772, 230), (772, 541), (127, 541)]
+    # the lamp glows live: its box in ART_LIVE (js/trophy-case.js) follows it
+    line_up(im, 545, ['champion', 'pointsLeader', 'runnerUp', (can, 130), 'pointsLeader', (lamp, lamp.height / k)], top)
+    medal(im, 'third', 200, 585, 'purple')
+    medal(im, 'weeklyHigh', 300, 585, 'blue')
+    place(im, 'r2d2.png', 404, 756, 136, wall=[(125, 604), (770, 604), (770, 750), (125, 750)])         # on top of the Urlacher frame
     up = [(480, 960), (772, 960), (772, 1131), (480, 1131)]
     place(im, 'catwoman.png', 588, 1155, 166, contact=(54, 7, 4), wall=up)
     trophy(im, 'regSeasonBest', 727, 1156, up)
@@ -562,30 +631,38 @@ def twood(im):
     behind = [(125, 1552), (350, 1552), (350, 1722), (125, 1722)]
     place(im, 'shake-weight.png', 205, 1775, 82, wall=behind)       # on the stack of books
     trophy(im, 'runnerUp', 214, 1701, behind)                       # stands on the box
-    place(im, 'home-alone-globe.png', 795, 1860, 118, contact=(38, 6, 4))
+    place(im, 'home-alone-globe.png', 793, 1860, 104, contact=(34, 6, 4))
     return im
 
 
 def potter(im):
     k = im.width / W
     # clear both top shelves, the medals and the silver cup
-    bare(im, [(98, 146), (424, 146), (424, 358), (98, 358)], (140, 218))
-    refill(im, (358, 366), (98, 414), [(100, 101), (411, 413)])
+    bare(im, [(90, 240), (127, 240), (127, 146), (424, 146), (424, 356), (416, 360), (90, 360)], (140, 218))
+    ImageDraw.Draw(im).rectangle([80 * k, 359.5 * k, 414 * k, 366 * k], fill=INK + (255,))
+    bare(im, [(418, 300), (442, 300), (442, 380), (421, 356)])
     bare(im, [(462, 332), (578, 332), (580, 364), (600, 374), (661, 411), (742, 366), (746, 352), (815, 352), (815, 488.7), (462, 488.7)])
     refill(im, (488.7, 496), (462, 815), [(452, 460), (594, 600)])
-    # the right half of the banner's tip, which a golden football covered
+    # the banner's tip, which a golden football covered
     d = ImageDraw.Draw(im)
     P = lambda *pts: [(x * k, y * k) for x, y in pts]
     px = np.array(im.convert('RGB'))
     pick = lambda x, y: tuple(int(v) for v in np.median(px[round((y - 2) * k):round((y + 2) * k), round((x - 2) * k):round((x + 2) * k)].reshape(-1, 3), axis=0)) + (255,)
-    tip = im.copy()
+    y0, n = 362, 4
+    bare(im, [(576, y0), (748, y0), (748, 424), (576, 424)])
+    tip = Image.new('RGBA', (im.width * n, round(60 * k) * n), (0, 0, 0, 0))
     q = ImageDraw.Draw(tip)
-    q.polygon(P((587.5, 359), (660.5, 405.5), (733.5, 359), (733.5, 335), (587.5, 335)), fill=pick(592, 335))
-    q.polygon(P((597.7, 354), (660.5, 394), (724, 354), (724, 340), (597.7, 340)), fill=pick(612, 344))
-    q.line(P((587.5, 345), (587.5, 359), (660.5, 405.5), (733.5, 359), (733.5, 345)), fill=INK + (255,), width=round(3.2 * k), joint='curve')
-    im.paste(tip, (0, 0), poly_mask(im.size, k, [(633, 353), (707, 353), (707, 382), (661, 412), (633, 394)]))
+    T = lambda *pts: [(x * k * n, (y - y0) * k * n) for x, y in pts]
+    q.polygon(T((587.5, 340), (587.5, 359), (660.5, 405.5), (733.5, 359), (733.5, 340)), fill=pick(592, 354))
+    q.polygon(T((597.7, 340), (597.7, 354), (660.5, 394), (724, 354), (724, 340)), fill=pick(612, 354))
+    q.line(T((587.5, 340), (587.5, 359), (660.5, 405.5), (733.5, 359), (733.5, 340)), fill=INK + (255,), width=round(4.4 * k * n), joint='curve')
+    tip = tip.resize((im.width, round(tip.height / n)), Image.LANCZOS)
+    fall = Image.new('L', im.size, 0)
+    fall.paste(tip.getchannel('A'), (round(6 * k), round((y0 + 6) * k)))
+    tint(im, fall, WALL_SHADOW)
+    im.alpha_composite(tip, (0, round(y0 * k)))
     refill(im, (404, 436), (138, 390), [(393, 403)])
-    bare(im, [(138, 436), (390, 436), (390, 488.7), (138, 488.7)], (436, 489))
+    bare(im, [(138, 436), (394, 436), (394, 440), (462, 440), (462, 488.7), (138, 488.7)], (436, 489))
     refill(im, (488.7, 560), (138, 390), [(400, 475)])
     bare(im, [(138, 560), (390, 560), (390, 661), (138, 661)], (560, 604))
     refill(im, (526, 560), (484, 574), [(580, 700)])
@@ -604,18 +681,23 @@ def potter(im):
     d.line(P((126, 1029), (210, 1029)), fill=INK + (255,), width=round(5 * k))
     bare(im, [(128, 1156), (440, 1156), (440, 1352), (128, 1352)])
     refill(im, (1352, 1396), (120, 440), [(456, 474)])
+    clean_posts(im, 359.5, right=False)
+    clean_posts(im, 488.7, left=False)
     lights(im, (110, 380, 415, 70), (150, 760, 537, 130), (90, 360, 1099, 90), (110, 790, 1438, 150))
+    # the poster gets shorter so that the cup, the pacifier and Ronald stand under it instead of in front of it
+    strait = cut(im, (150, 655, 392, 955))
+    bare(im, [(152, 656), (392, 656), (392, 962), (152, 962)])
+    hang(im, strait, 178, 681, 224 * strait.width / strait.height)
     hang(im, 'powerpuff-poster.png', 452, 160, 113)
     hang(im, 'joker-mask.png', 585, 1499, 128)
-    top = [(70, 160), (430, 160), (430, 358), (70, 358)]
-    for cx in (136, 245, 354):
-        trophy(im, 'champion', cx, 362, top, None)
+    top = [(127, 160), (430, 160), (430, 358), (127, 358)]
+    line_up(im, 362, ['champion'] * 2, top, x0=150, x1=394)
     low = [(448, 330), (830, 330), (830, 489), (448, 489)]
-    trophy(im, 'regSeasonBest', 520, 493, low, None)
-    trophy(im, 'pointsLeader', 662, 493, low, None)
-    trophy(im, 'pointsLeader', 758, 493, low, None)
+    trophy(im, 'regSeasonBest', 494, 493, low, None)
+    trophy(im, 'pointsLeader', 576, 493, low, None)                 # one on each side of the banner's tip
+    trophy(im, 'pointsLeader', 738, 493, low, None)
     for cx, ribbon in ((172, 'blue'), (262, 'green'), (350, 'red')):
-        medal(im, 'third', cx, 512, ribbon)
+        medal(im, 'third', cx, 537, ribbon)
     medal(im, 'weeklyHigh', 530, 537, 'purple')
     trophy(im, 'runnerUp', 162, 1049, [(127, 900), (158, 900), (158, 1024), (127, 1024)])
     # Ronald stands on the small shelf and Stu Pickles on the big one
@@ -626,16 +708,14 @@ def potter(im):
     place(im, 'ronald.png', 350, 1049, 142, contact=(34, 5, 4), wall=[(300, 950), (430, 950), (430, 1024), (300, 1024)])
     place(im, buds, 300, 1556, 70)       # on the live TV
     hang(im, 'snowman-sticker.png', 408, 566, 72)
-    # a bourbon bottle where the second Four Loko can stood
+    # three wooden footballs, one Four Loko can, a bourbon bottle and Stu Pickles
+    loko = cut(im, (474, 1224, 551, 1396), level=1352)
     wall = profile(im, [(455, 773, 1194, 1206)])
-    refill(im, (1206, 1352), (554, 772), [(462, 474)], wall)
-    refill(im, (1352, 1395), (554, 774), [(456, 474)])
+    refill(im, (1206, 1352), (475, 772), [(462, 474)], wall)
+    refill(im, (1352, 1395), (475, 774), [(456, 474)])
     row = [(127, 1180), (772, 1180), (772, 1352), (127, 1352)]
-    trophy(im, 'champion', 190, 1388, row)
-    trophy(im, 'champion', 350, 1388, row)
-    place(im, 'makers-mark-bottle.png', 596, 1387, 180, contact=(34, 6, 6), wall=[(455, 1180), (772, 1180), (772, 1352), (455, 1352)])
-    place(im, 'stu-pickles.png', 712, 1389, 172, contact=(40, 6, 4), wall=[(455, 1180), (772, 1180), (772, 1352), (455, 1352)])
-    trophy(im, 'lastPlace', 783, 1862)
+    line_up(im, 1388, ['champion'] * 3 + [(loko, 156), ('makers-mark-bottle.png', 180), ('stu-pickles.png', 172)], row, contact=True)
+    trophy(im, 'lastPlace', 775, 1862)
     return im
 
 
@@ -670,8 +750,15 @@ def hudson(im):
     d = ImageDraw.Draw(im)
     d.line([(776 * k, 1351 * k), (834 * k, 1401 * k)], fill=INK + (255,), width=round(7 * k))
     # clear the top shelf and the medal
-    bare(im, [(84, 308), (512, 308), (512, 352), (516, 420), (500, 470), (498, 583.5), (84, 583.5)])
-    refill(im, (583.5, 590), (84, 498), [(420, 425)])
+    monkey = cut(im, (498, 398, 644, 594), base=583, bottom=588)
+    helmet = trace(im, [
+        (651, 487), (648, 497), (645.5, 508), (643.5, 520), (643, 532), (644.5, 545), (648, 555), (652, 563), (654, 570), (657, 578), (661, 582), (666, 582), (674, 579.5), (680, 581.5),
+        (688, 584), (700, 585), (712, 583.5), (718, 579.5), (721, 573.5), (724, 573), (728, 576), (734, 577), (740, 581), (746, 584.5), (755, 586.5), (775, 586.5), (785, 585), (794, 582.5),
+        (798, 577), (799.5, 568), (800, 555), (799, 546), (795.5, 540), (789, 538), (781, 538.5), (773, 540.5), (771.5, 530), (771, 516), (772, 512), (774.5, 507), (774.5, 500), (772, 494),
+        (768, 489), (762, 479), (754, 469), (745, 461.5), (735, 457.5), (722, 455), (708, 454.5), (695, 456.5), (682, 461), (670, 468), (659, 477)],
+        holes=[[(752, 577.5), (763.5, 565), (772, 575), (772, 579), (758, 579)]])
+    bare(im, [(127, 145), (772, 145), (772, 215), (829, 215), (829, 583.5), (84, 583.5), (84, 308), (127, 308)], (140, 218))
+    refill(im, (583.5, 590), (84, 829), [(420, 425)])
     refill(im, (625, 651), (246, 336), [(360, 700)])
     bare(im, [(246, 651), (336, 651), (336, 771), (246, 771)], (651, 695))
     refill(im, (1232, 1349), (312, 604), [(406, 414)], behind)
@@ -681,12 +768,13 @@ def hudson(im):
     refill(im, (946, 1068), (490, 634), [(462, 486)], profile(im, [(455, 640, 924, 943)]))
     refill(im, (1068, 1101), (493, 634), [(626, 633)])
     refill(im, (1070, 1089), (485, 494), [(626, 633)])
+    clean_posts(im, 583.5)
     lights(im, (150, 760, 630, 140), (500, 820, 1142, 100), (110, 790, 1444, 150))
-    top = [(70, 230), (506, 230), (506, 583), (70, 583)]
-    trophy(im, 'runnerUp', 150, 587, top, None)
-    place(im, 'titos-bottle.png', 254, 587, 184, wall=top)
-    trophy(im, 'pointsLeader', 336, 587, top, None)
-    trophy(im, 'lastPlace', 435, 587, top, None)
+    top = [(127, 230), (772, 230), (772, 583), (127, 583)]
+    hang(im, 'hudson-red-sox-pennant.png', 160, 160, 318)
+    hang(im, 'hudson-north-carolina-flag.png', 502, 206, 244)
+    line_up(im, 587, ['runnerUp', ('titos-bottle.png', 184), 'lastPlace', (monkey, monkey.height / k), (helmet, helmet.height / k)], top)
+    trophy(im, 'pointsLeader', 388, 779, [(127, 651), (772, 651), (772, 775), (127, 775)], None)       # on top of the Paige frame
     medal(im, 'weeklyHigh', 291, 630, 'blue')
     up = [(455, 930), (634, 930), (634, 1068), (455, 1068)]
     trophy(im, 'lastPlace', 540, 1103, up)
@@ -733,14 +821,15 @@ def ian(im):
                keep=[(222, 1128), (258, 1128), (288, 1106), (328, 1106), (356, 1128), (392, 1128), (392, 1200), (222, 1200)])
     wall = [(128, 957), (460, 957), (460, 1048), (128, 1048)]
     # clear the top shelf and the medal
-    bare(im, [(105, 150), (800, 150), (800, 360.5), (105, 360.5)], (140, 218))
+    bare(im, [(105, 150), (783, 150), (783, 219), (800, 219), (800, 360.5), (105, 360.5)], (140, 218))
     refill(im, (360.5, 368.7), (105, 800), [(230, 236), (455, 460)])
     refill(im, (368.7, 437), (404, 516), [(230, 390), (530, 700)])
     bare(im, [(404, 437), (513, 437), (508, 526), (508, 556), (431, 556), (431, 536), (404, 536)], (437, 480))
+    clean_posts(im, 360.5)
     lights(im, (140, 760, 413, 150), (90, 380, 1104, 100), (700, 820, 1122, 90), (110, 790, 1437, 150))
     # the live Spartan (ART_LIVE in js/trophy-case.js) kicks the envoy off the right end of this shelf
     place(im, 'luke.png', 122, 1077, 118, contact=(38, 5, 4), wall=wall, shift=(10, 4))
-    place(im, 'tater-tots.png', 200, 1077, 60, contact=(38, 5, 4), wall=wall, shift=(10, 4))
+    trophy(im, 'regSeasonBest', 212, 1077, wall)
     place(im, 'aquaman.png', 330, 545, 102, wall=[(170, 440), (430, 440), (430, 538), (170, 538)], shift=(10, 4))       # on top of the Redick frame
     hang(im, 'ecu-sticker.png', 528, 1126, 136)
     place(im, 'oxiclean.png', 121, 1865, 84, contact=(44, 6, 5))      # on the floor, left of the fishing rods
@@ -751,15 +840,13 @@ def ian(im):
     place(im, 'count.png', 737, 1094, 134, contact=(46, 5, 4), wall=[(664, 830), (772, 830), (772, 1062), (664, 1062)], shift=(10, 4))
     hang(im, 'grim-reaper.png', 618, 1456, 146)      # flies above the plants
     # the live fish tank stands on the top shelf (ART_LIVE), one wooden football and one crown on the floor
-    top = [(70, 160), (830, 160), (830, 360), (70, 360)]
-    trophy(im, 'champion', 168, 364, top, None)
-    trophy(im, 'regSeasonBest', 505, 364, top, None)
-    trophy(im, 'champion', 610, 364, top, None)
-    trophy(im, 'champion', 728, 364, top, None)
+    top = [(127, 160), (772, 160), (772, 360), (127, 360)]
+    line_up(im, 364, ['champion', 212, 'champion', 'champion'], top)
     medal(im, 'weeklyHigh', 462, 412, 'blue')
     floor = [(125, 1640), (770, 1640), (770, 1790), (125, 1790)]
-    trophy(im, 'champion', 372, 1838, floor)
-    trophy(im, 'regSeasonBest', 506, 1838, floor)
+    trophy(im, 'champion', 324, 1838, floor)
+    trophy(im, 'regSeasonBest', 438, 1838, floor)
+    place(im, 'tater-tots.png', 533, 1842, 60, contact=(38, 5, 4))
     return im
 
 
