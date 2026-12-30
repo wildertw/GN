@@ -144,6 +144,10 @@ The finished pictures show each plate's season over the plate itself, with a car
 
 Last place caddies for that season's champion. Cody (2023), Shain (2024) and Galt (2025) have a caddy suit, and the site writes the champion's last name in the box with the season under it. Each suit is a `{ t: 'caddy', year, b: name box, y: year box, h: tap area }` entry in `plates.json` (written by `bib` in `tools/locker_kit.py`). The champion comes from the sheet data; a suit stays blank if the sheet does not have that manager in last place for that season. For the next caddy, add a `bib(im, year, x, y)` line to that locker in `add_locker_props.py` and re-run it.
 
+## BIG TAYLOR #1 belt
+
+The belt hangs in the locker of whoever won the last game between T Wood and Taylor Hardee, regular season or playoffs. `taylorBeltHolder()` in `js/trophy-case.js` reads that from the Sheet's REGULAR SEASON and playoffs tabs, so it changes lockers by itself once the result is entered. A regular-season game counts as soon as its row has a `W`; a playoff game counts as later than every regular-season week of that year. `TAYLOR_BELT` holds its spot in each locker picture. The picture (`img/trophy-case/live/taylor-1-belt.webp`, with hooks and shadow) comes from `tools/hang_taylor_belt.py`, which also painted the old plain belt out of T Wood's locker. In the built cabinet (`?built=1`) both Taylors list it with `"belt": true` and only the holder shows it.
+
 ## Live motion on the locker pictures
 
 The Gemini locker pictures are still images, so `ART_LIVE` in `GN-site/js/trophy-case.js` lays the built cabinet's animations back over them:

@@ -221,6 +221,12 @@
         "x": 65.2,
         "w": 28,
         "rows": 1
+      },
+      {
+        "custom": "img/trophy-case/decor/taylor-1-belt.png",
+        "label": "BIG TAYLOR #1 belt",
+        "belt": true,
+        "inches": 30
       }
     ]
   },
@@ -336,9 +342,9 @@
         "inches": 6
       },
       {
-        "custom": "img/trophy-case/decor/twood-taylor-belt.png",
-        "label": "\"TAYLOR #1\" Gold Belt (169–57.6)",
-        "story": "Retained the Taylor Bowl crown with a 111.4-point Thanksgiving-month demolition of Rex.",
+        "custom": "img/trophy-case/decor/taylor-1-belt.png",
+        "label": "BIG TAYLOR #1 belt",
+        "belt": true,
         "inches": 30
       },
       {
