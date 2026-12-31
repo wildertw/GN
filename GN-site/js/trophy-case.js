@@ -521,6 +521,32 @@
   }
 
   // ---------------------------------------------------------------------------
+  // The BIG TAYLOR #1 belt: T Wood or Taylor Hardee, whoever won the last game between them (regular season or
+  // playoffs). It changes lockers by itself once the Sheet has the result.
+  // Returns { slug, name, story }, or null when the data has no such game.
+  // ---------------------------------------------------------------------------
+  function taylorBeltHolder() {
+    var D = siteData(), last = null;
+    function look(games, playoff) {
+      (games || []).forEach(function (g) {
+        if (String(g.wl || '').trim().toUpperCase() !== 'W') return;
+        var slug = slugForName(g.team), foe = slugForName(g.opponent);
+        if (!(slug === 'twood' && foe === 'taylor') && !(slug === 'taylor' && foe === 'twood')) return;
+        var year = parseInt(g.year, 10) || 0, order = year * 100 + (playoff ? 99 : parseInt(g.week, 10) || 0);
+        if (last && last.order >= order) return;
+        last = { order: order, slug: slug, team: g.team, opponent: g.opponent, pf: playoff ? g.score : g.pointsFor, pa: g.pa,
+          when: playoff ? 'in the ' + year + ' playoffs' : 'in week ' + g.week + ', ' + year };
+      });
+    }
+    look(D && D.regularSeason, false);
+    look(D && D.playoffs, true);
+    return last && {
+      slug: last.slug, name: 'BIG TAYLOR #1 belt',
+      story: titleCase(last.team) + ' won the last Taylor Bowl, beating ' + titleCase(last.opponent) + ' ' + fmtPts(last.pf) + '\u2013' + fmtPts(last.pa) + ' ' + last.when + '.'
+    };
+  }
+
+  // ---------------------------------------------------------------------------
   // Framed jerseys ("kind": "jersey"), drawn here as inline SVG: back view so
   // the name and number read, inside a shadow-box frame.
   // ---------------------------------------------------------------------------
@@ -1034,9 +1060,11 @@
     var locker = (files.lockers && files.lockers[slug] && files.lockers[slug].items) || [];
     var claimed = {};
     var items = [];
+    var belt = taylorBeltHolder();
 
     locker.forEach(function (it, i) {
       if (!it) return;
+      if (it.belt && !(belt && belt.slug === slug)) return;      // listed for both Taylors, shown for the holder
       var award = it.award ? files.awards[it.award] : null;
       if (it.award && !award) { console.warn('Trophy case: unknown award "' + it.award + '" for ' + slug); return; }
       var autoType = award && award.auto;
@@ -1066,7 +1094,7 @@
         name: it.label || jName || (award && award.name) || 'Keepsake',
         year: year,
         count: autoType === 'weeklyHigh' ? (earned ? earned.count : it.count || null) : (it.count || null),
-        story: it.story || (earned && earned.story) || '',
+        story: it.story || (it.belt && belt.story) || (earned && earned.story) || '',
         link: it.link || '',
         plate: !!(award && award.plate && year),
         place: rows === 2 ? 'front' : place, rows: rows,
@@ -1447,6 +1475,7 @@
     '.gntc-lockerimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}',
     '.gntc-contents{margin:.9rem auto 0;max-width:34rem;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}',
     '.gntc-contents li{border:1px solid var(--border);border-radius:999px;padding:.2rem .65rem;font-size:.75rem;color:var(--text-muted);background:rgba(255,255,255,.03)}',
+    '.gntc-belt{position:absolute;height:auto;max-width:none;display:block}',
     '.gntc-platelayer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}',
     '.gntc-yr{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.02em;color:#3a2407;line-height:1;white-space:nowrap;text-shadow:0 .04em 0 rgba(255,244,205,.55);pointer-events:none;overflow:hidden}',
     '.gntc-caddy{color:#1f4a33;text-shadow:none}',
@@ -1664,7 +1693,7 @@
       var live = liveHtml(model.slug, art, opts.mini);
       return '<div class="gntc-stage gntc-static' + (opts.mini ? ' gntc-mini' : '') + (live.anim ? ' gntc-has-anim' : '') + '" style="aspect-ratio:' + (opts.mini ? MINI_ASPECT : art[0] / art[1]) + '">' +
         '<img class="gntc-lockerimg" src="img/trophy-case/lockers/' + esc(model.slug) + '.webp" width="' + art[0] + '" height="' + art[1] + '" alt="' + esc((who ? who.name + '\u2019s ' : '') + 'trophy case') + '" draggable="false" decoding="async">' +
-        (opts.mini ? '' : plateLayerHtml(model, art)) + live.html + '</div>';
+        taylorBeltHtml(model.slug, art, opts.mini) + (opts.mini ? '' : plateLayerHtml(model, art)) + live.html + '</div>';
     }
     var L = model.layout, m = managerBySlug(model.slug);
     var hasAnim = model.items.some(function (it) { return it.anim; });
@@ -1845,6 +1874,17 @@
   var MINI_ASPECT = 518 / 1118;
   function lockerArt(slug) { return USE_LOCKER_ART && LOCKER_ART[slug] ? LOCKER_ART[slug] : null; }
 
+  // Where the Taylor #1 belt hangs in each Taylor's finished picture: [left, top, width] in pixels of the 518 px
+  // wide base picture. The file (hooks and wall shadow included) is made by tools/hang_taylor_belt.py.
+  var TAYLOR_BELT = { img: 'img/trophy-case/live/taylor-1-belt.webp', size: [526, 315], at: { twood: [284.4, 429.8, 192.3], taylor: [119, 886, 140] } };
+  function taylorBeltHtml(slug, art, mini) {
+    var at = TAYLOR_BELT.at[slug], belt = at && taylorBeltHolder();
+    if (!belt || belt.slug !== slug) return '';
+    var W = PLATE_BASE_W, H = W * art[1] / art[0];
+    return '<img class="gntc-belt" src="' + TAYLOR_BELT.img + '" width="' + TAYLOR_BELT.size[0] + '" height="' + TAYLOR_BELT.size[1] + '" alt="' + esc(mini ? '' : belt.name + '. ' + belt.story) +
+      '" draggable="false" decoding="async" style="left:' + (at[0] / W * 100).toFixed(3) + '%;top:' + (at[1] / H * 100).toFixed(3) + '%;width:' + (at[2] / W * 100).toFixed(3) + '%">';
+  }
+
   // Years on the name plates of the finished pictures. data/plates.json says where each plate is (base pixels of
   // the 518 px wide picture) and which award it belongs to; the seasons come from the same data as the built
   // cabinet. Each award's seasons, oldest first, go on its plates in reading order. A plate with no season stays blank.
@@ -1958,16 +1998,16 @@
   // `type` ('fishtank', 'doompc', 'ncaatv', 'dvdtv', 'bass', 'tubeman', 'laptop', 'trex', 'sawmill', 'train', 'robots', 'skycar', 'rotor', 'spartan', 'ironman') is a live canvas from js/trophy-live.js (tap it to open the full view with controls).
   // `hit` is the part of the box that can be tapped, if not all of it.
   var ART_LIVE = {
-    trey:    { base: [517, 1118], items: [{ type: 'laptop', label: 'Laptop', box: [60, 692, 144, 110] }] },
-    potter:  { base: [518, 1118], items: [{ type: 'dvdtv', label: 'Live TV cycling through five DVDs', box: [78, 891, 366, 185] }] },
+    trey:    { base: [517, 1118], items: [{ type: 'laptop', label: 'Laptop', box: [75, 702.7, 130, 99.3] }] },
+    potter:  { base: [518, 1118], items: [{ type: 'dvdtv', label: 'Live TV cycling through five DVDs', box: [78, 891, 366, 185], hit: [78, 891, 346, 185] }] },
     taylor:  { base: [672, 1451], items: [{ type: 'trex', label: 'Wind-up T-Rex toy', box: [63, 788, 310, 134] }, { type: 'robots', label: 'Boxing robots', box: [359.6, 1253.7, 265.1, 145.5] }] },
-    waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }, { type: 'ironman', label: 'Iron Man helmet', box: [278.5, 247.3, 55.2, 76] }] },
-    twood:   { base: [518, 1118], items: [{ type: 'ncaatv', label: 'Live NCAA Football on an Xbox 360', box: [203, 916, 238, 155] }, { anim: 'lava-lamp', box: [401, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
+    waivers: { base: [517, 1118], items: [{ type: 'doompc', label: 'Live 1998 PC', box: [87, 870, 200, 204] }, { type: 'ironman', label: 'Iron Man helmet', box: [328.3, 370.5, 44.2, 60.8] }] },
+    twood:   { base: [518, 1118], items: [{ type: 'ncaatv', label: 'Live NCAA Football on an Xbox 360', box: [203, 916, 238, 155] }, { anim: 'lava-lamp', box: [386.1, 164, 55, 82], clip: 'polygon(34% 0,73% 0,100% 88%,92% 100%,8% 100%,0 88%)', params: { colors: ['#6b3fb0', '#f2a62a'] } }] },
     shain:   { base: [518, 1118], items: [{ type: 'tubeman', label: 'Live inflatable tube man', box: [32, 860, 240, 202], hit: [106, 860, 166, 202] }, { anim: 'lava-lamp', box: [394, 160, 49, 80], clip: 'polygon(27% 0,70% 0,100% 90%,94% 100%,6% 100%,0 90%)', params: { colors: ['#e0453a', '#ffb02e'] } }] },
     cody:    { base: [518, 1118], items: [{ type: 'bass', label: 'Live singing bass mount', box: [200, 641, 140, 73] }, { type: 'skycar', label: 'Pedal-powered sky car', box: [69, 291, 213, 106.5] }] },
     galt:    { base: [518, 1118], items: [{ type: 'sawmill', label: 'Bonsai lumberjack sawmill', box: [193, 733, 178, 70] }] },
     hudson:  { base: [518, 1118], items: [{ anim: 'neon-art', box: [267, 435, 170, 66], rot: -21 }, { type: 'rotor', label: 'Fairground Rotor ride', box: [305.4, 882.2, 162.7, 184.1] }] },
-    ian:     { base: [518, 1118], items: [{ type: 'fishtank', label: 'Live fish tank', box: [136, 135, 122, 72.5] }, { type: 'train', label: 'Toy train', box: [40, 900, 439, 182], hit: [345, 992, 92, 78] }, { type: 'spartan', label: 'Spartan ledge kick', box: [130.9, 548.8, 220.7, 170.2], hit: [150.8, 548.5, 93.2, 86.3] }] }
+    ian:     { base: [518, 1118], items: [{ type: 'fishtank', label: 'Live fish tank', box: [157.7, 136.5, 122, 72.5] }, { type: 'train', label: 'Toy train', box: [40, 900, 439, 182], hit: [345, 992, 92, 78] }, { type: 'spartan', label: 'Spartan ledge kick', box: [130.9, 548.8, 220.7, 170.2], hit: [150.8, 548.5, 93.2, 86.3] }] }
   };
   var LIVE_TEXT = {
     fishtank: { open: 'Open the fish tank: feed the fish, make bubbles, tap the glass', hint: 'Tap the fish tank to feed the fish.' },
